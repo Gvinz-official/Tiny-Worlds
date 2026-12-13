@@ -3,9 +3,15 @@ extends Node
 ## Look things up by id; never load data files directly elsewhere.
 
 const PLACEABLES_DIR := "res://data/placeables"
+const OBSTACLES_DIR := "res://data/obstacles"
+const TERRAIN_DIR := "res://data/terrain"
+## Display order of the "Land" tab.
+const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"eraser"]
 
 var _placeables: Dictionary = {}          # StringName -> PlaceableData
 var _placeable_order: Array[StringName] = []
+var _obstacles: Array[ObstacleData] = []
+var _brushes: Array[TerrainBrushData] = []
 
 
 func _ready() -> void:
@@ -15,7 +21,9 @@ func _ready() -> void:
 func reload() -> void:
 	_placeables.clear()
 	_placeable_order.clear()
-	for path in _resource_paths(PLACEABLES_DIR):
+	_obstacles.clear()
+	_brushes.clear()
+	for path in _resource_paths(PLACEABLES_DIR) + _resource_paths(OBSTACLES_DIR):
 		var def := load(path) as PlaceableData
 		if def == null:
 			push_error("Database: %s is not a PlaceableData" % path)
@@ -29,6 +37,16 @@ func reload() -> void:
 			continue
 		_placeables[def.id] = def
 		_placeable_order.append(def.id)
+		if def is ObstacleData:
+			_obstacles.append(def)
+	for path in _resource_paths(TERRAIN_DIR):
+		var brush := load(path) as TerrainBrushData
+		if brush == null or not brush.validate().is_empty():
+			push_error("Database: %s is not a valid TerrainBrushData" % path)
+			continue
+		_brushes.append(brush)
+	_brushes.sort_custom(func(a: TerrainBrushData, b: TerrainBrushData) -> bool:
+		return _BRUSH_ORDER.find(a.id) < _BRUSH_ORDER.find(b.id))
 
 
 func placeable(id: StringName) -> PlaceableData:
@@ -46,6 +64,14 @@ func placeables_in(category: StringName) -> Array[PlaceableData]:
 		if def.category == category:
 			result.append(def)
 	return result
+
+
+func obstacles() -> Array[ObstacleData]:
+	return _obstacles.duplicate()
+
+
+func terrain_brushes() -> Array[TerrainBrushData]:
+	return _brushes.duplicate()
 
 
 func all_placeables() -> Array[PlaceableData]:

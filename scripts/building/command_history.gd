@@ -54,6 +54,22 @@ class ChangeCommand:
 		return layer.update(before.uid, before.cell, before.rotation, before.variant)
 
 
+## A painted stroke: tile -> type before and after.
+class TerrainCommand:
+	extends Command
+	var before: Dictionary
+	var after: Dictionary
+	func _init(from: Dictionary, to: Dictionary) -> void:
+		before = from.duplicate()
+		after = to.duplicate()
+	func apply(layer: ObjectLayer) -> ObjectLayer.Result:
+		return _ok(layer.terrain.paint_all(after))
+	func revert(layer: ObjectLayer) -> ObjectLayer.Result:
+		return _ok(layer.terrain.paint_all(before))
+	static func _ok(result: ObjectLayer.Result) -> ObjectLayer.Result:
+		return ObjectLayer.Result.OK if result == ObjectLayer.Result.NOTHING_TO_DO else result
+
+
 ## Applies [param command]; it enters the history only if it succeeded.
 func run(command: Command, layer: ObjectLayer) -> ObjectLayer.Result:
 	var result := command.apply(layer)
@@ -63,6 +79,15 @@ func run(command: Command, layer: ObjectLayer) -> ObjectLayer.Result:
 			_undo.pop_front()
 		_redo.clear()
 	return result
+
+
+## Records a command whose effect is already applied (painting applies
+## tile by tile while the mouse moves, then the whole stroke is recorded).
+func push_applied(command: Command) -> void:
+	_undo.append(command)
+	if _undo.size() > MAX_STEPS:
+		_undo.pop_front()
+	_redo.clear()
 
 
 func undo(layer: ObjectLayer) -> ObjectLayer.Result:

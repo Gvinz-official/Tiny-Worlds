@@ -9,11 +9,14 @@ const WALK_SPEED := 58.0
 const RUN_SPEED := 100.0
 const ACCELERATION := 900.0
 ## Animation speeds, frames per second.
-const ANIM_FPS := {&"idle": 3.0, &"walk": 10.0, &"run": 14.0}
+const ANIM_FPS := {&"idle": 3.0, &"walk": 10.0, &"run": 14.0, &"action": 7.0}
 
 ## (Vector2) -> bool. Null means "everything is walkable".
 var walkable: Callable
 var controls_enabled := true
+## While true the player stands still and plays the work animation
+## (clearing obstacles, gathering).
+var working := false
 var facing: CharacterVisual.Facing = CharacterVisual.Facing.DOWN
 var velocity := Vector2.ZERO
 var appearance := CharacterAppearance.new()
@@ -34,7 +37,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	var running := false
-	if controls_enabled:
+	if controls_enabled and not working:
 		input = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		running = Input.is_action_pressed(&"run")
 	step(input, running, delta)
@@ -52,7 +55,9 @@ func step(input: Vector2, running: bool, delta: float) -> void:
 	facing = facing_for(input, facing)
 
 	var anim: StringName = &"idle"
-	if input != Vector2.ZERO and velocity.length() > 4.0:
+	if working:
+		anim = &"action"
+	elif input != Vector2.ZERO and velocity.length() > 4.0:
 		anim = &"run" if running else &"walk"
 	if anim != _anim:
 		_anim = anim
@@ -71,6 +76,16 @@ func place_at(feet: Vector2) -> void:
 	_exact = feet
 	position = feet.round()
 	velocity = Vector2.ZERO
+
+
+## Point in front of the feet, [param distance] px along the facing.
+func front_point(distance: float) -> Vector2:
+	return position + CharacterVisual.facing_vector(facing) * distance
+
+
+## Turns to look at [param target] (4-way).
+func face_toward(target: Vector2) -> void:
+	facing = facing_for(target - position, facing)
 
 
 func current_anim() -> StringName:

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ObstacleData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/boulder.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/boulder.png" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="4_drop"]
+
+[sub_resource type="Resource" id="drop_0"]
+script = ExtResource("4_drop")
+reward = &"leaves"
+amount_min = 6
+amount_max = 10
+chance = 1.0
+
+[sub_resource type="Resource" id="drop_1"]
+script = ExtResource("4_drop")
+reward = &"stardust"
+amount_min = 1
+amount_max = 2
+chance = 0.1
+
+[sub_resource type="Resource" id="drop_2"]
+script = ExtResource("4_drop")
+reward = &"diamonds"
+amount_min = 1
+amount_max = 1
+chance = 0.002
+
+[resource]
+script = ExtResource("1_script")
+clear_seconds = 3.0
+drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2")])
+spawn_weight = 1.0
+id = &"boulder"
+name_key = &"OBJ_BOULDER"
+category = &"obstacle"
+texture = ExtResource("2_tex")
+icon = ExtResource("3_icon")
+frames = 2
+footprint = Vector2i(2, 2)
+rotations = 1
+blocks_movement = true
+cost = 0
+surface = &"ground"

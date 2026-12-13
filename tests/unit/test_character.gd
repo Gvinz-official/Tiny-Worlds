@@ -93,3 +93,18 @@ func test_player_slides_along_blocked_axis() -> void:
 	assert_true(player.position.x <= 10.0, "stopped at wall, x=%s" % player.position.x)
 	assert_true(player.position.y > 50.0, "kept sliding down, y=%s" % player.position.y)
 	player.free()
+
+
+func test_working_plays_action_and_stops_movement() -> void:
+	var player := _make_player()
+	player.working = true
+	player.step(Vector2.ZERO, false, 0.1)
+	assert_eq(player.current_anim(), &"action")
+	assert_true(player.current_frame() < CharacterVisual.frame_count(&"action"))
+	player.working = false
+	player.step(Vector2.RIGHT, false, 0.1)
+	assert_eq(player.current_anim(), &"walk")
+	player.face_toward(player.position + Vector2(0, -20))
+	assert_eq(player.facing, CharacterVisual.Facing.UP)
+	assert_eq(player.front_point(10), player.position + Vector2(0, -10))
+	player.free()

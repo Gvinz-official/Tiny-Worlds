@@ -1,10 +1,14 @@
 """Regenerate every sprite. Run from anywhere: python3 tools/art/build_all.py"""
 
+import gen_character
 import gen_emblem
+import gen_icons
+import gen_objects
+import gen_obstacles
 import gen_palette_gd
 import gen_sky
 
-GENERATORS = [gen_palette_gd, gen_emblem, gen_sky]
+GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_obstacles, gen_icons]
 
 
 def main() -> None:

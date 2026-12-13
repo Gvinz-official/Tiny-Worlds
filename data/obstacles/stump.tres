@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ObstacleData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/stump.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/stump.png" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="4_drop"]
+
+[sub_resource type="Resource" id="drop_0"]
+script = ExtResource("4_drop")
+reward = &"leaves"
+amount_min = 3
+amount_max = 6
+chance = 1.0
+
+[sub_resource type="Resource" id="drop_1"]
+script = ExtResource("4_drop")
+reward = &"stardust"
+amount_min = 1
+amount_max = 1
+chance = 0.05
+
+[sub_resource type="Resource" id="drop_2"]
+script = ExtResource("4_drop")
+reward = &"diamonds"
+amount_min = 1
+amount_max = 1
+chance = 0.001
+
+[resource]
+script = ExtResource("1_script")
+clear_seconds = 1.5
+drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2")])
+spawn_weight = 3.0
+id = &"stump"
+name_key = &"OBJ_STUMP"
+category = &"obstacle"
+texture = ExtResource("2_tex")
+icon = ExtResource("3_icon")
+frames = 2
+footprint = Vector2i(1, 1)
+rotations = 1
+blocks_movement = true
+cost = 0
+surface = &"ground"

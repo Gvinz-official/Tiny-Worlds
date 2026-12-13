@@ -7,10 +7,13 @@ extends Node2D
 ##   R rotates / cycles the look. RMB or Esc deselects.
 ## - Nothing selected: hover highlights an object. Hold LMB and drag to move
 ##   it, R rotates it in place, hold Del or RMB to remove it (ring fills up).
+## - Terrain brush selected: LMB paints water/paths (drag to draw); the whole
+##   stroke is one undo step. Pond stamps paint a square at once.
 ## - Ctrl+Z / Ctrl+Y undo and redo.
-## All changes go through CommandHistory -> ObjectLayer, which validates them.
+## All changes go through CommandHistory -> ObjectLayer/TerrainLayer, which
+## validate them. Obstacles can't be touched here: they are cleared on foot.
 
-signal selection_changed(def: PlaceableData)
+signal selection_changed(def: Resource)
 signal hint_changed(text: String)
 signal message(text: String)
 
@@ -32,6 +35,11 @@ var history := CommandHistory.new()
 var active := false: set = set_active
 
 var _selected: PlaceableData
+var _brush: TerrainBrushData
+var _brush_cells: Array[Vector2i] = []
+var _brush_result: ObjectLayer.Result = ObjectLayer.Result.OK
+var _stroke: TerrainStroke
+var _hover_obstacle := false
 var _look := 0
 var _painting := false
 var _last_paint_cell := Vector2i(-9999, -9999)
@@ -83,21 +91,30 @@ func cancel() -> void:
 	_press_uid = 0
 	_delete_uid = 0
 	_painting = false
-	if _selected:
+	_end_stroke()
+	if _selected or _brush:
 		select(null)
 
 
-func select(def: PlaceableData) -> void:
+## Selects a PlaceableData, a TerrainBrushData, or nothing (null).
+func select(def: Resource) -> void:
 	if _drag:
 		_cancel_drag()
-	_selected = def
+	_end_stroke()
+	_selected = def as PlaceableData
+	_brush = def as TerrainBrushData
 	_look = 0
 	selection_changed.emit(def)
 	_refresh_hint()
 
 
-func selected() -> PlaceableData:
-	return _selected
+## The hint for the current situation (the last one sent by hint_changed).
+func current_hint() -> String:
+	return _hint
+
+
+func selected() -> Resource:
+	return _brush if _brush else _selected
 
 
 func _process(delta: float) -> void:
@@ -121,7 +138,17 @@ func _process(delta: float) -> void:
 				_delete_uid = 0
 
 	_ghost_shown = false
-	if _selected:
+	_brush_cells.clear()
+	_hover_obstacle = false
+	if _brush:
+		_ghost.visible = false
+		if not over_ui:
+			var cell := _cell_of(mouse)
+			_brush_cells = _brush.cells_at(cell)
+			_brush_result = TerrainStroke.check(layer.terrain, _brush, _brush_cells)
+			if _painting and cell != _last_paint_cell:
+				_paint_brush(cell, false)
+	elif _selected:
 		_update_ghost(_selected, _cell_under(mouse, _selected, _rotation_of(_selected, _look)),
 			_look, 0, not over_ui)
 		if _painting and _ghost_cell != _last_paint_cell and not over_ui:
@@ -132,6 +159,7 @@ func _process(delta: float) -> void:
 	else:
 		_ghost.visible = false
 		_hover_uid = 0 if over_ui else _pick(mouse)
+		_hover_obstacle = not over_ui and layer.obstacle_at(_cell_of(mouse)) != 0
 	_refresh_hint()
 	queue_redraw()
 
@@ -140,7 +168,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
 	if event.is_action_pressed(&"build_primary"):
-		if _selected:
+		if _brush:
+			_painting = true
+			_paint_brush(_cell_of(get_global_mouse_position()), true)
+		elif _selected:
 			_painting = true
 			_place_at_ghost(true)
 		elif _hover_uid != 0:
@@ -149,13 +180,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_press_time = 0.0
 	elif event.is_action_released(&"build_primary"):
 		_painting = false
+		_end_stroke()
 		if _drag:
 			_finish_drag()
 		_press_uid = 0
 	elif event.is_action_pressed(&"build_secondary"):
 		if _drag:
 			_cancel_drag()
-		elif _selected:
+		elif _selected or _brush:
 			select(null)
 		elif _hover_uid != 0:
 			_start_delete(_hover_uid)
@@ -169,12 +201,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_drag_look = (_drag_look + 1) % _def(_drag.id).look_count()
 		elif _hover_uid != 0:
 			_cycle_object(_hover_uid)
+	elif (event.is_action_pressed(&"redo") or event.is_action_pressed(&"undo")) and _painting:
+		pass    # finish the stroke first
 	elif event.is_action_pressed(&"redo"):
 		# Checked before undo: Ctrl+Shift+Z also matches the Ctrl+Z binding.
 		_report_history(history.redo(layer), &"BUILD_REDO_EMPTY")
 	elif event.is_action_pressed(&"undo"):
 		_report_history(history.undo(layer), &"BUILD_UNDO_EMPTY")
-	elif event.is_action_pressed(&"ui_cancel") and (_selected or _drag):
+	elif event.is_action_pressed(&"ui_cancel") and (_selected or _brush or _drag):
 		cancel()
 	else:
 		return
@@ -182,6 +216,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	if not _brush_cells.is_empty():
+		var ok := _brush_result == ObjectLayer.Result.OK or _brush_result == ObjectLayer.Result.NOTHING_TO_DO
+		for c in _brush_cells:
+			var r := Rect2(Vector2(c * TILE), Vector2(TILE, TILE))
+			draw_rect(r, CELL_OK if ok else CELL_BAD)
+			draw_rect(r, CELL_EDGE_OK if ok else CELL_EDGE_BAD, false, 1.0)
 	if _ghost_shown and _ghost_def:
 		var ok := _ghost_result == ObjectLayer.Result.OK
 		for c in ObjectLayer.cells_for(_ghost_def, _ghost_cell, _ghost_rotation):
@@ -217,6 +257,25 @@ func _place_at_ghost(report_failure: bool) -> void:
 	var result := history.run(CommandHistory.PlaceCommand.new(obj), layer)
 	if result != ObjectLayer.Result.OK and report_failure:
 		message.emit(_fail_text(result))
+
+
+func _paint_brush(cell: Vector2i, report_failure: bool) -> void:
+	_last_paint_cell = cell
+	if _stroke == null:
+		_stroke = TerrainStroke.new(layer.terrain, _brush)
+	var result := _stroke.paint(cell)
+	if report_failure and result != ObjectLayer.Result.OK and result != ObjectLayer.Result.NOTHING_TO_DO:
+		message.emit(_fail_text(result))
+
+
+## Records the finished stroke as one undo step.
+func _end_stroke() -> void:
+	if _stroke == null:
+		return
+	var command := _stroke.to_command()
+	_stroke = null
+	if command:
+		history.push_applied(command)
 
 
 func _begin_drag(uid: int, mouse: Vector2) -> void:
@@ -316,7 +375,12 @@ static func _cell_under(world_pos: Vector2, def: PlaceableData, rotation: int) -
 
 func _pick(mouse: Vector2) -> int:
 	var uid := layer.uid_at(_cell_of(mouse))
-	return uid if uid != 0 else view.pick(mouse)
+	if uid == 0:
+		uid = view.pick(mouse)
+	# Obstacles are cleared on foot, not moved or deleted here.
+	if uid != 0 and _def(layer.get_object(uid).id) is ObstacleData:
+		return 0
+	return uid
 
 
 func _def(def_id: StringName) -> PlaceableData:
@@ -337,6 +401,10 @@ func _fail_text(result: ObjectLayer.Result) -> String:
 			return tr(&"BUILD_FAIL_LIMIT") % layer.max_objects
 		ObjectLayer.Result.PLAYER_IN_WAY:
 			return tr(&"BUILD_FAIL_PLAYER")
+		ObjectLayer.Result.ON_WATER:
+			return tr(&"BUILD_FAIL_ON_WATER")
+		ObjectLayer.Result.NEEDS_WATER:
+			return tr(&"BUILD_FAIL_NEEDS_WATER")
 	return ""
 
 
@@ -345,8 +413,12 @@ func _refresh_hint() -> void:
 	if active:
 		if _drag:
 			key = &"BUILD_HINT_MOVING"
+		elif _brush:
+			key = &"BUILD_HINT_BRUSH"
 		elif _selected:
 			key = &"BUILD_HINT_PLACING"
+		elif _hover_obstacle:
+			key = &"CLEAR_HINT_BUILD"
 		elif _hover_uid != 0:
 			key = &"BUILD_HINT_OBJECT"
 		else:

@@ -14,8 +14,8 @@ const SHADOW_TEXTURE := preload("res://assets/sprites/characters/shadow.png")
 const FRAME_SIZE := Vector2i(24, 32)
 const COLUMNS := 6
 const DIR_ROWS := 3   # down, up, side
-const ANIM_INDEX := {&"idle": 0, &"walk": 1, &"run": 2}
-const FRAME_COUNTS := {&"idle": 4, &"walk": 6, &"run": 6}
+const ANIM_INDEX := {&"idle": 0, &"walk": 1, &"run": 2, &"action": 3}
+const FRAME_COUNTS := {&"idle": 4, &"walk": 6, &"run": 6, &"action": 4}
 ## Feet point inside a frame (bottom edge of the shoes).
 const FEET := Vector2(12, 31)
 
@@ -60,6 +60,17 @@ func show_frame(anim: StringName, facing: Facing, frame: int) -> void:
 	for layer in _layers:
 		layer.frame = index
 		layer.flip_h = facing == Facing.RIGHT
+
+
+static func facing_vector(f: Facing) -> Vector2:
+	match f:
+		Facing.UP:
+			return Vector2.UP
+		Facing.LEFT:
+			return Vector2.LEFT
+		Facing.RIGHT:
+			return Vector2.RIGHT
+	return Vector2.DOWN
 
 
 static func frame_count(anim: StringName) -> int:

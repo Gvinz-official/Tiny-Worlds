@@ -39,3 +39,23 @@ BUILD_REDO_EMPTY,Нечего повторять,Nothing to redo
 BUILD_UNDO_BLOCKED,Нельзя отменить: место занято,Can't undo: the spot is taken
 BUILD_COST,Цена: %d,Cost: %d
 HUD_OBJECTS,Объекты: %d / %d,Objects: %d / %d
+OBJ_STUMP,Пень,Stump
+OBJ_BOULDER,Валун,Boulder
+OBJ_THICKET,Заросли,Thicket
+OBJ_CRATE,Старый ящик,Old crate
+OBJ_LOG,Бревно,Log
+OBJ_LILY,Кувшинка,Water lily
+CAT_TERRAIN,Земля,Land
+BRUSH_WATER,Вода,Water
+BRUSH_POND_2,Пруд 2×2,Pond 2×2
+BRUSH_POND_3,Пруд 3×3,Pond 3×3
+BRUSH_PATH_DIRT,Тропинка,Dirt path
+BRUSH_PATH_STONE,Каменная дорожка,Stone path
+BRUSH_PATH_WOOD,Дощатый настил,Plank walk
+BRUSH_ERASER,Ластик,Eraser
+BUILD_COST_TILE,Цена: %d за клетку,Cost: %d per tile
+BUILD_HINT_BRUSH,"ЛКМ — рисовать (можно вести), ПКМ — отменить",LMB: paint (drag to draw)   RMB: cancel
+BUILD_FAIL_ON_WATER,Это нельзя ставить на воду,This can't stand on water
+BUILD_FAIL_NEEDS_WATER,Это ставится только на воду,This goes on water only
+CLEAR_PROMPT,[E] Расчистить: %s,[E] Clear: %s
+CLEAR_HINT_BUILD,Препятствия расчищаются в режиме прогулки,Obstacles are cleared in walk mode

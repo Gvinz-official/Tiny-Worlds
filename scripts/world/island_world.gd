@@ -29,15 +29,19 @@ const FOOT_PROBES: Array[Vector2] = [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -
 @onready var _catalog: BuildCatalog = %Catalog
 @onready var _hint: Label = %Hint
 @onready var _toast: HudToast = %Toast
+@onready var _terrain_view: TerrainView = %Terrain
+@onready var _clearer: ObstacleClearer = %Clearer
 
 var state: IslandState
 var mode: Mode = Mode.WALK
 var objects: ObjectLayer
+var terrain: TerrainLayer
 var _objects_view: ObjectsView
 var _renderer := IslandRenderer.new()
 var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
+var _prompt := ""
 
 
 func _ready() -> void:
@@ -52,6 +56,7 @@ func _ready() -> void:
 	_player.set_appearance(CharacterAppearance.random(rng))
 	_player.walkable = is_walkable
 	_player.place_at(_land_center())
+	_populate_obstacles(state.unlocked_plots())
 	_camera.center_on(_land_center())
 	_camera.set_zoom_level(2)
 	Events.locale_changed.connect(_on_locale_changed)
@@ -80,6 +85,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _setup_building() -> void:
 	objects = ObjectLayer.new(state, Database.placeable)
 	objects.blocked_cells = player_cells
+	terrain = TerrainLayer.new(state)
+	terrain.objects = objects
+	terrain.player_cells = player_cells
+	objects.terrain = terrain
+	_terrain_view.setup(terrain, _is_island_top)
+	_clearer.setup(objects, _player)
+	_clearer.prompt_changed.connect(_on_prompt_changed)
 	_objects_view = ObjectsView.new(objects, _entities, Database.placeable)
 	_placement.setup(objects, _objects_view)
 	_placement.message.connect(_toast.show_message)
@@ -95,20 +107,25 @@ func set_mode(new_mode: Mode) -> void:
 	_player.controls_enabled = not building
 	_camera.follow_target = null if building else _player
 	_placement.active = building
+	_clearer.active = not building
 	_catalog.visible = building
-	_hint.visible = building
+	_hint.text = _placement.current_hint() if building else _prompt
+	_hint.visible = building or not _prompt.is_empty()
 	_update_mode_label()
 	Events.play_mode_changed.emit(mode)
 
 
 ## True if the player's feet may stand at [param feet] (world pixels):
-## on land and not inside a movement-blocking object.
+## on land, not in water and not inside a movement-blocking object.
 func is_walkable(feet: Vector2) -> bool:
 	for probe in FOOT_PROBES:
 		var p := feet + probe
 		if _renderer.kind_at(Vector2i(floori(p.x), floori(p.y))) != IslandRenderer.Kind.LAND:
 			return false
-		if objects and objects.is_blocking(_tile_of(p)):
+		var tile := _tile_of(p)
+		if objects and objects.is_blocking(tile):
+			return false
+		if terrain and terrain.is_water(tile):
 			return false
 	return true
 
@@ -137,6 +154,8 @@ func rebuild() -> void:
 	bounds.end.y = maxf(bounds.end.y, result.origin.y + result.image.get_height() * 0.8)
 	_camera.set_bounds(bounds)
 	_place_float_rocks(Rect2(Vector2(result.origin), Vector2(result.image.get_size())))
+	if terrain:
+		_terrain_view.redraw_all()
 	Events.island_shape_changed.emit()
 
 
@@ -179,12 +198,36 @@ func _debug_unlock_random_plot() -> void:
 	var options := state.expandable_plots()
 	if options.is_empty():
 		return
-	state.unlock_plot(options[randi() % options.size()])
+	var plot := options[randi() % options.size()]
+	state.unlock_plot(plot)
 	rebuild()
+	_populate_obstacles([plot])
 
 
 func _on_hint_changed(text: String) -> void:
-	_hint.text = text
+	if mode == Mode.BUILD:
+		_hint.text = text
+
+
+func _on_prompt_changed(text: String) -> void:
+	_prompt = text
+	if mode == Mode.WALK:
+		_hint.text = text
+		_hint.visible = not text.is_empty()
+
+
+## Scatters obstacles on new plots, keeping the area around the start free.
+func _populate_obstacles(plots: Array[Vector2i]) -> void:
+	var centre := _tile_of(_land_center())
+	var keep_clear := Rect2i(centre - Vector2i(3, 3), Vector2i(7, 7))
+	var obstacles := Database.obstacles()
+	for plot in plots:
+		ObstacleSpawner.populate_plot(objects, obstacles, plot, keep_clear)
+
+
+## Pixel test for terrain drawing: only on the flat top of the island.
+func _is_island_top(world_px: Vector2i) -> bool:
+	return _renderer.kind_at(world_px) == IslandRenderer.Kind.LAND
 
 
 func _on_locale_changed(_locale: String) -> void:

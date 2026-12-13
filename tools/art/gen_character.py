@@ -25,7 +25,7 @@ from canvas import Canvas
 
 FW, FH = 24, 32
 COLS = 6
-ANIMS = [("idle", 4), ("walk", 6), ("run", 6)]
+ANIMS = [("idle", 4), ("walk", 6), ("run", 6), ("action", 4)]
 DIRS = ["down", "up", "side"]
 HAIR_STYLES = ["short", "spiky", "bob", "long"]
 OUTFIT_STYLES = ["tunic", "dress"]
@@ -39,7 +39,7 @@ class Pose:
     leg_a: int = 0          # down/up: left leg extension; side: front leg dx
     leg_b: int = 0          # down/up: right leg extension; side: back leg dx
     arm_a: int = 0          # down/up: left arm dy; side: hand dx
-    arm_b: int = 0          # down/up: right arm dy
+    arm_b: int = 0          # down/up: right arm dy; side: hand dy
     lean: int = 0           # side: forward lean (px toward facing)
     blink: bool = False
 
@@ -51,6 +51,14 @@ def clamp1(v: int) -> int:
 def pose_for(anim: str, direction: str, f: int) -> Pose:
     if anim == "idle":
         return Pose(body_dy=[0, 0, 1, 1][f], blink=(f == 3))
+    if anim == "action":
+        # Wind up, raise, strike, recover: used for clearing and gathering.
+        if direction == "side":
+            return Pose(body_dy=[0, -1, 1, 0][f], arm_a=[0, -1, 3, 2][f],
+                        arm_b=[-3, -5, 0, -1][f], lean=[0, -1, 1, 0][f],
+                        leg_a=[0, 0, 1, 1][f], leg_b=[0, 0, -1, -1][f])
+        dy = [-3, -5, 1, 0][f]
+        return Pose(body_dy=[0, -1, 1, 0][f], arm_a=dy, arm_b=dy, blink=(f == 2))
     if direction == "side":
         if anim == "walk":
             front = [-2, -1, 0, 2, 1, 0][f]
@@ -113,8 +121,9 @@ def draw_body(direction: str, p: Pose, female: bool) -> Canvas:
     # Hands first (under the head silhouette never overlaps them).
     if direction == "side":
         hx = 11 + p.lean + p.arm_a
-        c.rect(hx, 22 + p.body_dy, 2, 2, "key_2")
-        c.set(hx + 1, 23 + p.body_dy, "key_3")
+        hy = 22 + p.body_dy + p.arm_b
+        c.rect(hx, hy, 2, 2, "key_2")
+        c.set(hx + 1, hy + 1, "key_3")
     else:
         for hx, dy in ((6, p.arm_a), (16, p.arm_b)):
             c.rect(hx, 22 + p.body_dy + dy, 2, 2, "key_2")
@@ -190,8 +199,9 @@ def draw_outfit(direction: str, p: Pose, style: str) -> Canvas:
     # Sleeves.
     if direction == "side":
         sx = 11 + p.lean + (p.arm_a // 2)
-        c.rect(sx, 19 + dy, 2, 3, "key_2")
-        c.set(sx + 1, 21 + dy, "key_3")
+        sy = 19 + dy + (p.arm_b // 2)
+        c.rect(sx, sy, 2, 3, "key_2")
+        c.set(sx + 1, sy + 2, "key_3")
     else:
         for sx, ady in ((6, p.arm_a), (16, p.arm_b)):
             c.rect(sx, 19 + dy + ady, 2, 3, "key_2")

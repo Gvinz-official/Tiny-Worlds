@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TerrainBrushData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/terrain_brush_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/brush_pond_3.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pond_3"
+name_key = &"BRUSH_POND_3"
+icon = ExtResource("2_icon")
+terrain_type = 1
+size = 3
+cost = 2

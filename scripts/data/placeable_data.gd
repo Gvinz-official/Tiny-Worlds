@@ -5,6 +5,9 @@ extends Resource
 
 ## Catalog categories, in display order.
 const CATEGORIES: Array[StringName] = [&"nature", &"flowers", &"decor", &"buildings"]
+## Categories that exist on the island but are not sold in the catalog.
+const HIDDEN_CATEGORIES: Array[StringName] = [&"obstacle"]
+const SURFACES: Array[StringName] = [&"ground", &"water"]
 
 @export var id: StringName
 ## Translation key of the display name.
@@ -22,12 +25,18 @@ const CATEGORIES: Array[StringName] = [&"nature", &"flowers", &"decor", &"buildi
 @export var blocks_movement := true
 ## Price in leaves (economy arrives in milestone 6).
 @export var cost := 0
+## What it stands on: &"ground" (grass/paths) or &"water" (lilies).
+@export var surface: StringName = &"ground"
 
 
 func frame_size() -> Vector2i:
 	if texture == null:
 		return Vector2i.ZERO
 	return Vector2i(floori(texture.get_width() / float(frames)), texture.get_height())
+
+
+func is_catalog_item() -> bool:
+	return CATEGORIES.has(category)
 
 
 func is_rotatable() -> bool:
@@ -66,6 +75,8 @@ func validate() -> PackedStringArray:
 		problems.append("footprint must be at least 1x1")
 	if is_rotatable() and frames != rotations:
 		problems.append("rotatable objects need one frame per rotation")
-	if not CATEGORIES.has(category):
+	if not CATEGORIES.has(category) and not HIDDEN_CATEGORIES.has(category):
 		problems.append("unknown category '%s'" % category)
+	if not SURFACES.has(surface):
+		problems.append("unknown surface '%s'" % surface)
 	return problems

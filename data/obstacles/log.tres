@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ObstacleData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/log.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/log.png" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="4_drop"]
+
+[sub_resource type="Resource" id="drop_0"]
+script = ExtResource("4_drop")
+reward = &"leaves"
+amount_min = 4
+amount_max = 7
+chance = 1.0
+
+[sub_resource type="Resource" id="drop_1"]
+script = ExtResource("4_drop")
+reward = &"stardust"
+amount_min = 1
+amount_max = 1
+chance = 0.06
+
+[sub_resource type="Resource" id="drop_2"]
+script = ExtResource("4_drop")
+reward = &"diamonds"
+amount_min = 1
+amount_max = 1
+chance = 0.001
+
+[resource]
+script = ExtResource("1_script")
+clear_seconds = 2.0
+drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2")])
+spawn_weight = 1.5
+id = &"log"
+name_key = &"OBJ_LOG"
+category = &"obstacle"
+texture = ExtResource("2_tex")
+icon = ExtResource("3_icon")
+frames = 2
+footprint = Vector2i(2, 1)
+rotations = 1
+blocks_movement = true
+cost = 0
+surface = &"ground"
