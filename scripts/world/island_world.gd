@@ -24,9 +24,16 @@ const FOOT_PROBES: Array[Vector2] = [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -
 @onready var _day_night: DayNightCycle = %DayNightCycle
 @onready var _player: Player = %Player
 @onready var _mode_label: Label = %ModeLabel
+@onready var _entities: Node2D = %Entities
+@onready var _placement: PlacementController = %Placement
+@onready var _catalog: BuildCatalog = %Catalog
+@onready var _hint: Label = %Hint
+@onready var _toast: HudToast = %Toast
 
 var state: IslandState
 var mode: Mode = Mode.WALK
+var objects: ObjectLayer
+var _objects_view: ObjectsView
 var _renderer := IslandRenderer.new()
 var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
@@ -38,6 +45,7 @@ func _ready() -> void:
 	state = IslandState.create_new(randi())
 	_clock.cycle = _day_night
 	rebuild()
+	_setup_building()
 	# The character editor arrives in milestone 12; until then, a random look.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -69,21 +77,54 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _setup_building() -> void:
+	objects = ObjectLayer.new(state, Database.placeable)
+	objects.blocked_cells = player_cells
+	_objects_view = ObjectsView.new(objects, _entities, Database.placeable)
+	_placement.setup(objects, _objects_view)
+	_placement.message.connect(_toast.show_message)
+	_placement.hint_changed.connect(_on_hint_changed)
+	_placement.selection_changed.connect(_catalog.set_selected)
+	_catalog.item_chosen.connect(_placement.select)
+	_catalog.layer = objects
+
+
 func set_mode(new_mode: Mode) -> void:
 	mode = new_mode
-	_player.controls_enabled = mode == Mode.WALK
-	_camera.follow_target = _player if mode == Mode.WALK else null
+	var building := mode == Mode.BUILD
+	_player.controls_enabled = not building
+	_camera.follow_target = null if building else _player
+	_placement.active = building
+	_catalog.visible = building
+	_hint.visible = building
 	_update_mode_label()
 	Events.play_mode_changed.emit(mode)
 
 
-## True if the player's feet may stand at [param feet] (world pixels).
+## True if the player's feet may stand at [param feet] (world pixels):
+## on land and not inside a movement-blocking object.
 func is_walkable(feet: Vector2) -> bool:
 	for probe in FOOT_PROBES:
 		var p := feet + probe
 		if _renderer.kind_at(Vector2i(floori(p.x), floori(p.y))) != IslandRenderer.Kind.LAND:
 			return false
+		if objects and objects.is_blocking(_tile_of(p)):
+			return false
 	return true
+
+
+## Tiles the player's feet touch; blocking objects can't be placed there.
+func player_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for probe in FOOT_PROBES:
+		var c := _tile_of(_player.position + probe)
+		if not cells.has(c):
+			cells.append(c)
+	return cells
+
+
+static func _tile_of(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / IslandRenderer.TILE), floori(p.y / IslandRenderer.TILE))
 
 
 ## Re-renders the island after its shape changed.
@@ -140,6 +181,10 @@ func _debug_unlock_random_plot() -> void:
 		return
 	state.unlock_plot(options[randi() % options.size()])
 	rebuild()
+
+
+func _on_hint_changed(text: String) -> void:
+	_hint.text = text
 
 
 func _on_locale_changed(_locale: String) -> void:

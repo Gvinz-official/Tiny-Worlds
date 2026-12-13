@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlaceableData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/placeable_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/flowers.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/flowers.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flowers"
+name_key = &"OBJ_FLOWERS"
+category = &"flowers"
+texture = ExtResource("2_tex")
+icon = ExtResource("3_icon")
+frames = 5
+footprint = Vector2i(1, 1)
+rotations = 1
+blocks_movement = false
+cost = 4

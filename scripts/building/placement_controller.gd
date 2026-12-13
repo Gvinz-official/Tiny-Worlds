@@ -1,0 +1,357 @@
+class_name PlacementController
+extends Node2D
+## Build-mode input and overlays.
+##
+## - Item selected in the catalog: a ghost follows the mouse (green = fits,
+##   red = doesn't). LMB places; holding LMB "paints" along the way.
+##   R rotates / cycles the look. RMB or Esc deselects.
+## - Nothing selected: hover highlights an object. Hold LMB and drag to move
+##   it, R rotates it in place, hold Del or RMB to remove it (ring fills up).
+## - Ctrl+Z / Ctrl+Y undo and redo.
+## All changes go through CommandHistory -> ObjectLayer, which validates them.
+
+signal selection_changed(def: PlaceableData)
+signal hint_changed(text: String)
+signal message(text: String)
+
+const TILE := IslandRenderer.TILE
+const HOLD_DELETE_SECONDS := 0.5
+const DRAG_START_SECONDS := 0.18
+const DRAG_START_PIXELS := 4.0
+const CELL_OK := Color(Palette.LIGHT_GREEN, 0.4)
+const CELL_BAD := Color(Palette.FLOWER_RED, 0.45)
+const CELL_EDGE_OK := Color(Palette.DEEP_GREEN, 0.9)
+const CELL_EDGE_BAD := Color(Palette.UI_DARK, 0.9)
+const HOVER_EDGE := Color(Palette.UI_LIGHT_CREAM, 0.9)
+const GHOST_OK := Color(1, 1, 1, 0.8)
+const GHOST_BAD := Color(1, 0.6, 0.6, 0.65)
+
+var layer: ObjectLayer
+var view: ObjectsView
+var history := CommandHistory.new()
+var active := false: set = set_active
+
+var _selected: PlaceableData
+var _look := 0
+var _painting := false
+var _last_paint_cell := Vector2i(-9999, -9999)
+
+var _ghost: Sprite2D
+var _ghost_def: PlaceableData
+var _ghost_cell := Vector2i.ZERO
+var _ghost_rotation := 0
+var _ghost_result: ObjectLayer.Result = ObjectLayer.Result.OK
+var _ghost_shown := false
+
+var _hover_uid := 0
+var _press_uid := 0
+var _press_mouse := Vector2.ZERO
+var _press_time := 0.0
+var _drag: PlacedObject            # original data of the object being moved
+var _drag_look := 0
+var _drag_offset := Vector2i.ZERO
+var _delete_uid := 0
+var _delete_time := 0.0
+var _hint := ""
+
+
+func setup(object_layer: ObjectLayer, objects_view: ObjectsView) -> void:
+	layer = object_layer
+	view = objects_view
+
+
+func _ready() -> void:
+	z_index = 100
+	_ghost = Sprite2D.new()
+	_ghost.visible = false
+	add_child(_ghost)
+	visible = false
+
+
+func set_active(value: bool) -> void:
+	active = value
+	if not active:
+		cancel()
+	visible = active
+	_refresh_hint()
+
+
+## Drops any selection, drag or pending delete.
+func cancel() -> void:
+	if _drag:
+		_cancel_drag()
+	_press_uid = 0
+	_delete_uid = 0
+	_painting = false
+	if _selected:
+		select(null)
+
+
+func select(def: PlaceableData) -> void:
+	if _drag:
+		_cancel_drag()
+	_selected = def
+	_look = 0
+	selection_changed.emit(def)
+	_refresh_hint()
+
+
+func selected() -> PlaceableData:
+	return _selected
+
+
+func _process(delta: float) -> void:
+	if not active or layer == null:
+		return
+	var mouse := get_global_mouse_position()
+	var over_ui := get_viewport().gui_get_hovered_control() != null
+
+	if _press_uid != 0 and _drag == null:
+		_press_time += delta
+		if _press_time >= DRAG_START_SECONDS or mouse.distance_to(_press_mouse) >= DRAG_START_PIXELS:
+			_begin_drag(_press_uid, mouse)
+
+	if _delete_uid != 0:
+		if _delete_uid != _hover_uid or not _delete_input_held():
+			_delete_uid = 0
+		else:
+			_delete_time += delta
+			if _delete_time >= HOLD_DELETE_SECONDS:
+				_remove(_delete_uid)
+				_delete_uid = 0
+
+	_ghost_shown = false
+	if _selected:
+		_update_ghost(_selected, _cell_under(mouse, _selected, _rotation_of(_selected, _look)),
+			_look, 0, not over_ui)
+		if _painting and _ghost_cell != _last_paint_cell and not over_ui:
+			_place_at_ghost(false)
+	elif _drag:
+		var def := _def(_drag.id)
+		_update_ghost(def, _cell_of(mouse) - _drag_offset, _drag_look, _drag.uid, true)
+	else:
+		_ghost.visible = false
+		_hover_uid = 0 if over_ui else _pick(mouse)
+	_refresh_hint()
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not active:
+		return
+	if event.is_action_pressed(&"build_primary"):
+		if _selected:
+			_painting = true
+			_place_at_ghost(true)
+		elif _hover_uid != 0:
+			_press_uid = _hover_uid
+			_press_mouse = get_global_mouse_position()
+			_press_time = 0.0
+	elif event.is_action_released(&"build_primary"):
+		_painting = false
+		if _drag:
+			_finish_drag()
+		_press_uid = 0
+	elif event.is_action_pressed(&"build_secondary"):
+		if _drag:
+			_cancel_drag()
+		elif _selected:
+			select(null)
+		elif _hover_uid != 0:
+			_start_delete(_hover_uid)
+	elif event.is_action_pressed(&"build_delete"):
+		if _hover_uid != 0 and not _drag and not _selected:
+			_start_delete(_hover_uid)
+	elif event.is_action_pressed(&"build_rotate"):
+		if _selected:
+			_look = (_look + 1) % _selected.look_count()
+		elif _drag:
+			_drag_look = (_drag_look + 1) % _def(_drag.id).look_count()
+		elif _hover_uid != 0:
+			_cycle_object(_hover_uid)
+	elif event.is_action_pressed(&"redo"):
+		# Checked before undo: Ctrl+Shift+Z also matches the Ctrl+Z binding.
+		_report_history(history.redo(layer), &"BUILD_REDO_EMPTY")
+	elif event.is_action_pressed(&"undo"):
+		_report_history(history.undo(layer), &"BUILD_UNDO_EMPTY")
+	elif event.is_action_pressed(&"ui_cancel") and (_selected or _drag):
+		cancel()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _draw() -> void:
+	if _ghost_shown and _ghost_def:
+		var ok := _ghost_result == ObjectLayer.Result.OK
+		for c in ObjectLayer.cells_for(_ghost_def, _ghost_cell, _ghost_rotation):
+			var r := Rect2(Vector2(c * TILE), Vector2(TILE, TILE))
+			draw_rect(r, CELL_OK if ok else CELL_BAD)
+			draw_rect(r, CELL_EDGE_OK if ok else CELL_EDGE_BAD, false, 1.0)
+	if _hover_uid != 0 and not _selected and not _drag:
+		var obj := layer.get_object(_hover_uid)
+		var def: PlaceableData = _def(obj.id) if obj else null
+		if def:
+			var size := def.footprint_for(obj.rotation)
+			draw_rect(Rect2(Vector2(obj.cell * TILE), Vector2(size * TILE)), HOVER_EDGE, false, 1.0)
+			if _delete_uid == _hover_uid:
+				var centre := ObjectsView.anchor_of(def, obj.cell, obj.rotation) - Vector2(0, TILE * 0.5)
+				var progress := clampf(_delete_time / HOLD_DELETE_SECONDS, 0.0, 1.0)
+				draw_arc(centre, 9.0, 0.0, TAU, 24, Color(Palette.UI_DARK, 0.6), 3.0)
+				draw_arc(centre, 9.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 24, Palette.FLOWER_RED, 3.0)
+
+
+# --- actions ------------------------------------------------------------------
+
+func _place_at_ghost(report_failure: bool) -> void:
+	_last_paint_cell = _ghost_cell
+	if not _ghost_shown or _selected == null:
+		return
+	if _ghost_result != ObjectLayer.Result.OK:
+		if report_failure:
+			message.emit(_fail_text(_ghost_result))
+		return
+	var rot := _rotation_of(_selected, _look)
+	var variant := 0 if _selected.is_rotatable() else _look
+	var obj := PlacedObject.create(layer.next_uid(), _selected.id, _ghost_cell, rot, variant)
+	var result := history.run(CommandHistory.PlaceCommand.new(obj), layer)
+	if result != ObjectLayer.Result.OK and report_failure:
+		message.emit(_fail_text(result))
+
+
+func _begin_drag(uid: int, mouse: Vector2) -> void:
+	_press_uid = 0
+	_drag = layer.get_object(uid)
+	if _drag == null:
+		return
+	var def := _def(_drag.id)
+	_drag_look = _drag.rotation if def.is_rotatable() else _drag.variant
+	_drag_offset = _cell_of(mouse) - _drag.cell
+	_hover_uid = 0
+	view.set_hidden(uid, true)
+
+
+func _finish_drag() -> void:
+	var def := _def(_drag.id)
+	var moved := _drag.duplicate_object()
+	moved.cell = _ghost_cell
+	moved.rotation = _rotation_of(def, _drag_look)
+	moved.variant = _drag.variant if def.is_rotatable() else _drag_look
+	var changed := moved.cell != _drag.cell or moved.rotation != _drag.rotation or moved.variant != _drag.variant
+	if changed:
+		var result := history.run(CommandHistory.ChangeCommand.new(_drag, moved), layer)
+		if result != ObjectLayer.Result.OK:
+			message.emit(_fail_text(result))
+	view.set_hidden(_drag.uid, false)
+	_drag = null
+
+
+func _cancel_drag() -> void:
+	view.set_hidden(_drag.uid, false)
+	_drag = null
+
+
+func _cycle_object(uid: int) -> void:
+	var obj := layer.get_object(uid)
+	var def := _def(obj.id)
+	if def.look_count() < 2:
+		return
+	var changed := obj.duplicate_object()
+	if def.is_rotatable():
+		changed.rotation = (obj.rotation + 1) % def.rotations
+	else:
+		changed.variant = (obj.variant + 1) % def.frames
+	var result := history.run(CommandHistory.ChangeCommand.new(obj, changed), layer)
+	if result != ObjectLayer.Result.OK:
+		message.emit(_fail_text(result))
+
+
+func _start_delete(uid: int) -> void:
+	_delete_uid = uid
+	_delete_time = 0.0
+
+
+func _remove(uid: int) -> void:
+	var obj := layer.get_object(uid)
+	if obj:
+		history.run(CommandHistory.RemoveCommand.new(obj), layer)
+	_hover_uid = 0
+
+
+func _report_history(result: ObjectLayer.Result, empty_key: StringName) -> void:
+	if result == ObjectLayer.Result.NOTHING_TO_DO:
+		message.emit(tr(empty_key))
+	elif result != ObjectLayer.Result.OK:
+		message.emit(tr(&"BUILD_UNDO_BLOCKED"))
+
+
+# --- helpers -------------------------------------------------------------------
+
+func _update_ghost(def: PlaceableData, cell: Vector2i, look: int, ignore_uid: int, show: bool) -> void:
+	var rot := _rotation_of(def, look)
+	var variant := 0 if def.is_rotatable() else look
+	_ghost_def = def
+	_ghost_cell = cell
+	_ghost_rotation = rot
+	_ghost_result = layer.check(def, cell, rot, ignore_uid)
+	ObjectsView.configure(_ghost, def, cell, rot, variant)
+	_ghost.modulate = GHOST_OK if _ghost_result == ObjectLayer.Result.OK else GHOST_BAD
+	_ghost.visible = show
+	_ghost_shown = show
+
+
+static func _rotation_of(def: PlaceableData, look: int) -> int:
+	return look if def.is_rotatable() else 0
+
+
+static func _cell_of(world_pos: Vector2) -> Vector2i:
+	return Vector2i(floori(world_pos.x / TILE), floori(world_pos.y / TILE))
+
+
+## Top-left cell so the footprint is centred under the mouse.
+static func _cell_under(world_pos: Vector2, def: PlaceableData, rotation: int) -> Vector2i:
+	var size := def.footprint_for(rotation)
+	return _cell_of(world_pos) - Vector2i(floori((size.x - 1) / 2.0), floori((size.y - 1) / 2.0))
+
+
+func _pick(mouse: Vector2) -> int:
+	var uid := layer.uid_at(_cell_of(mouse))
+	return uid if uid != 0 else view.pick(mouse)
+
+
+func _def(def_id: StringName) -> PlaceableData:
+	return layer.lookup.call(def_id) as PlaceableData
+
+
+func _delete_input_held() -> bool:
+	return Input.is_action_pressed(&"build_delete") or Input.is_action_pressed(&"build_secondary")
+
+
+func _fail_text(result: ObjectLayer.Result) -> String:
+	match result:
+		ObjectLayer.Result.NOT_LAND:
+			return tr(&"BUILD_FAIL_NOT_LAND")
+		ObjectLayer.Result.OCCUPIED:
+			return tr(&"BUILD_FAIL_OCCUPIED")
+		ObjectLayer.Result.LIMIT:
+			return tr(&"BUILD_FAIL_LIMIT") % layer.max_objects
+		ObjectLayer.Result.PLAYER_IN_WAY:
+			return tr(&"BUILD_FAIL_PLAYER")
+	return ""
+
+
+func _refresh_hint() -> void:
+	var key := &""
+	if active:
+		if _drag:
+			key = &"BUILD_HINT_MOVING"
+		elif _selected:
+			key = &"BUILD_HINT_PLACING"
+		elif _hover_uid != 0:
+			key = &"BUILD_HINT_OBJECT"
+		else:
+			key = &"BUILD_HINT_EMPTY"
+	var text := tr(key) if key != &"" else ""
+	if text != _hint:
+		_hint = text
+		hint_changed.emit(text)

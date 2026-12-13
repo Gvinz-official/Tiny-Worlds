@@ -1,0 +1,71 @@
+class_name PlaceableData
+extends Resource
+## Definition of something the player can place on the island.
+## One .tres per object in res://data/placeables/. No per-object scripts.
+
+## Catalog categories, in display order.
+const CATEGORIES: Array[StringName] = [&"nature", &"flowers", &"decor", &"buildings"]
+
+@export var id: StringName
+## Translation key of the display name.
+@export var name_key: StringName
+@export var category: StringName = &"nature"
+## Horizontal strip of frames: one per rotation, or one per visual variant.
+@export var texture: Texture2D
+@export var icon: Texture2D
+@export_range(1, 8) var frames := 1
+## Size in tiles at rotation 0.
+@export var footprint := Vector2i.ONE
+## 1 = no rotation (R cycles variants), 2 or 4 = rotatable (frame = rotation).
+@export_enum("1:1", "2:2", "4:4") var rotations := 1
+## Whether the player can walk through it (flowers: no; trees: yes).
+@export var blocks_movement := true
+## Price in leaves (economy arrives in milestone 6).
+@export var cost := 0
+
+
+func frame_size() -> Vector2i:
+	if texture == null:
+		return Vector2i.ZERO
+	return Vector2i(floori(texture.get_width() / float(frames)), texture.get_height())
+
+
+func is_rotatable() -> bool:
+	return rotations > 1
+
+
+## Number of distinct looks R cycles through.
+func look_count() -> int:
+	return rotations if is_rotatable() else frames
+
+
+## Footprint in tiles for [param rotation] (odd quarter-turns swap axes).
+func footprint_for(rotation: int) -> Vector2i:
+	if is_rotatable() and rotation % 2 == 1:
+		return Vector2i(footprint.y, footprint.x)
+	return footprint
+
+
+## Sheet frame for a given rotation / variant.
+func frame_for(rotation: int, variant: int) -> int:
+	if is_rotatable():
+		return clampi(rotation, 0, frames - 1)
+	return clampi(variant, 0, frames - 1)
+
+
+## Returns a list of problems; empty means the definition is usable.
+func validate() -> PackedStringArray:
+	var problems := PackedStringArray()
+	if id == &"":
+		problems.append("missing id")
+	if texture == null:
+		problems.append("missing texture")
+	elif texture.get_width() % frames != 0:
+		problems.append("texture width not divisible by frames")
+	if footprint.x < 1 or footprint.y < 1:
+		problems.append("footprint must be at least 1x1")
+	if is_rotatable() and frames != rotations:
+		problems.append("rotatable objects need one frame per rotation")
+	if not CATEGORIES.has(category):
+		problems.append("unknown category '%s'" % category)
+	return problems

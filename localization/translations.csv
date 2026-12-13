@@ -8,3 +8,34 @@ HUD_DAY,День %d,Day %d
 HUD_MODE_WALK,Прогулка,Walking
 HUD_MODE_BUILD,Стройка,Building
 HUD_MODE_FORMAT,%s  ·  B,%s  ·  B
+OBJ_OAK,Дуб,Oak
+OBJ_PINE,Ель,Pine
+OBJ_BUSH,Куст,Bush
+OBJ_BERRY_BUSH,Ягодный куст,Berry bush
+OBJ_ROCK,Камень,Rock
+OBJ_FLOWERS,Цветы,Flowers
+OBJ_TALL_GRASS,Высокая трава,Tall grass
+OBJ_FENCE,Забор,Fence
+OBJ_BENCH,Скамейка,Bench
+OBJ_LANTERN,Фонарь,Lantern
+OBJ_SIGNPOST,Указатель,Signpost
+OBJ_BARREL,Бочка,Barrel
+OBJ_WELL,Колодец,Well
+OBJ_HOUSE,Домик,Cottage
+CAT_NATURE,Природа,Nature
+CAT_FLOWERS,Цветы,Flowers
+CAT_DECOR,Декор,Decor
+CAT_BUILDINGS,Постройки,Buildings
+BUILD_HINT_EMPTY,Выбери предмет в каталоге · ЛКМ (держать) — переместить,Pick an item below · hold LMB on an object to move it
+BUILD_HINT_PLACING,ЛКМ — поставить · R — повернуть/вид · ПКМ — отмена,LMB place · R rotate/style · RMB cancel
+BUILD_HINT_OBJECT,ЛКМ (держать) — переместить · R — повернуть · Del/ПКМ (держать) — убрать,Hold LMB move · R rotate · hold Del/RMB remove
+BUILD_HINT_MOVING,Отпусти ЛКМ — поставить · R — повернуть · ПКМ — отмена,Release LMB to drop · R rotate · RMB cancel
+BUILD_FAIL_NOT_LAND,Здесь нет земли,There is no ground here
+BUILD_FAIL_OCCUPIED,Место занято,This spot is taken
+BUILD_FAIL_LIMIT,Достигнут лимит объектов (%d),Object limit reached (%d)
+BUILD_FAIL_PLAYER,Здесь стоит персонаж,Your character is standing here
+BUILD_UNDO_EMPTY,Нечего отменять,Nothing to undo
+BUILD_REDO_EMPTY,Нечего повторять,Nothing to redo
+BUILD_UNDO_BLOCKED,Нельзя отменить: место занято,Can't undo: the spot is taken
+BUILD_COST,Цена: %d,Cost: %d
+HUD_OBJECTS,Объекты: %d / %d,Objects: %d / %d

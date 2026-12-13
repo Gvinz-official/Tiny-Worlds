@@ -1,0 +1,100 @@
+class_name CommandHistory
+extends RefCounted
+## Undo/redo for building. Each command can apply and revert itself on an
+## ObjectLayer; both directions are validated by the layer, so an undo that
+## no longer fits (e.g. the player now stands there) fails cleanly.
+
+const MAX_STEPS := 100
+
+var _undo: Array[Command] = []
+var _redo: Array[Command] = []
+
+
+class Command:
+	extends RefCounted
+	func apply(_layer: ObjectLayer) -> ObjectLayer.Result:
+		return ObjectLayer.Result.NOTHING_TO_DO
+	func revert(_layer: ObjectLayer) -> ObjectLayer.Result:
+		return ObjectLayer.Result.NOTHING_TO_DO
+
+
+class PlaceCommand:
+	extends Command
+	var obj: PlacedObject
+	func _init(placed: PlacedObject) -> void:
+		obj = placed.duplicate_object()
+	func apply(layer: ObjectLayer) -> ObjectLayer.Result:
+		return layer.add(obj)
+	func revert(layer: ObjectLayer) -> ObjectLayer.Result:
+		return ObjectLayer.Result.OK if layer.remove(obj.uid) else ObjectLayer.Result.NO_SUCH_OBJECT
+
+
+class RemoveCommand:
+	extends Command
+	var obj: PlacedObject
+	func _init(removed: PlacedObject) -> void:
+		obj = removed.duplicate_object()
+	func apply(layer: ObjectLayer) -> ObjectLayer.Result:
+		return ObjectLayer.Result.OK if layer.remove(obj.uid) else ObjectLayer.Result.NO_SUCH_OBJECT
+	func revert(layer: ObjectLayer) -> ObjectLayer.Result:
+		return layer.add(obj)
+
+
+## Move, rotate or change variant.
+class ChangeCommand:
+	extends Command
+	var before: PlacedObject
+	var after: PlacedObject
+	func _init(from: PlacedObject, to: PlacedObject) -> void:
+		before = from.duplicate_object()
+		after = to.duplicate_object()
+	func apply(layer: ObjectLayer) -> ObjectLayer.Result:
+		return layer.update(after.uid, after.cell, after.rotation, after.variant)
+	func revert(layer: ObjectLayer) -> ObjectLayer.Result:
+		return layer.update(before.uid, before.cell, before.rotation, before.variant)
+
+
+## Applies [param command]; it enters the history only if it succeeded.
+func run(command: Command, layer: ObjectLayer) -> ObjectLayer.Result:
+	var result := command.apply(layer)
+	if result == ObjectLayer.Result.OK:
+		_undo.append(command)
+		if _undo.size() > MAX_STEPS:
+			_undo.pop_front()
+		_redo.clear()
+	return result
+
+
+func undo(layer: ObjectLayer) -> ObjectLayer.Result:
+	if _undo.is_empty():
+		return ObjectLayer.Result.NOTHING_TO_DO
+	var command: Command = _undo.back()
+	var result := command.revert(layer)
+	if result == ObjectLayer.Result.OK:
+		_undo.pop_back()
+		_redo.append(command)
+	return result
+
+
+func redo(layer: ObjectLayer) -> ObjectLayer.Result:
+	if _redo.is_empty():
+		return ObjectLayer.Result.NOTHING_TO_DO
+	var command: Command = _redo.back()
+	var result := command.apply(layer)
+	if result == ObjectLayer.Result.OK:
+		_redo.pop_back()
+		_undo.append(command)
+	return result
+
+
+func can_undo() -> bool:
+	return not _undo.is_empty()
+
+
+func can_redo() -> bool:
+	return not _redo.is_empty()
+
+
+func clear() -> void:
+	_undo.clear()
+	_redo.clear()
