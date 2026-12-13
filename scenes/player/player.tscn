@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/character_visual.gd" id="2_visual"]
+
+[node name="Player" type="Node2D"]
+script = ExtResource("1_player")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("2_visual")

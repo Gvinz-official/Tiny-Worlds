@@ -5,3 +5,6 @@ BOOT_LANGUAGE_HINT,L — сменить язык,L — change language
 BOOT_BUILD_INFO,Версия %s,Version %s
 BOOT_PRESS_ANY_KEY,Нажми любую клавишу,Press any key
 HUD_DAY,День %d,Day %d
+HUD_MODE_WALK,Прогулка,Walking
+HUD_MODE_BUILD,Стройка,Building
+HUD_MODE_FORMAT,%s  ·  B,%s  ·  B

@@ -31,3 +31,39 @@ const FLOWER_RED := Color("#D86A6A")
 const FLOWER_YELLOW := Color("#F3D27A")
 const FLOWER_VIOLET := Color("#A88BC9")
 const WHITE := Color("#FFF9EC")
+const KEY_1 := Color("#3300FF")
+const KEY_2 := Color("#6600FF")
+const KEY_3 := Color("#9900FF")
+const KEY_4 := Color("#CC00FF")
+
+## Character colour ramps: group -> name -> [highlight, base, shade, deep].
+const RAMPS := {
+	"skin": {
+		"porcelain": [Color("#FBE5D6"), Color("#F2C8B0"), Color("#DBA28E"), Color("#B97C6C")],
+		"peach": [Color("#F7D2B0"), Color("#E8AE8A"), Color("#C98A6E"), Color("#A56A55")],
+		"golden": [Color("#EBC08F"), Color("#D19C6C"), Color("#AD7A52"), Color("#8A5C3D")],
+		"tan": [Color("#D49C6E"), Color("#B37A50"), Color("#8E5C3C"), Color("#6E452D")],
+		"brown": [Color("#A86F4C"), Color("#87553A"), Color("#66402D"), Color("#4C2F22")],
+		"deep": [Color("#7D4E36"), Color("#5F3A29"), Color("#44291F"), Color("#331E17")],
+	},
+	"hair": {
+		"chestnut": [Color("#C98B52"), Color("#966348"), Color("#7A5140"), Color("#5A3A35")],
+		"black": [Color("#5B4F5A"), Color("#3E3440"), Color("#2B2430"), Color("#1E1922")],
+		"blonde": [Color("#F8E3A0"), Color("#F3D27A"), Color("#D9B875"), Color("#B8935A")],
+		"ginger": [Color("#EE9A5A"), Color("#D0703F"), Color("#A6522F"), Color("#7E3D25")],
+		"pink": [Color("#F2C4BD"), Color("#E99B91"), Color("#C9766E"), Color("#A05A57")],
+		"sky": [Color("#A4E2E9"), Color("#64B9D5"), Color("#398FB7"), Color("#286B98")],
+		"lavender": [Color("#D8C8EC"), Color("#A88BC9"), Color("#7E66A3"), Color("#5B4A7D")],
+		"silver": [Color("#FFF9EC"), Color("#D6D2CA"), Color("#A9A6A0"), Color("#77767A")],
+	},
+	"outfit": {
+		"leaf": [Color("#B4D98A"), Color("#7DBD65"), Color("#579B58"), Color("#397C55")],
+		"sky": [Color("#A4E2E9"), Color("#64B9D5"), Color("#398FB7"), Color("#286B98")],
+		"rose": [Color("#F2C4BD"), Color("#E99B91"), Color("#D86A6A"), Color("#A84E57")],
+		"cream": [Color("#F7EBCF"), Color("#EADDBB"), Color("#D9B875"), Color("#B08E57")],
+		"wood": [Color("#E0AD78"), Color("#C98B52"), Color("#966348"), Color("#6E4636")],
+		"lavender": [Color("#D8C8EC"), Color("#A88BC9"), Color("#7E66A3"), Color("#5B4A7D")],
+		"slate": [Color("#7C969A"), Color("#40585B"), Color("#2F4449"), Color("#1C2A30")],
+		"sunny": [Color("#F8E3A0"), Color("#F3D27A"), Color("#D9B875"), Color("#B8935A")],
+	},
+}

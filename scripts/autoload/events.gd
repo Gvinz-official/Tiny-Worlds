@@ -18,3 +18,6 @@ signal time_phase_changed(phase: int)
 
 ## The island's land shape changed (a plot was unlocked) and was re-rendered.
 signal island_shape_changed()
+
+## The island scene switched between walking and building (IslandWorld.Mode).
+signal play_mode_changed(mode: int)

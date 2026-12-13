@@ -2,7 +2,10 @@ class_name IslandWorld
 extends Node2D
 ## Root of the playable island scene. Owns the IslandState and keeps the
 ## visual representation (rendered island, floating rocks, camera bounds)
-## in sync with it.
+## in sync with it. Also owns the play mode: walking (camera follows the
+## player) or building (free camera, player stands still).
+
+enum Mode { WALK, BUILD }
 
 const BOOT_SCENE := "res://scenes/main/boot.tscn"
 const CAMERA_MARGIN := 48.0
@@ -11,14 +14,20 @@ const FLOAT_ROCK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/sprites/world/float_rock_1.png"),
 ]
 const FLOAT_ROCK_COUNT := 5
+## Points around the feet that must all be on land for a step to be allowed.
+const FOOT_PROBES: Array[Vector2] = [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -2), Vector2(0, 2)]
 
 @onready var _island_sprite: Sprite2D = %IslandSprite
 @onready var _float_rocks: Node2D = %FloatRocks
 @onready var _camera: CameraRig = %Camera
 @onready var _clock: HudClock = %HudClock
 @onready var _day_night: DayNightCycle = %DayNightCycle
+@onready var _player: Player = %Player
+@onready var _mode_label: Label = %ModeLabel
 
 var state: IslandState
+var mode: Mode = Mode.WALK
+var _renderer := IslandRenderer.new()
 var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
@@ -29,7 +38,16 @@ func _ready() -> void:
 	state = IslandState.create_new(randi())
 	_clock.cycle = _day_night
 	rebuild()
+	# The character editor arrives in milestone 12; until then, a random look.
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	_player.set_appearance(CharacterAppearance.random(rng))
+	_player.walkable = is_walkable
+	_player.place_at(_land_center())
 	_camera.center_on(_land_center())
+	_camera.set_zoom_level(2)
+	Events.locale_changed.connect(_on_locale_changed)
+	set_mode(Mode.WALK)
 
 
 func _process(delta: float) -> void:
@@ -40,7 +58,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"toggle_build_mode"):
+		set_mode(Mode.BUILD if mode == Mode.WALK else Mode.WALK)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"ui_cancel"):
 		get_tree().change_scene_to_file(BOOT_SCENE)
 		get_viewport().set_input_as_handled()
 	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
@@ -48,9 +69,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func set_mode(new_mode: Mode) -> void:
+	mode = new_mode
+	_player.controls_enabled = mode == Mode.WALK
+	_camera.follow_target = _player if mode == Mode.WALK else null
+	_update_mode_label()
+	Events.play_mode_changed.emit(mode)
+
+
+## True if the player's feet may stand at [param feet] (world pixels).
+func is_walkable(feet: Vector2) -> bool:
+	for probe in FOOT_PROBES:
+		var p := feet + probe
+		if _renderer.kind_at(Vector2i(floori(p.x), floori(p.y))) != IslandRenderer.Kind.LAND:
+			return false
+	return true
+
+
 ## Re-renders the island after its shape changed.
 func rebuild() -> void:
-	var result := IslandRenderer.new().render(state)
+	var result := _renderer.render(state)
 	_island_sprite.texture = ImageTexture.create_from_image(result.image)
 	_island_sprite.position = Vector2(result.origin)
 	# Let the camera reach a bit past the coast, and down to the underside.
@@ -73,6 +111,7 @@ func _land_center() -> Vector2:
 ## Scatters a few tiny islets around (not on) the main island.
 func _place_float_rocks(island_px: Rect2) -> void:
 	for child in _float_rocks.get_children():
+		_float_rocks.remove_child(child)
 		child.queue_free()
 	_rock_base.clear()
 	_rock_phases.clear()
@@ -101,3 +140,12 @@ func _debug_unlock_random_plot() -> void:
 		return
 	state.unlock_plot(options[randi() % options.size()])
 	rebuild()
+
+
+func _on_locale_changed(_locale: String) -> void:
+	_update_mode_label()
+
+
+func _update_mode_label() -> void:
+	var name_key := &"HUD_MODE_WALK" if mode == Mode.WALK else &"HUD_MODE_BUILD"
+	_mode_label.text = tr(&"HUD_MODE_FORMAT") % tr(name_key)

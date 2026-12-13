@@ -6,8 +6,9 @@ var _palette := {}
 func before_each() -> void:
 	var script := load("res://scripts/art/palette.gd") as GDScript
 	for value: Variant in script.get_script_constant_map().values():
-		var col: Color = value
-		_palette[col.to_rgba32()] = true
+		if value is Color:
+			var col: Color = value
+			_palette[col.to_rgba32()] = true
 
 
 func test_render_kinds_match_island_shape() -> void:

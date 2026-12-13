@@ -5,7 +5,7 @@ Output: scripts/art/palette.gd  (do not edit by hand)
 """
 
 from canvas import REPO_ROOT
-from palette import PALETTE
+from palette import PALETTE, RAMPS
 
 
 def main() -> None:
@@ -17,6 +17,15 @@ def main() -> None:
     ]
     for name, hex_value in PALETTE.items():
         lines.append(f'const {name.upper()} := Color("{hex_value}")')
+    lines += ["", "## Character colour ramps: group -> name -> [highlight, base, shade, deep].",
+              "const RAMPS := {"]
+    for group, ramps in RAMPS.items():
+        lines.append(f'\t"{group}": {{')
+        for name, colors in ramps.items():
+            cols = ", ".join(f'Color("{c}")' for c in colors)
+            lines.append(f'\t\t"{name}": [{cols}],')
+        lines.append("\t},")
+    lines.append("}")
     out = REPO_ROOT / "scripts/art/palette.gd"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")

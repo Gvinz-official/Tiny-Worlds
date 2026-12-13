@@ -1,13 +1,21 @@
 class_name CameraRig
 extends Camera2D
-## Free camera for the island: WASD/arrows pan, middle mouse drags,
-## wheel zooms toward the cursor. Integer zoom levels keep pixels crisp.
-## Position is snapped to whole screen pixels to avoid shimmering.
+## Island camera. Two behaviours:
+## - following a target (walk mode): smooth follow, snapped to whole world
+##   pixels so the pixel-snapped player never jitters against the world;
+## - free (build mode): WASD/arrows pan, middle mouse drags.
+## The wheel zooms toward the cursor in both. Integer zoom keeps pixels crisp.
 
 const ZOOM_LEVELS: Array[int] = [1, 2, 3]
 
 ## Pan speed in screen pixels per second (same feel at every zoom).
 @export var pan_speed := 240.0
+## How quickly the camera catches up with its follow target.
+@export var follow_sharpness := 7.0
+## Look slightly above the feet so the character sits mid-screen.
+const FOLLOW_OFFSET := Vector2(0, -12)
+
+var follow_target: Node2D
 
 var _zoom_index := 0
 var _bounds := Rect2(-1.0e6, -1.0e6, 2.0e6, 2.0e6)
@@ -21,6 +29,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if follow_target:
+		var goal := follow_target.global_position + FOLLOW_OFFSET
+		_target = _target.lerp(goal, 1.0 - exp(-follow_sharpness * delta))
+		_target = _clamp(_target)
+		position = _target.round()
+		return
 	var dir := Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down")
 	if dir != Vector2.ZERO:
 		_target += dir * pan_speed * delta / zoom_level()
@@ -38,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dragging = true
 	elif event.is_action_released(&"cam_drag"):
 		_dragging = false
-	elif _dragging and event is InputEventMouseMotion:
+	elif _dragging and follow_target == null and event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		_target -= motion.relative / zoom_level()
 	else:
@@ -48,6 +62,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func zoom_level() -> int:
 	return ZOOM_LEVELS[_zoom_index]
+
+
+func set_zoom_level(level: int) -> void:
+	var i := ZOOM_LEVELS.find(level)
+	if i >= 0:
+		_zoom_index = i
+		_apply_zoom()
 
 
 ## World-space rectangle the camera centre may move in.
