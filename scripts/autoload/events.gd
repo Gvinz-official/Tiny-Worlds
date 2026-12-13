@@ -9,3 +9,12 @@ signal setting_changed(key: StringName, value: Variant)
 
 ## The active UI language changed (after TranslationServer was updated).
 signal locale_changed(locale: String)
+
+## A new in-game day began (day counter starts at 1).
+signal day_started(day: int)
+
+## Time of day moved to another phase (DayNightCycle.Phase).
+signal time_phase_changed(phase: int)
+
+## The island's land shape changed (a plot was unlocked) and was re-rendered.
+signal island_shape_changed()

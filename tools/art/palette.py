@@ -33,6 +33,7 @@ PALETTE: dict[str, str] = {
     "darkest_green": "#25553F",   # extra: deepest foliage shadow / outlines on green
     "soil": "#7A5140",            # extra: island underside soil
     "soil_dark": "#5A3A35",       # extra: deep soil / rock shadow
+    "soil_deep": "#43303A",       # extra: island underside depth
     "stone": "#A9A6A0",           # extra: rocks
     "stone_dark": "#77767A",      # extra: rock shadow
     "flower_red": "#D86A6A",      # extra: flower accent

@@ -3,3 +3,5 @@ GAME_TITLE,Tiny Worlds,Tiny Worlds
 GAME_SUBTITLE,Маленький остров,Little Island
 BOOT_LANGUAGE_HINT,L — сменить язык,L — change language
 BOOT_BUILD_INFO,Версия %s,Version %s
+BOOT_PRESS_ANY_KEY,Нажми любую клавишу,Press any key
+HUD_DAY,День %d,Day %d

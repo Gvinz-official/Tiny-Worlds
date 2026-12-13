@@ -1,7 +1,10 @@
 extends Control
 ## Boot / title screen. For now it proves the foundation works: pixel-perfect
 ## scaling, the Cyrillic pixel font, localization and the art pipeline.
-## It becomes the real main menu in milestone 12.
+## It becomes the real main menu in milestone 12. Any key or click opens the
+## island.
+
+const WORLD_SCENE := "res://scenes/world/island_world.tscn"
 
 const BOB_AMPLITUDE := 2.0
 const BOB_SPEED := 1.4
@@ -31,6 +34,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		Settings.set_value(&"locale", next)
 		Settings.save_to()
 		get_viewport().set_input_as_handled()
+	elif _is_start_input(event):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file(WORLD_SCENE)
+
+
+func _is_start_input(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		return key.pressed and not key.echo
+	if event is InputEventMouseButton:
+		return (event as InputEventMouseButton).pressed
+	return false
 
 
 func _on_locale_changed(_locale: String) -> void:

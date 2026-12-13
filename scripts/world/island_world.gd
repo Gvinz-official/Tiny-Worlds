@@ -1,0 +1,103 @@
+class_name IslandWorld
+extends Node2D
+## Root of the playable island scene. Owns the IslandState and keeps the
+## visual representation (rendered island, floating rocks, camera bounds)
+## in sync with it.
+
+const BOOT_SCENE := "res://scenes/main/boot.tscn"
+const CAMERA_MARGIN := 48.0
+const FLOAT_ROCK_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/sprites/world/float_rock_0.png"),
+	preload("res://assets/sprites/world/float_rock_1.png"),
+]
+const FLOAT_ROCK_COUNT := 5
+
+@onready var _island_sprite: Sprite2D = %IslandSprite
+@onready var _float_rocks: Node2D = %FloatRocks
+@onready var _camera: CameraRig = %Camera
+@onready var _clock: HudClock = %HudClock
+@onready var _day_night: DayNightCycle = %DayNightCycle
+
+var state: IslandState
+var _rock_phases: PackedFloat32Array = []
+var _rock_base: PackedVector2Array = []
+var _time := 0.0
+
+
+func _ready() -> void:
+	# Saves arrive in milestone 5; until then every visit is a fresh island.
+	state = IslandState.create_new(randi())
+	_clock.cycle = _day_night
+	rebuild()
+	_camera.center_on(_land_center())
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	for i in _float_rocks.get_child_count():
+		var rock := _float_rocks.get_child(i) as Sprite2D
+		rock.position = _rock_base[i] + Vector2(0, roundf(sin(_time * 0.9 + _rock_phases[i]) * 2.0))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		get_tree().change_scene_to_file(BOOT_SCENE)
+		get_viewport().set_input_as_handled()
+	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
+		_debug_unlock_random_plot()
+		get_viewport().set_input_as_handled()
+
+
+## Re-renders the island after its shape changed.
+func rebuild() -> void:
+	var result := IslandRenderer.new().render(state)
+	_island_sprite.texture = ImageTexture.create_from_image(result.image)
+	_island_sprite.position = Vector2(result.origin)
+	# Let the camera reach a bit past the coast, and down to the underside.
+	var bounds := _land_pixel_rect().grow(CAMERA_MARGIN)
+	bounds.end.y = maxf(bounds.end.y, result.origin.y + result.image.get_height() * 0.8)
+	_camera.set_bounds(bounds)
+	_place_float_rocks(Rect2(Vector2(result.origin), Vector2(result.image.get_size())))
+	Events.island_shape_changed.emit()
+
+
+func _land_pixel_rect() -> Rect2:
+	var rect := state.land_rect()
+	return Rect2(Vector2(rect.position * IslandRenderer.TILE), Vector2(rect.size * IslandRenderer.TILE))
+
+
+func _land_center() -> Vector2:
+	return _land_pixel_rect().get_center()
+
+
+## Scatters a few tiny islets around (not on) the main island.
+func _place_float_rocks(island_px: Rect2) -> void:
+	for child in _float_rocks.get_children():
+		child.queue_free()
+	_rock_base.clear()
+	_rock_phases.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = state.island_seed
+	var area := island_px.grow(56.0)
+	var placed := 0
+	var attempts := 0
+	while placed < FLOAT_ROCK_COUNT and attempts < 200:
+		attempts += 1
+		var p := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
+		if island_px.grow(10.0).has_point(p):
+			continue
+		var rock := Sprite2D.new()
+		rock.texture = FLOAT_ROCK_TEXTURES[rng.randi() % FLOAT_ROCK_TEXTURES.size()]
+		rock.position = p.round()
+		_float_rocks.add_child(rock)
+		_rock_base.append(rock.position)
+		_rock_phases.append(rng.randf() * TAU)
+		placed += 1
+
+
+func _debug_unlock_random_plot() -> void:
+	var options := state.expandable_plots()
+	if options.is_empty():
+		return
+	state.unlock_plot(options[randi() % options.size()])
+	rebuild()
