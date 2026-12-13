@@ -39,7 +39,7 @@
 
 ## Сохранения
 3 слота в `user://saves/slot_N/` (на Linux: `~/.local/share/godot/app_userdata/Tiny Worlds- Little Island/saves/`,
-на Windows: `%APPDATA%\Godot\app_userdata\Tiny Worlds\saves\`). Автосохранение
+на Windows: `%APPDATA%\Godot\app_userdata\Tiny Worlds- Little Island\saves\`). Автосохранение
 каждые 2 минуты, при выходе через меню и при закрытии окна. У каждого слота
 есть две резервные копии; если файл повреждён, игра сама загрузит копию.
 Запуск сцены острова напрямую из редактора (F6) создаёт тестовый остров,
