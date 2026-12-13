@@ -1,0 +1,27 @@
+# Godot
+.godot/
+*.translation
+/android/
+
+# Exports
+/build/
+/export/
+*.x86_64
+*.exe
+*.pck
+
+# Python (art tools)
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.env

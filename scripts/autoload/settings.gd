@@ -1,0 +1,212 @@
+extends Node
+## User settings: stored in user://settings.cfg, shared by all save slots.
+##
+## Values are validated on every write, so the rest of the game can trust them.
+## [method load_from] / [method save_to] are pure data operations (safe in
+## tests); [method apply_all] pushes values to the engine.
+
+const SETTINGS_PATH := "user://settings.cfg"
+const SECTION := "settings"
+
+enum WindowMode { WINDOWED, FULLSCREEN, BORDERLESS }
+
+const BASE_SIZE := Vector2i(640, 360)
+const MIN_SCALE := 1
+const MAX_SCALE := 6
+const FPS_LIMITS: Array[int] = [0, 30, 60, 120, 144]
+const SUPPORTED_LOCALES: Array[String] = ["ru", "en"]
+
+const DEFAULTS := {
+	&"window_mode": WindowMode.WINDOWED,
+	&"window_scale": 2,
+	&"vsync": true,
+	&"fps_limit": 60,
+	&"volume_master": 0.8,
+	&"volume_music": 0.7,
+	&"volume_sfx": 0.8,
+	&"volume_ambience": 0.6,
+	&"locale": "",          # "" = pick from the OS language on first launch
+	&"text_speed": 1.0,     # spirit dialogue speed multiplier
+	&"show_hints": true,
+	&"confirm_delete": true,
+}
+
+const _VOLUME_BUSES := {
+	&"volume_master": &"Master",
+	&"volume_music": &"Music",
+	&"volume_sfx": &"SFX",
+	&"volume_ambience": &"Ambience",
+}
+
+var _values: Dictionary = DEFAULTS.duplicate()
+
+
+func _ready() -> void:
+	load_from(SETTINGS_PATH)
+	if String(_values[&"locale"]).is_empty():
+		_values[&"locale"] = detect_os_locale()
+	apply_all()
+
+
+## Returns the current value for [param key], or null for unknown keys.
+func get_value(key: StringName) -> Variant:
+	if not _values.has(key):
+		push_error("Settings: unknown key '%s'" % key)
+		return null
+	return _values[key]
+
+
+## Validates and stores [param value]. Returns false if the key is unknown.
+## Applies the change to the engine and emits [signal Events.setting_changed].
+func set_value(key: StringName, value: Variant, apply: bool = true) -> bool:
+	if not DEFAULTS.has(key):
+		push_error("Settings: unknown key '%s'" % key)
+		return false
+	var clean: Variant = sanitize(key, value)
+	if _values[key] == clean:
+		return true
+	_values[key] = clean
+	if apply:
+		_apply_key(key)
+		Events.setting_changed.emit(key, clean)
+	return true
+
+
+func reset_to_defaults() -> void:
+	_values = DEFAULTS.duplicate()
+	_values[&"locale"] = detect_os_locale()
+
+
+## Coerces [param value] into the valid range/type for [param key].
+## Falls back to the default when the type is unusable.
+static func sanitize(key: StringName, value: Variant) -> Variant:
+	var fallback: Variant = DEFAULTS[key]
+	match key:
+		&"window_mode":
+			var mode := _to_int(value, fallback)
+			return mode if mode in WindowMode.values() else fallback
+		&"window_scale":
+			return clampi(_to_int(value, fallback), MIN_SCALE, MAX_SCALE)
+		&"fps_limit":
+			var fps := _to_int(value, fallback)
+			return fps if fps in FPS_LIMITS else fallback
+		&"vsync", &"show_hints", &"confirm_delete":
+			return value if value is bool else fallback
+		&"volume_master", &"volume_music", &"volume_sfx", &"volume_ambience":
+			return clampf(_to_float(value, fallback), 0.0, 1.0)
+		&"text_speed":
+			return clampf(_to_float(value, fallback), 0.5, 3.0)
+		&"locale":
+			var loc := str(value) if value is String else ""
+			return loc if loc in SUPPORTED_LOCALES else ""
+	return fallback
+
+
+## Loads values from [param path]. Missing or invalid entries keep defaults.
+## Returns false if the file exists but could not be parsed.
+func load_from(path: String) -> bool:
+	_values = DEFAULTS.duplicate()
+	if not FileAccess.file_exists(path):
+		return true
+	var cfg := ConfigFile.new()
+	var err := cfg.load(path)
+	if err != OK:
+		push_warning("Settings: could not read %s (error %d), using defaults" % [path, err])
+		return false
+	for key: StringName in DEFAULTS:
+		if cfg.has_section_key(SECTION, key):
+			_values[key] = sanitize(key, cfg.get_value(SECTION, key))
+	return true
+
+
+func save_to(path: String = SETTINGS_PATH) -> bool:
+	var cfg := ConfigFile.new()
+	for key: StringName in _values:
+		cfg.set_value(SECTION, key, _values[key])
+	var err := cfg.save(path)
+	if err != OK:
+		push_error("Settings: could not write %s (error %d)" % [path, err])
+		return false
+	return true
+
+
+func apply_all() -> void:
+	for key: StringName in _values:
+		_apply_key(key)
+
+
+static func detect_os_locale() -> String:
+	var lang := OS.get_locale_language()
+	return lang if lang in SUPPORTED_LOCALES else "en"
+
+
+func _apply_key(key: StringName) -> void:
+	match key:
+		&"window_mode", &"window_scale":
+			_apply_window()
+		&"vsync":
+			var mode := DisplayServer.VSYNC_ENABLED if _values[&"vsync"] else DisplayServer.VSYNC_DISABLED
+			DisplayServer.window_set_vsync_mode(mode)
+		&"fps_limit":
+			Engine.max_fps = _values[&"fps_limit"]
+		&"locale":
+			var loc: String = _values[&"locale"]
+			if loc.is_empty():
+				loc = detect_os_locale()
+			TranslationServer.set_locale(loc)
+			Events.locale_changed.emit(loc)
+		_:
+			if _VOLUME_BUSES.has(key):
+				_apply_volume(_VOLUME_BUSES[key], _values[key])
+
+
+func _apply_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	match _values[&"window_mode"]:
+		WindowMode.FULLSCREEN:
+			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		WindowMode.BORDERLESS:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+			_fit_window_to_screen(true)
+		_:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+			_fit_window_to_screen(false)
+
+
+## Sizes the window to an integer multiple of the base resolution that fits
+## the current screen, then centres it.
+func _fit_window_to_screen(fill_screen: bool) -> void:
+	var screen := DisplayServer.window_get_current_screen()
+	var usable := DisplayServer.screen_get_usable_rect(screen)
+	var max_fit := maxi(1, mini(usable.size.x / BASE_SIZE.x, usable.size.y / BASE_SIZE.y))
+	var scale: int = max_fit if fill_screen else mini(_values[&"window_scale"], max_fit)
+	var size := BASE_SIZE * scale
+	DisplayServer.window_set_size(size)
+	DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+
+
+static func _apply_volume(bus_name: StringName, linear: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		push_error("Settings: audio bus '%s' missing" % bus_name)
+		return
+	AudioServer.set_bus_mute(idx, linear <= 0.0)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(linear, 0.0001)))
+
+
+static func _to_int(value: Variant, fallback: Variant) -> int:
+	if value is int:
+		return value
+	if value is float:
+		return roundi(value)
+	return fallback
+
+
+static func _to_float(value: Variant, fallback: Variant) -> float:
+	if value is float or value is int:
+		return float(value)
+	return fallback
