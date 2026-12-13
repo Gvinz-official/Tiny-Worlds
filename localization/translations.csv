@@ -59,3 +59,27 @@ BUILD_FAIL_ON_WATER,Это нельзя ставить на воду,This can't 
 BUILD_FAIL_NEEDS_WATER,Это ставится только на воду,This goes on water only
 CLEAR_PROMPT,[E] Расчистить: %s,[E] Clear: %s
 CLEAR_HINT_BUILD,Препятствия расчищаются в режиме прогулки,Obstacles are cleared in walk mode
+SAVE_DONE,Игра сохранена,Game saved
+SAVE_FAILED,Не удалось сохранить игру,Could not save the game
+PAUSE_TITLE,Пауза,Paused
+PAUSE_CONTINUE,Продолжить,Continue
+PAUSE_SAVE,Сохранить,Save
+PAUSE_SAVE_TITLE,Сохранить и выйти в меню,Save and exit to menu
+PAUSE_SAVE_QUIT,Сохранить и выйти из игры,Save and quit the game
+PAUSE_SLOT,Слот %d · автосохранение каждые 2 минуты,Slot %d · autosave every 2 minutes
+PAUSE_NO_SLOT,Тестовый остров: не сохраняется,Test island: not saved
+SLOT_TITLE,Выберите остров,Choose an island
+SLOT_NAME,Слот %d,Slot %d
+SLOT_EMPTY,пусто,empty
+SLOT_NEW_GAME,"Нажмите, чтобы начать новый остров",Click to start a new island
+SLOT_DAMAGED,файл повреждён,file is damaged
+SLOT_DAMAGED_HINT,"Сохранение и копии повреждены. Удалите слот, чтобы начать заново.",The save and its backups are damaged. Delete the slot to start over.
+SLOT_SUMMARY,День %d · участков: %d · объектов: %d,Day %d · plots: %d · objects: %d
+SLOT_PLAYED,В игре %s · сохранено %s,Played %s · saved %s
+SLOT_DELETE,Удалить,Delete
+SLOT_DELETE_CONFIRM,Точно?,Sure?
+SLOT_DELETED,Слот %d удалён,Slot %d deleted
+SLOT_BACK,Назад,Back
+SAVE_RESTORED,Сохранение было повреждено — загружена резервная копия,"The save was damaged, a backup was loaded"
+TIME_MINUTES,%d мин,%d min
+TIME_HOURS_MINUTES,%d ч %d мин,%d h %d min

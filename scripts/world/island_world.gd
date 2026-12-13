@@ -31,6 +31,7 @@ const FOOT_PROBES: Array[Vector2] = [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -
 @onready var _toast: HudToast = %Toast
 @onready var _terrain_view: TerrainView = %Terrain
 @onready var _clearer: ObstacleClearer = %Clearer
+@onready var _pause_menu: PauseMenu = %PauseMenu
 
 var state: IslandState
 var mode: Mode = Mode.WALK
@@ -42,29 +43,94 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
+var _playtime := 0.0
 
 
 func _ready() -> void:
-	# Saves arrive in milestone 5; until then every visit is a fresh island.
-	state = IslandState.create_new(randi())
+	var data := SaveManager.take_pending()
+	state = IslandSave.island_from(data)
+	var is_new := state == null
+	if is_new:
+		data = {}
+		state = IslandState.create_new(randi())
 	_clock.cycle = _day_night
 	rebuild()
 	_setup_building()
+	_player.walkable = is_walkable
+	if is_new:
+		_start_new_game()
+	else:
+		_load_game(data)
+	_camera.center_on(_player.position)
+	_camera.set_zoom_level(2)
+	Events.locale_changed.connect(_on_locale_changed)
+	SaveManager.provider = collect_save_data
+	SaveManager.saved.connect(_on_saved)
+	SaveManager.save_failed.connect(_on_save_failed)
+	set_mode(Mode.WALK)
+	if is_new and SaveManager.current_slot != 0:
+		SaveManager.save_now()
+	if SaveManager.restored_backup:
+		SaveManager.restored_backup = false
+		_toast.show_message(tr(&"SAVE_RESTORED"))
+
+
+func _exit_tree() -> void:
+	if SaveManager.provider == Callable(self, &"collect_save_data"):
+		SaveManager.provider = Callable()
+
+
+func _start_new_game() -> void:
 	# The character editor arrives in milestone 12; until then, a random look.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	_player.set_appearance(CharacterAppearance.random(rng))
-	_player.walkable = is_walkable
 	_player.place_at(_land_center())
 	_populate_obstacles(state.unlocked_plots())
-	_camera.center_on(_land_center())
-	_camera.set_zoom_level(2)
-	Events.locale_changed.connect(_on_locale_changed)
-	set_mode(Mode.WALK)
+
+
+func _load_game(data: Dictionary) -> void:
+	# Terrain before objects: lilies need their water.
+	var skipped := terrain.load_array(IslandSave.array_of(data, "terrain"))
+	skipped += objects.load_array(IslandSave.array_of(data, "objects"))
+	if skipped > 0:
+		push_warning("IslandWorld: %d saved entries could not be restored" % skipped)
+	var p := IslandSave.dict_of(data, "player")
+	_player.set_appearance(CharacterAppearance.from_dict(IslandSave.dict_of(p, "appearance")))
+	var saved_pos := Vector2(IslandSave.number_of(p, "x", NAN), IslandSave.number_of(p, "y", NAN))
+	_player.place_at(_safe_spawn(saved_pos))
+	_player.facing = clampi(int(IslandSave.number_of(p, "facing", 0)), 0, 3) as CharacterVisual.Facing
+	var t := IslandSave.dict_of(data, "time")
+	_day_night.set_time(int(IslandSave.number_of(t, "day", 1)), IslandSave.number_of(t, "seconds", 90.0))
+	_playtime = maxf(0.0, IslandSave.number_of(data, "playtime", 0.0))
+
+
+## Everything needed to restore this island (SaveManager.provider).
+func collect_save_data() -> Dictionary:
+	return IslandSave.collect(state, terrain, objects, _player, _day_night, _playtime)
+
+
+## [param wanted] if the player may stand there, else the nearest walkable
+## tile centre (spiral search), else the island centre.
+func _safe_spawn(wanted: Vector2) -> Vector2:
+	if not is_nan(wanted.x) and not is_nan(wanted.y) and is_walkable(wanted):
+		return wanted
+	var origin := _land_center() if is_nan(wanted.x) or is_nan(wanted.y) else wanted
+	var start := _tile_of(origin)
+	for r in range(0, 40):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var p := Vector2((start + Vector2i(dx, dy)) * IslandRenderer.TILE) + Vector2(8, 8)
+				if is_walkable(p):
+					return p
+	return _land_center()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	_playtime += delta
 	for i in _float_rocks.get_child_count():
 		var rock := _float_rocks.get_child(i) as Sprite2D
 		rock.position = _rock_base[i] + Vector2(0, roundf(sin(_time * 0.9 + _rock_phases[i]) * 2.0))
@@ -75,7 +141,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_mode(Mode.BUILD if mode == Mode.WALK else Mode.WALK)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"ui_cancel"):
-		get_tree().change_scene_to_file(BOOT_SCENE)
+		_pause_menu.open()
 		get_viewport().set_input_as_handled()
 	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
 		_debug_unlock_random_plot()
@@ -202,6 +268,14 @@ func _debug_unlock_random_plot() -> void:
 	state.unlock_plot(plot)
 	rebuild()
 	_populate_obstacles([plot])
+
+
+func _on_saved(_slot: int) -> void:
+	_toast.show_message(tr(&"SAVE_DONE"))
+
+
+func _on_save_failed(_slot: int, _error: int) -> void:
+	_toast.show_message(tr(&"SAVE_FAILED"))
 
 
 func _on_hint_changed(text: String) -> void:

@@ -1,0 +1,54 @@
+class_name PauseMenu
+extends CanvasLayer
+## Esc menu in the island: continue, save, save & exit to the title, save &
+## quit the game. Pauses the world while open.
+
+const TITLE_SCENE := "res://scenes/main/boot.tscn"
+
+@onready var _continue: Button = %Continue
+@onready var _save: Button = %Save
+@onready var _to_title: Button = %ToTitle
+@onready var _quit: Button = %Quit
+@onready var _status: Label = %Status
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_continue.pressed.connect(close)
+	_save.pressed.connect(_on_save)
+	_to_title.pressed.connect(func() -> void: SaveManager.leave_to_title(TITLE_SCENE))
+	_quit.pressed.connect(SaveManager.quit_game)
+
+
+func open() -> void:
+	visible = true
+	get_tree().paused = true
+	_status.text = _slot_text()
+	_continue.grab_focus()
+
+
+func close() -> void:
+	visible = false
+	get_tree().paused = false
+
+
+func is_open() -> bool:
+	return visible
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func _on_save() -> void:
+	var err := SaveManager.save_now()
+	_status.text = tr(&"SAVE_DONE") if err == OK else tr(&"SAVE_FAILED")
+
+
+func _slot_text() -> String:
+	if SaveManager.current_slot == 0:
+		return tr(&"PAUSE_NO_SLOT")
+	return tr(&"PAUSE_SLOT") % SaveManager.current_slot

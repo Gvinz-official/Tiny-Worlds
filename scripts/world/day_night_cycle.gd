@@ -88,6 +88,14 @@ func advance(seconds: float) -> void:
 	_apply_colors()
 
 
+## Jumps to [param new_day] at [param seconds] (loading a save).
+func set_time(new_day: int, seconds: float) -> void:
+	day = maxi(1, new_day)
+	time_seconds = clampf(seconds, 0.0, CYCLE_SECONDS - 0.001)
+	_phase = phase_at(time_seconds)
+	_apply_colors()
+
+
 func phase() -> Phase:
 	return _phase
 

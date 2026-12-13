@@ -1,8 +1,7 @@
 extends Control
-## Boot / title screen. For now it proves the foundation works: pixel-perfect
-## scaling, the Cyrillic pixel font, localization and the art pipeline.
-## It becomes the real main menu in milestone 12. Any key or click opens the
-## island.
+## Boot / title screen. Any key or click opens the slot menu; picking a slot
+## loads that island (or starts a new one). It becomes the real main menu in
+## milestone 12.
 
 const WORLD_SCENE := "res://scenes/world/island_world.tscn"
 
@@ -11,6 +10,7 @@ const BOB_SPEED := 1.4
 
 @onready var _island: TextureRect = %Island
 @onready var _build_info: Label = %BuildInfo
+@onready var _slots: SlotMenu = %SlotMenu
 
 var _island_base_y: float
 var _time := 0.0
@@ -19,6 +19,7 @@ var _time := 0.0
 func _ready() -> void:
 	_island_base_y = _island.position.y
 	Events.locale_changed.connect(_on_locale_changed)
+	_slots.slot_chosen.connect(_on_slot_chosen)
 	_refresh_texts()
 
 
@@ -34,9 +35,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		Settings.set_value(&"locale", next)
 		Settings.save_to()
 		get_viewport().set_input_as_handled()
-	elif _is_start_input(event):
+	elif not _slots.visible and _is_start_input(event):
 		get_viewport().set_input_as_handled()
+		_slots.open()
+
+
+func _on_slot_chosen(slot: int) -> void:
+	if SaveManager.start_game(slot):
 		get_tree().change_scene_to_file(WORLD_SCENE)
+	else:
+		_slots.show_message(tr(&"SLOT_DAMAGED_HINT"))
 
 
 func _is_start_input(event: InputEvent) -> bool:
