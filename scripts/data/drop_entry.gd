@@ -8,7 +8,7 @@ extends Resource
 @export var reward: StringName = &"leaves"
 @export var amount_min := 1
 @export var amount_max := 1
-@export_range(0.0, 1.0, 0.0001) var chance := 1.0
+@export_range(0.0, 1.0, 0.00001) var chance := 1.0
 
 
 func validate() -> PackedStringArray:

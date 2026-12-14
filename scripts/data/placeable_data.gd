@@ -27,12 +27,50 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 @export var cost := 0
 ## What it stands on: &"ground" (grass/paths) or &"water" (lilies).
 @export var surface: StringName = &"ground"
+## Gathering: seconds until it can be gathered again (0 = never).
+@export var harvest_seconds := 0.0
+## What gathering yields (items or currencies).
+@export var harvest: Array[DropEntry] = []
+## Extra amount of the first harvest entry when gathered up close (E).
+@export var harvest_near_bonus := 1
+## ItemData.Rarity. Epic and above ask before being removed.
+@export_range(0, 5) var rarity := 0
+
+## Share of the price given back when the object is removed.
+const REFUND_SHARE := 0.75
 
 
 func frame_size() -> Vector2i:
 	if texture == null:
 		return Vector2i.ZERO
 	return Vector2i(floori(texture.get_width() / float(frames)), texture.get_height())
+
+
+## Leaves returned on removal: 75% of the price, rounded up.
+func refund() -> int:
+	return ceili(cost * REFUND_SHARE)
+
+
+## Removing it asks for confirmation (epic and rarer).
+func needs_delete_confirm() -> bool:
+	return rarity >= ItemData.Rarity.EPIC
+
+
+func is_harvestable() -> bool:
+	return harvest_seconds > 0.0 and not harvest.is_empty()
+
+
+## Rolls the harvest; [param near] adds the up-close bonus.
+func roll_harvest(rng: RandomNumberGenerator, near: bool) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for i in harvest.size():
+		var d := harvest[i]
+		if rng.randf() < d.chance:
+			var amount := rng.randi_range(d.amount_min, d.amount_max)
+			if near and i == 0:
+				amount += harvest_near_bonus
+			result.append({"reward": d.reward, "amount": amount})
+	return result
 
 
 func is_catalog_item() -> bool:

@@ -8,12 +8,14 @@ extends RefCounted
 ##   player   {appearance, x, y, facing}
 ##   time     {day, seconds}
 ##   playtime seconds played
+##   session  GameSession.to_dict(): wallet and bag
+##   harvest  HarvestTracker.to_dict(): seconds until each plant is ripe
 ##   summary  what the slot menu shows, without loading the whole island
 
 ## Everything the island needs to be rebuilt later.
 static func collect(state: IslandState, terrain: TerrainLayer, objects: ObjectLayer,
-		player: Player, cycle: DayNightCycle, playtime: float) -> Dictionary:
-	return {
+		player: Player, cycle: DayNightCycle, playtime: float, extra: Dictionary = {}) -> Dictionary:
+	var data := {
 		"island": state.to_dict(),
 		"terrain": terrain.to_array(),
 		"objects": objects.to_array(),
@@ -30,8 +32,11 @@ static func collect(state: IslandState, terrain: TerrainLayer, objects: ObjectLa
 			"objects": objects.count(),
 			"plots": state.unlocked_plots().size(),
 			"playtime": playtime,
+			"leaves": int(extra.get("session", {}).get("wallet", {}).get("leaves", 0)),
 		},
 	}
+	data.merge(extra)
+	return data
 
 
 ## The island shape from save data, or null for a new game / unusable data.

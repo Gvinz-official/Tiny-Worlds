@@ -5,14 +5,19 @@ extends RefCounted
 
 var terrain: TerrainLayer
 var brush: TerrainBrushData
+## Pays for painted tiles; null = free.
+var wallet: Wallet
+
+var _spent := 0
 
 var _before: Dictionary = {}   # Vector2i -> type before the stroke
 var _after: Dictionary = {}    # Vector2i -> type now
 
 
-func _init(layer: TerrainLayer, with_brush: TerrainBrushData) -> void:
+func _init(layer: TerrainLayer, with_brush: TerrainBrushData, pay_from: Wallet = null) -> void:
 	terrain = layer
 	brush = with_brush
+	wallet = pay_from
 
 
 ## Paints the brush centred on [param cell]. Size-1 brushes paint the tile;
@@ -22,11 +27,20 @@ func paint(cell: Vector2i) -> ObjectLayer.Result:
 	var cells := brush.cells_at(cell)
 	var before: Dictionary = {}
 	var changes: Dictionary = {}
+	var changing := 0
 	for c in cells:
 		before[c] = terrain.type_at(c)
 		changes[c] = type
+		if before[c] != type:
+			changing += 1
+	var price := changing * brush.cost
+	if wallet and price > wallet.amount(&"leaves"):
+		return ObjectLayer.Result.NO_MONEY
 	var result := terrain.paint(cells[0], type) if cells.size() == 1 else terrain.paint_all(changes)
 	if result == ObjectLayer.Result.OK:
+		if wallet and price > 0:
+			wallet.add(&"leaves", -price)
+			_spent += price
 		for c in cells:
 			if not _before.has(c):
 				_before[c] = before[c]
@@ -44,7 +58,14 @@ func to_command() -> CommandHistory.TerrainCommand:
 			after[c] = _after[c]
 	if after.is_empty():
 		return null
-	return CommandHistory.TerrainCommand.new(before, after)
+	var command := CommandHistory.TerrainCommand.new(before, after)
+	command.leaves = -_spent
+	return command
+
+
+## Leaves spent so far in this stroke.
+func spent() -> int:
+	return _spent
 
 
 ## OK if the brush would change something at [param cells], NOTHING_TO_DO if

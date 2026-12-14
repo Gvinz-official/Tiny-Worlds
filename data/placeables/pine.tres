@@ -1,8 +1,16 @@
-[gd_resource type="Resource" script_class="PlaceableData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="PlaceableData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/placeable_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/pine.png" id="2_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/pine.png" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="9_drop"]
+
+[sub_resource type="Resource" id="harvest_0"]
+script = ExtResource("9_drop")
+reward = &"pinecone"
+amount_min = 1
+amount_max = 2
+chance = 1.0
 
 [resource]
 script = ExtResource("1_script")
@@ -16,3 +24,6 @@ footprint = Vector2i(1, 1)
 rotations = 1
 blocks_movement = true
 cost = 20
+harvest_seconds = 150.0
+harvest = Array[ExtResource("9_drop")]([SubResource("harvest_0")])
+harvest_near_bonus = 1

@@ -16,6 +16,9 @@ extends Node2D
 signal selection_changed(def: Resource)
 signal hint_changed(text: String)
 signal message(text: String)
+## A rare object wants to be removed: ask the player, then call
+## [method confirm_remove] with the uid.
+signal confirm_requested(uid: int, object_name: String)
 
 const TILE := IslandRenderer.TILE
 const HOLD_DELETE_SECONDS := 0.5
@@ -32,6 +35,8 @@ const GHOST_BAD := Color(1, 0.6, 0.6, 0.65)
 var layer: ObjectLayer
 var view: ObjectsView
 var history := CommandHistory.new()
+## () -> Wallet. Invalid = building is free.
+var wallet: Callable
 var active := false: set = set_active
 
 var _selected: PlaceableData
@@ -134,7 +139,7 @@ func _process(delta: float) -> void:
 		else:
 			_delete_time += delta
 			if _delete_time >= HOLD_DELETE_SECONDS:
-				_remove(_delete_uid)
+				_request_remove(_delete_uid)
 				_delete_uid = 0
 
 	_ghost_shown = false
@@ -146,6 +151,8 @@ func _process(delta: float) -> void:
 			var cell := _cell_of(mouse)
 			_brush_cells = _brush.cells_at(cell)
 			_brush_result = TerrainStroke.check(layer.terrain, _brush, _brush_cells)
+			if _brush_result == ObjectLayer.Result.OK and not _can_pay(_brush.cost * _brush_cells.size()):
+				_brush_result = ObjectLayer.Result.NO_MONEY
 			if _painting and cell != _last_paint_cell:
 				_paint_brush(cell, false)
 	elif _selected:
@@ -254,7 +261,9 @@ func _place_at_ghost(report_failure: bool) -> void:
 	var rot := _rotation_of(_selected, _look)
 	var variant := 0 if _selected.is_rotatable() else _look
 	var obj := PlacedObject.create(layer.next_uid(), _selected.id, _ghost_cell, rot, variant)
-	var result := history.run(CommandHistory.PlaceCommand.new(obj), layer)
+	var command := CommandHistory.PlaceCommand.new(obj)
+	command.leaves = -_selected.cost
+	var result := history.run(command, layer)
 	if result != ObjectLayer.Result.OK and report_failure:
 		message.emit(_fail_text(result))
 
@@ -262,7 +271,7 @@ func _place_at_ghost(report_failure: bool) -> void:
 func _paint_brush(cell: Vector2i, report_failure: bool) -> void:
 	_last_paint_cell = cell
 	if _stroke == null:
-		_stroke = TerrainStroke.new(layer.terrain, _brush)
+		_stroke = TerrainStroke.new(layer.terrain, _brush, _wallet())
 	var result := _stroke.paint(cell)
 	if report_failure and result != ObjectLayer.Result.OK and result != ObjectLayer.Result.NOTHING_TO_DO:
 		message.emit(_fail_text(result))
@@ -330,16 +339,33 @@ func _start_delete(uid: int) -> void:
 	_delete_time = 0.0
 
 
-func _remove(uid: int) -> void:
+## Removes now, or asks first for rare objects.
+func _request_remove(uid: int) -> void:
+	var obj := layer.get_object(uid)
+	var def: PlaceableData = _def(obj.id) if obj else null
+	if def and def.needs_delete_confirm():
+		confirm_requested.emit(uid, tr(def.name_key))
+	else:
+		confirm_remove(uid)
+
+
+## Removes object [param uid] and refunds 75% of its price.
+func confirm_remove(uid: int) -> void:
 	var obj := layer.get_object(uid)
 	if obj:
-		history.run(CommandHistory.RemoveCommand.new(obj), layer)
+		var def := _def(obj.id)
+		var command := CommandHistory.RemoveCommand.new(obj)
+		command.leaves = def.refund()
+		if history.run(command, layer) == ObjectLayer.Result.OK and command.leaves > 0:
+			message.emit(tr(&"BUILD_REFUND") % command.leaves)
 	_hover_uid = 0
 
 
 func _report_history(result: ObjectLayer.Result, empty_key: StringName) -> void:
 	if result == ObjectLayer.Result.NOTHING_TO_DO:
 		message.emit(tr(empty_key))
+	elif result == ObjectLayer.Result.NO_MONEY:
+		message.emit(tr(&"NOT_ENOUGH") % tr(&"CUR_LEAVES"))
 	elif result != ObjectLayer.Result.OK:
 		message.emit(tr(&"BUILD_UNDO_BLOCKED"))
 
@@ -353,6 +379,8 @@ func _update_ghost(def: PlaceableData, cell: Vector2i, look: int, ignore_uid: in
 	_ghost_cell = cell
 	_ghost_rotation = rot
 	_ghost_result = layer.check(def, cell, rot, ignore_uid)
+	if _ghost_result == ObjectLayer.Result.OK and ignore_uid == 0 and not _can_pay(def.cost):
+		_ghost_result = ObjectLayer.Result.NO_MONEY
 	ObjectsView.configure(_ghost, def, cell, rot, variant)
 	_ghost.modulate = GHOST_OK if _ghost_result == ObjectLayer.Result.OK else GHOST_BAD
 	_ghost.visible = show
@@ -391,8 +419,24 @@ func _delete_input_held() -> bool:
 	return Input.is_action_pressed(&"build_delete") or Input.is_action_pressed(&"build_secondary")
 
 
+func _wallet() -> Wallet:
+	return wallet.call() as Wallet if wallet.is_valid() else null
+
+
+func _can_pay(leaves: int) -> bool:
+	var w := _wallet()
+	return w == null or w.amount(&"leaves") >= leaves
+
+
 func _fail_text(result: ObjectLayer.Result) -> String:
 	match result:
+		ObjectLayer.Result.NO_MONEY:
+			var price := 0
+			if _selected:
+				price = _selected.cost
+			elif _brush:
+				price = _brush.cost
+			return tr(&"BUILD_FAIL_MONEY") % price
 		ObjectLayer.Result.NOT_LAND:
 			return tr(&"BUILD_FAIL_NOT_LAND")
 		ObjectLayer.Result.OCCUPIED:

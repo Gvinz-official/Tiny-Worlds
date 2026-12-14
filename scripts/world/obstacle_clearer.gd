@@ -11,7 +11,6 @@ signal prompt_changed(text: String)
 const REACH := 10.0
 const CHIP_INTERVAL := 0.28
 const BAR_SIZE := Vector2(18, 4)
-const POPUP_SCENE := preload("res://scenes/world/drop_popup.tscn")
 
 var layer: ObjectLayer
 var player: Player
@@ -95,11 +94,7 @@ func _finish(obj: PlacedObject, def: ObstacleData) -> void:
 	var rewards := def.roll_drops(rng)
 	Events.obstacle_cleared.emit(def.id, obj.cell)
 	Events.rewards_dropped.emit(rewards, centre)
-	for i in rewards.size():
-		var popup: DropPopup = POPUP_SCENE.instantiate()
-		popup.position = centre + Vector2(0, -6 - i * 9)
-		add_child(popup)
-		popup.show_reward(rewards[i]["reward"], rewards[i]["amount"], i * 0.15)
+	DropPopup.spawn(self, rewards, centre)
 
 
 func _stop() -> void:

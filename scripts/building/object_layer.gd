@@ -8,7 +8,7 @@ signal object_added(obj: PlacedObject)
 signal object_removed(obj: PlacedObject)
 signal object_changed(obj: PlacedObject)
 
-enum Result { OK, NOT_LAND, OCCUPIED, LIMIT, PLAYER_IN_WAY, UNKNOWN_OBJECT, NO_SUCH_OBJECT, NOTHING_TO_DO, ON_WATER, NEEDS_WATER }
+enum Result { OK, NOT_LAND, OCCUPIED, LIMIT, PLAYER_IN_WAY, UNKNOWN_OBJECT, NO_SUCH_OBJECT, NOTHING_TO_DO, ON_WATER, NEEDS_WATER, NO_MONEY }
 
 const DEFAULT_MAX_OBJECTS := 150
 

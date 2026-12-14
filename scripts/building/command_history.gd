@@ -3,8 +3,13 @@ extends RefCounted
 ## Undo/redo for building. Each command can apply and revert itself on an
 ## ObjectLayer; both directions are validated by the layer, so an undo that
 ## no longer fits (e.g. the player now stands there) fails cleanly.
+## Commands carry a leaves delta (price paid, refund received) that is applied
+## with them and reversed on undo, so undo/redo never create or lose money.
 
 const MAX_STEPS := 100
+
+## () -> Wallet, or invalid for free building (tests, dev mode).
+var wallet: Callable
 
 var _undo: Array[Command] = []
 var _redo: Array[Command] = []
@@ -12,6 +17,8 @@ var _redo: Array[Command] = []
 
 class Command:
 	extends RefCounted
+	## Leaves added to the wallet when applied (negative = price).
+	var leaves := 0
 	func apply(_layer: ObjectLayer) -> ObjectLayer.Result:
 		return ObjectLayer.Result.NOTHING_TO_DO
 	func revert(_layer: ObjectLayer) -> ObjectLayer.Result:
@@ -72,8 +79,11 @@ class TerrainCommand:
 
 ## Applies [param command]; it enters the history only if it succeeded.
 func run(command: Command, layer: ObjectLayer) -> ObjectLayer.Result:
+	if not _affordable(command.leaves):
+		return ObjectLayer.Result.NO_MONEY
 	var result := command.apply(layer)
 	if result == ObjectLayer.Result.OK:
+		_pay(command.leaves)
 		_undo.append(command)
 		if _undo.size() > MAX_STEPS:
 			_undo.pop_front()
@@ -94,8 +104,11 @@ func undo(layer: ObjectLayer) -> ObjectLayer.Result:
 	if _undo.is_empty():
 		return ObjectLayer.Result.NOTHING_TO_DO
 	var command: Command = _undo.back()
+	if not _affordable(-command.leaves):
+		return ObjectLayer.Result.NO_MONEY
 	var result := command.revert(layer)
 	if result == ObjectLayer.Result.OK:
+		_pay(-command.leaves)
 		_undo.pop_back()
 		_redo.append(command)
 	return result
@@ -105,8 +118,11 @@ func redo(layer: ObjectLayer) -> ObjectLayer.Result:
 	if _redo.is_empty():
 		return ObjectLayer.Result.NOTHING_TO_DO
 	var command: Command = _redo.back()
+	if not _affordable(command.leaves):
+		return ObjectLayer.Result.NO_MONEY
 	var result := command.apply(layer)
 	if result == ObjectLayer.Result.OK:
+		_pay(command.leaves)
 		_redo.pop_back()
 		_undo.append(command)
 	return result
@@ -118,6 +134,21 @@ func can_undo() -> bool:
 
 func can_redo() -> bool:
 	return not _redo.is_empty()
+
+
+func _wallet() -> Wallet:
+	return wallet.call() as Wallet if wallet.is_valid() else null
+
+
+func _affordable(delta: int) -> bool:
+	var w := _wallet()
+	return w == null or delta >= 0 or w.amount(&"leaves") >= -delta
+
+
+func _pay(delta: int) -> void:
+	var w := _wallet()
+	if w and delta != 0:
+		w.add(&"leaves", delta)
 
 
 func clear() -> void:

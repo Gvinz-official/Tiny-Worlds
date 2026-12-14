@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ObstacleData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="ObstacleData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/boulder.png" id="2_tex"]
@@ -26,10 +26,24 @@ amount_min = 1
 amount_max = 1
 chance = 0.002
 
+[sub_resource type="Resource" id="drop_3"]
+script = ExtResource("4_drop")
+reward = &"stone"
+amount_min = 2
+amount_max = 3
+chance = 1.0
+
+[sub_resource type="Resource" id="drop_4"]
+script = ExtResource("4_drop")
+reward = &"amber"
+amount_min = 1
+amount_max = 1
+chance = 0.01
+
 [resource]
 script = ExtResource("1_script")
 clear_seconds = 3.0
-drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2")])
+drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2"), SubResource("drop_3"), SubResource("drop_4")])
 spawn_weight = 1.0
 id = &"boulder"
 name_key = &"OBJ_BOULDER"

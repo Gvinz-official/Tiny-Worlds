@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ObstacleData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="ObstacleData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/thicket.png" id="2_tex"]
@@ -26,10 +26,17 @@ amount_min = 1
 amount_max = 1
 chance = 0.001
 
+[sub_resource type="Resource" id="drop_3"]
+script = ExtResource("4_drop")
+reward = &"fiber"
+amount_min = 1
+amount_max = 2
+chance = 1.0
+
 [resource]
 script = ExtResource("1_script")
 clear_seconds = 1.0
-drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2")])
+drops = Array[ExtResource("4_drop")]([SubResource("drop_0"), SubResource("drop_1"), SubResource("drop_2"), SubResource("drop_3")])
 spawn_weight = 3.0
 id = &"thicket"
 name_key = &"OBJ_THICKET"

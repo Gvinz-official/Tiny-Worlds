@@ -32,6 +32,9 @@ const FOOT_PROBES: Array[Vector2] = [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -
 @onready var _terrain_view: TerrainView = %Terrain
 @onready var _clearer: ObstacleClearer = %Clearer
 @onready var _pause_menu: PauseMenu = %PauseMenu
+@onready var _harvest: HarvestController = %Harvest
+@onready var _bag: InventoryWindow = %InventoryWindow
+@onready var _confirm: ConfirmBox = %ConfirmBox
 
 var state: IslandState
 var mode: Mode = Mode.WALK
@@ -43,6 +46,7 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
+var _prompts := {&"clear": "", &"harvest": ""}
 var _playtime := 0.0
 
 
@@ -61,6 +65,9 @@ func _ready() -> void:
 		_start_new_game()
 	else:
 		_load_game(data)
+	_harvest.track_untracked()
+	Events.rewards_dropped.connect(_on_rewards_dropped)
+	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
 	_camera.set_zoom_level(2)
 	Events.locale_changed.connect(_on_locale_changed)
@@ -87,6 +94,7 @@ func _start_new_game() -> void:
 	_player.set_appearance(CharacterAppearance.random(rng))
 	_player.place_at(_land_center())
 	_populate_obstacles(state.unlocked_plots())
+	GameSession.new_game()
 
 
 func _load_game(data: Dictionary) -> void:
@@ -103,11 +111,20 @@ func _load_game(data: Dictionary) -> void:
 	var t := IslandSave.dict_of(data, "time")
 	_day_night.set_time(int(IslandSave.number_of(t, "day", 1)), IslandSave.number_of(t, "seconds", 90.0))
 	_playtime = maxf(0.0, IslandSave.number_of(data, "playtime", 0.0))
+	GameSession.load_dict(IslandSave.dict_of(data, "session"))
+	_harvest.tracker.load_dict(IslandSave.dict_of(data, "harvest"), _playtime)
 
 
 ## Everything needed to restore this island (SaveManager.provider).
 func collect_save_data() -> Dictionary:
-	return IslandSave.collect(state, terrain, objects, _player, _day_night, _playtime)
+	return IslandSave.collect(state, terrain, objects, _player, _day_night, _playtime, {
+		"session": GameSession.to_dict(),
+		"harvest": _harvest.tracker.to_dict(_playtime),
+	})
+
+
+func play_clock() -> float:
+	return _playtime
 
 
 ## [param wanted] if the player may stand there, else the nearest walkable
@@ -143,6 +160,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_cancel"):
 		_pause_menu.open()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"inventory"):
+		_bag.open()
+		get_viewport().set_input_as_handled()
 	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
 		_debug_unlock_random_plot()
 		get_viewport().set_input_as_handled()
@@ -157,9 +177,15 @@ func _setup_building() -> void:
 	objects.terrain = terrain
 	_terrain_view.setup(terrain, _is_island_top)
 	_clearer.setup(objects, _player)
-	_clearer.prompt_changed.connect(_on_prompt_changed)
+	_clearer.prompt_changed.connect(_on_prompt_changed.bind(&"clear"))
 	_objects_view = ObjectsView.new(objects, _entities, Database.placeable)
 	_placement.setup(objects, _objects_view)
+	var wallet := func() -> Wallet: return GameSession.wallet
+	_placement.wallet = wallet
+	_placement.history.wallet = wallet
+	_placement.confirm_requested.connect(_on_confirm_requested)
+	_harvest.setup(objects, _objects_view, _player, play_clock)
+	_harvest.prompt_changed.connect(_on_prompt_changed.bind(&"harvest"))
 	_placement.message.connect(_toast.show_message)
 	_placement.hint_changed.connect(_on_hint_changed)
 	_placement.selection_changed.connect(_catalog.set_selected)
@@ -174,6 +200,7 @@ func set_mode(new_mode: Mode) -> void:
 	_camera.follow_target = null if building else _player
 	_placement.active = building
 	_clearer.active = not building
+	_harvest.active = not building
 	_catalog.visible = building
 	_hint.text = _placement.current_hint() if building else _prompt
 	_hint.visible = building or not _prompt.is_empty()
@@ -270,6 +297,20 @@ func _debug_unlock_random_plot() -> void:
 	_populate_obstacles([plot])
 
 
+func _on_rewards_dropped(rewards: Array, _at: Vector2) -> void:
+	GameSession.grant(rewards)
+
+
+func _on_rewards_granted(_granted: Array, auto_sold: Array) -> void:
+	for s: Dictionary in auto_sold:
+		var item := Database.item(s["reward"])
+		_toast.show_message(tr(&"BAG_FULL_SOLD") % [tr(item.name_key) if item else "?", int(s["leaves"])])
+
+
+func _on_confirm_requested(uid: int, object_name: String) -> void:
+	_confirm.ask(tr(&"CONFIRM_DELETE") % object_name, _placement.confirm_remove.bind(uid))
+
+
 func _on_saved(_slot: int) -> void:
 	_toast.show_message(tr(&"SAVE_DONE"))
 
@@ -283,7 +324,9 @@ func _on_hint_changed(text: String) -> void:
 		_hint.text = text
 
 
-func _on_prompt_changed(text: String) -> void:
+func _on_prompt_changed(text: String, source: StringName) -> void:
+	_prompts[source] = text
+	text = _prompts[&"clear"] if not String(_prompts[&"clear"]).is_empty() else _prompts[&"harvest"]
 	_prompt = text
 	if mode == Mode.WALK:
 		_hint.text = text

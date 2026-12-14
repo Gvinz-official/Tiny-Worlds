@@ -15,13 +15,37 @@ const DURATION := 1.3
 @onready var _label: Label = $Amount
 
 
+const SCENE_PATH := "res://scenes/world/drop_popup.tscn"
+
+
+## Shows one popup per reward, stacked upwards from [param at].
+static func spawn(parent: Node, rewards: Array, at: Vector2) -> void:
+	var scene := load(SCENE_PATH) as PackedScene
+	for i in rewards.size():
+		var popup: DropPopup = scene.instantiate()
+		popup.position = at + Vector2(0, -6 - i * 9)
+		parent.add_child(popup)
+		popup.show_reward(rewards[i]["reward"], rewards[i]["amount"], i * 0.15)
+
+
+static func icon_for(reward: StringName) -> Texture2D:
+	if ICONS.has(reward):
+		return ICONS[reward]
+	var item := Database.item(reward)
+	return item.icon if item else null
+
+
 func show_reward(reward: StringName, amount: int, delay: float = 0.0) -> void:
-	_icon.texture = ICONS.get(reward)
+	_icon.texture = icon_for(reward)
 	_label.text = "+%d" % amount
 	if reward == &"diamonds":
 		_label.add_theme_color_override(&"font_color", Palette.LIGHT_WATER)
 	elif reward == &"stardust":
 		_label.add_theme_color_override(&"font_color", Palette.FLOWER_YELLOW)
+	else:
+		var item := Database.item(reward)
+		if item and item.rarity > ItemData.Rarity.COMMON:
+			_label.add_theme_color_override(&"font_color", ItemData.rarity_color(item.rarity))
 	modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_interval(delay)

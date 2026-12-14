@@ -83,3 +83,60 @@ SLOT_BACK,Назад,Back
 SAVE_RESTORED,Сохранение было повреждено — загружена резервная копия,"The save was damaged, a backup was loaded"
 TIME_MINUTES,%d мин,%d min
 TIME_HOURS_MINUTES,%d ч %d мин,%d h %d min
+ITEM_BERRIES,Ягоды,Berries
+ITEM_BERRIES_DESC,Сладкие лесные ягоды с куста.,Sweet wild berries from a bush.
+ITEM_ACORN,Жёлудь,Acorn
+ITEM_ACORN_DESC,Падает с дуба. Белкам понравится.,Falls from an oak. Squirrels will love it.
+ITEM_PINECONE,Шишка,Pinecone
+ITEM_PINECONE_DESC,Смолистая шишка с сосны.,A resinous cone from a pine.
+ITEM_PETALS,Лепестки,Petals
+ITEM_PETALS_DESC,Мягкие лепестки с клумбы.,Soft petals from a flower bed.
+ITEM_WOOD,Древесина,Wood
+ITEM_WOOD_DESC,Остаётся после пней и брёвен.,Left over from stumps and logs.
+ITEM_STONE,Камень,Stone
+ITEM_STONE_DESC,Осколки расколотых валунов.,Chips of split boulders.
+ITEM_FIBER,Волокно,Fiber
+ITEM_FIBER_DESC,Гибкие стебли из зарослей.,Flexible stems from thickets.
+ITEM_OLD_COIN,Старинная монета,Old coin
+ITEM_OLD_COIN_DESC,Нашлась в старом ящике. Кто её здесь оставил?,Found in an old crate. Who left it here?
+ITEM_AMBER,Янтарь,Amber
+ITEM_AMBER_DESC,Внутри застыл крошечный жучок. Попадается в валунах.,A tiny bug is frozen inside. Hides in boulders.
+ITEM_GOLDEN_ACORN,Золотой жёлудь,Golden acorn
+ITEM_GOLDEN_ACORN_DESC,Очень редко падает со старых дубов.,Very rarely falls from old oaks.
+ITEM_DEV_HAT,Колпак разработчика,Developer's cap
+ITEM_DEV_HAT_DESC,Аксессуар разработчика. Получить его почти невозможно: шанс меньше 1 к 10 000.,"A developer accessory. Almost impossible to get: less than 1 in 10,000."
+RARITY_COMMON,Обычный,Common
+RARITY_UNCOMMON,Необычный,Uncommon
+RARITY_RARE,Редкий,Rare
+RARITY_EPIC,Эпический,Epic
+RARITY_LEGENDARY,Легендарный,Legendary
+RARITY_SECRET,Секретный,Secret
+CUR_LEAVES,Листочки,Leaves
+CUR_STARDUST,Звёздная пыль,Stardust
+CUR_DIAMONDS,Алмазы,Diamonds
+BUILD_FAIL_MONEY,Не хватает листочков (нужно %d),Not enough leaves (need %d)
+BUILD_REFUND,Возвращено %d листочков,%d leaves refunded
+CONFIRM_DELETE,Убрать «%s»? Это редкий предмет.,"Remove ""%s""? It's a rare item."
+CONFIRM_YES,Убрать,Remove
+CONFIRM_NO,Оставить,Keep
+BAG_TITLE,Сумка,Bag
+BAG_SLOTS,Ячейки: %d / %d,Slots: %d / %d
+BAG_SELL_ONE,Продать 1,Sell 1
+BAG_SELL_ALL,Продать всё,Sell all
+BAG_PRICE,Цена: %d листочков,Price: %d leaves
+BAG_NO_SALE,Не продаётся,Can't be sold
+BAG_SOLD,Продано за %d листочков,Sold for %d leaves
+BAG_EMPTY_HINT,"Выберите ячейку, чтобы увидеть предмет",Pick a slot to see the item
+BAG_EXPAND,Расширить сумку (+%d) — %s,Expand bag (+%d) — %s
+BAG_EXPAND_MAX,Сумка максимального размера,The bag is as big as it gets
+BAG_EXPANDED,Сумка стала больше!,The bag got bigger!
+BAG_FULL_SOLD,Сумка полна: «%s» продано за %d листочков,"Bag is full: ""%s"" sold for %d leaves"
+BAG_CLOSE,Закрыть,Close
+EXCHANGE_TITLE,Обмен,Exchange
+EXCHANGE_DIAMOND,1 алмаз → %d пыли,1 diamond → %d stardust
+EXCHANGE_STARDUST,1 пыль → %d листочков,1 stardust → %d leaves
+NOT_ENOUGH,Не хватает: %s,Not enough: %s
+PRICE_LEAVES,%d листочков,%d leaves
+PRICE_STARDUST,%d пыли,%d stardust
+HARVEST_PROMPT,[E] Собрать: %s (бонус рядом),[E] Gather: %s (bonus up close)
+HARVEST_NOT_READY,Ещё не созрело,Not ripe yet

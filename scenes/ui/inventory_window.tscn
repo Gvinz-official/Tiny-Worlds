@@ -1,0 +1,131 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_window.gd" id="1_script"]
+
+[node name="InventoryWindow" type="CanvasLayer"]
+layer = 15
+script = ExtResource("1_script")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.156863, 0.231373, 0.258824, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelLabel"
+text = "BAG_TITLE"
+
+[node name="SlotsLabel" type="Label" parent="Center/Panel/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+
+[node name="Close" type="Button" parent="Center/Panel/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "BAG_CLOSE"
+
+[node name="Body" type="HBoxContainer" parent="Center/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Center/Panel/Rows/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+columns = 8
+
+[node name="Card" type="VBoxContainer" parent="Center/Panel/Rows/Body"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ItemName" type="Label" parent="Center/Panel/Rows/Body/Card"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 3
+
+[node name="ItemRarity" type="Label" parent="Center/Panel/Rows/Body/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+
+[node name="ItemDesc" type="Label" parent="Center/Panel/Rows/Body/Card"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 3
+
+[node name="ItemPrice" type="Label" parent="Center/Panel/Rows/Body/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+
+[node name="SellRow" type="HBoxContainer" parent="Center/Panel/Rows/Body/Card"]
+layout_mode = 2
+
+[node name="SellOne" type="Button" parent="Center/Panel/Rows/Body/Card/SellRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BAG_SELL_ONE"
+
+[node name="SellAll" type="Button" parent="Center/Panel/Rows/Body/Card/SellRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BAG_SELL_ALL"
+
+[node name="ExchangeTitle" type="Label" parent="Center/Panel/Rows/Body/Card"]
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+text = "EXCHANGE_TITLE"
+
+[node name="ExchangeDiamond" type="Button" parent="Center/Panel/Rows/Body/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ExchangeStardust" type="Button" parent="Center/Panel/Rows/Body/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Center/Panel/Rows"]
+layout_mode = 2
+
+[node name="Expand" type="Button" parent="Center/Panel/Rows/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Center/Panel/Rows/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 2
