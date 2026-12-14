@@ -27,3 +27,5 @@ cost = 15
 harvest_seconds = 90.0
 harvest = Array[ExtResource("9_drop")]([SubResource("harvest_0")])
 harvest_near_bonus = 1
+eco_tags = {"cover": 1.0, "fruit": 1.0}
+eco_radius = 2

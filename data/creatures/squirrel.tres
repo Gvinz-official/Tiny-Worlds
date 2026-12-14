@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/squirrel.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"squirrel"
+name_key = &"CREATURE_SQUIRREL"
+desc_key = &"CREATURE_SQUIRREL_DESC"
+hint_key = &"CREATURE_SQUIRREL_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(16, 16)
+requires = {"forest": 3.0, "seeds": 1.0}
+activity = 0
+movement = 0
+speed = 34.0
+min_zone_tiles = 6
+tiles_per_creature = 10
+natural_per_zone = 1
+skittish = false
+glows = false
+favorite_food = &"acorn"
+pet_reward = 2
+discover_reward = 5

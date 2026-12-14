@@ -49,3 +49,5 @@ rotations = 1
 blocks_movement = true
 cost = 0
 surface = &"ground"
+eco_tags = {"cover": 1.0}
+eco_radius = 1

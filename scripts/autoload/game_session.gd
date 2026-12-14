@@ -14,6 +14,10 @@ const START_LEAVES := 200
 
 var wallet: Wallet
 var inventory: Inventory
+## Species seen at least once (id -> true).
+var discovered: Dictionary = {}
+## Friendship points per species (id -> int).
+var friendship: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,18 +28,54 @@ func _ready() -> void:
 func new_game() -> void:
 	var w := Wallet.new()
 	w.add(&"leaves", START_LEAVES)
+	discovered = {}
+	friendship = {}
 	_set_state(w, Inventory.new(Database.item))
 
 
 func load_dict(data: Dictionary) -> void:
 	var w: Variant = data.get("wallet")
 	var inv: Variant = data.get("inventory")
+	discovered = {}
+	friendship = {}
+	var disc: Variant = data.get("discovered", [])
+	if disc is Array:
+		for id: Variant in disc:
+			if id is String and Database.creature(StringName(id)) != null:
+				discovered[StringName(id)] = true
+	var fr: Variant = data.get("friendship", {})
+	if fr is Dictionary:
+		for id: Variant in fr:
+			var v: Variant = fr[id]
+			if id is String and (v is int or v is float) and Database.creature(StringName(id)) != null:
+				friendship[StringName(id)] = maxi(0, int(v))
 	_set_state(Wallet.from_dict(w if w is Dictionary else {}),
 		Inventory.from_dict(inv if inv is Dictionary else {}, Database.item))
 
 
 func to_dict() -> Dictionary:
-	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict()}
+	var disc: Array = []
+	for id: StringName in discovered:
+		disc.append(String(id))
+	disc.sort()
+	var fr := {}
+	for id: StringName in friendship:
+		fr[String(id)] = friendship[id]
+	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
+		"discovered": disc, "friendship": fr}
+
+
+func is_discovered(species_id: StringName) -> bool:
+	return discovered.has(species_id)
+
+
+func discover(species_id: StringName) -> void:
+	discovered[species_id] = true
+
+
+func add_friendship(species_id: StringName, points: int) -> int:
+	friendship[species_id] = int(friendship.get(species_id, 0)) + points
+	return friendship[species_id]
 
 
 ## Puts rewards ([{"reward", "amount"}]) into the wallet or the bag. Items that

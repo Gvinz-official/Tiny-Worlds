@@ -140,3 +140,31 @@ PRICE_LEAVES,%d листочков,%d leaves
 PRICE_STARDUST,%d пыли,%d stardust
 HARVEST_PROMPT,[E] Собрать: %s (бонус рядом),[E] Gather: %s (bonus up close)
 HARVEST_NOT_READY,Ещё не созрело,Not ripe yet
+CREATURE_BUTTERFLY,Бабочка,Butterfly
+CREATURE_BUTTERFLY_DESC,Порхает над клумбами в солнечные часы.,Flutters over flower beds in sunny hours.
+CREATURE_BUTTERFLY_HINT,"Любит, когда цветов много и они растут рядом.",Loves many flowers growing close together.
+CREATURE_BEE,Пчела,Bee
+CREATURE_BEE_DESC,Деловито облетает цветы. Позже научится делать мёд.,Busily visits flowers. Will learn to make honey later.
+CREATURE_BEE_HINT,"Ищет место, где цветов по-настоящему много.",Looks for a place truly full of flowers.
+CREATURE_FROG,Лягушка,Frog
+CREATURE_FROG_DESC,Квакает у воды и прыгает между кустиками.,Croaks by the water and hops between bushes.
+CREATURE_FROG_HINT,"Сыро, тихо и есть где спрятаться.","Damp, quiet and somewhere to hide."
+CREATURE_RABBIT,Кролик,Rabbit
+CREATURE_RABBIT_DESC,Пугливый. Не бегайте рядом — убежит.,"Shy. Don't run near it, it will flee."
+CREATURE_RABBIT_HINT,"Луг с высокой травой и кусты, чтобы прятаться.",A meadow of tall grass and bushes to hide in.
+CREATURE_FIREFLY,Светлячок,Firefly
+CREATURE_FIREFLY_DESC,Ночью светится тёплым огоньком.,Glows with a warm light at night.
+CREATURE_FIREFLY_HINT,"Появляется в темноте там, где лес встречается с водой.",Appears in the dark where woods meet water.
+CREATURE_SQUIRREL,Белка,Squirrel
+CREATURE_SQUIRREL_DESC,Носит жёлуди и прячет их на зиму.,Carries acorns and hides them for winter.
+CREATURE_SQUIRREL_HINT,"Густой лес, где растут дубы.",A thick wood where oaks grow.
+DISCOVERY,Открытие! %s (+%d звёздной пыли),Discovery! %s (+%d stardust)
+CREATURE_LEFT,"%s: условий больше нет, существо ушло","%s: the place no longer suits it, so it left"
+CREATURE_PET,Погладить,Pet
+CREATURE_FEED,Покормить (%s),Feed (%s)
+CREATURE_FRIENDSHIP,Дружба: %d,Friendship: %d
+CREATURE_SLEEPING,Спит. Тише…,Sleeping. Shh…
+CREATURE_HAPPY,"%s: дружба растёт, +%d листочков","%s: friendship grows, +%d leaves"
+CREATURE_PET_LATER,Уже поглажено — загляните позже,"Already petted, come back later"
+CREATURE_NO_FOOD,В сумке нет: %s,Not in the bag: %s
+CREATURE_CLOSE,Закрыть,Close

@@ -6,6 +6,7 @@ const PLACEABLES_DIR := "res://data/placeables"
 const OBSTACLES_DIR := "res://data/obstacles"
 const TERRAIN_DIR := "res://data/terrain"
 const ITEMS_DIR := "res://data/items"
+const CREATURES_DIR := "res://data/creatures"
 ## Display order of the "Land" tab.
 const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"eraser"]
 
@@ -14,6 +15,8 @@ var _placeable_order: Array[StringName] = []
 var _obstacles: Array[ObstacleData] = []
 var _brushes: Array[TerrainBrushData] = []
 var _items: Dictionary = {}               # StringName -> ItemData
+var _creatures: Dictionary = {}           # StringName -> CreatureData
+var _creature_order: Array[CreatureData] = []
 
 
 func _ready() -> void:
@@ -26,6 +29,15 @@ func reload() -> void:
 	_obstacles.clear()
 	_brushes.clear()
 	_items.clear()
+	_creatures.clear()
+	_creature_order.clear()
+	for path in _resource_paths(CREATURES_DIR):
+		var c := load(path) as CreatureData
+		if c == null or not c.validate().is_empty() or _creatures.has(c.id):
+			push_error("Database: %s is not a valid, unique CreatureData: %s" % [path, c.validate() if c else ""])
+			continue
+		_creatures[c.id] = c
+		_creature_order.append(c)
 	for path in _resource_paths(ITEMS_DIR):
 		var item := load(path) as ItemData
 		if item == null or not item.validate().is_empty() or _items.has(item.id):
@@ -73,6 +85,14 @@ func placeables_in(category: StringName) -> Array[PlaceableData]:
 		if def.category == category:
 			result.append(def)
 	return result
+
+
+func creature(id: StringName) -> CreatureData:
+	return _creatures.get(id) as CreatureData
+
+
+func all_creatures() -> Array[CreatureData]:
+	return _creature_order.duplicate()
 
 
 func item(id: StringName) -> ItemData:

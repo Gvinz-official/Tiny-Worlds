@@ -25,6 +25,9 @@ signal play_mode_changed(mode: int)
 ## The player cleared an obstacle (its id and top-left tile).
 signal obstacle_cleared(obstacle_id: StringName, cell: Vector2i)
 
+## A species appeared on the island for the first time.
+signal creature_discovered(species_id: StringName)
+
 ## Something dropped rewards: Array of {"reward": StringName, "amount": int}.
 ## The wallet (milestone 6) adds them; the HUD shows "+N" popups.
 signal rewards_dropped(rewards: Array, world_position: Vector2)

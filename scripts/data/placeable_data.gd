@@ -33,6 +33,10 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 @export var harvest: Array[DropEntry] = []
 ## Extra amount of the first harvest entry when gathered up close (E).
 @export var harvest_near_bonus := 1
+## Ecology: tag -> strength this object adds around itself (see EcologyMap).
+@export var eco_tags: Dictionary = {}
+## Radius of the influence in tiles (0 = only its own tiles).
+@export_range(0, 6) var eco_radius := 2
 ## ItemData.Rarity. Epic and above ask before being removed.
 @export_range(0, 5) var rarity := 0
 

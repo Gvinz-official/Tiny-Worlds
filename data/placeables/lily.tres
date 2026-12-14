@@ -17,3 +17,5 @@ rotations = 1
 blocks_movement = false
 cost = 5
 surface = &"water"
+eco_tags = {"cover": 1.0, "lily": 1.0}
+eco_radius = 1

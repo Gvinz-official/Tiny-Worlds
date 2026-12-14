@@ -16,3 +16,5 @@ footprint = Vector2i(3, 3)
 rotations = 1
 blocks_movement = true
 cost = 120
+eco_tags = {"home": 1.0}
+eco_radius = 3

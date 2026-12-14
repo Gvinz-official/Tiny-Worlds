@@ -35,11 +35,14 @@ const FOOT_PROBES: Array[Vector2] = [Vector2(-3, 0), Vector2(3, 0), Vector2(0, -
 @onready var _harvest: HarvestController = %Harvest
 @onready var _bag: InventoryWindow = %InventoryWindow
 @onready var _confirm: ConfirmBox = %ConfirmBox
+@onready var _director: CreatureDirector = %Creatures
+@onready var _card: CreatureCard = %CreatureCard
 
 var state: IslandState
 var mode: Mode = Mode.WALK
 var objects: ObjectLayer
 var terrain: TerrainLayer
+var eco: EcologyMap
 var _objects_view: ObjectsView
 var _renderer := IslandRenderer.new()
 var _rock_phases: PackedFloat32Array = []
@@ -66,6 +69,7 @@ func _ready() -> void:
 	else:
 		_load_game(data)
 	_harvest.track_untracked()
+	_setup_ecology(IslandSave.array_of(data, "creatures"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
@@ -120,7 +124,28 @@ func collect_save_data() -> Dictionary:
 	return IslandSave.collect(state, terrain, objects, _player, _day_night, _playtime, {
 		"session": GameSession.to_dict(),
 		"harvest": _harvest.tracker.to_dict(_playtime),
+		"creatures": _director.to_array(),
 	})
+
+
+## Influence map and animals. Runs after the island's objects are in place.
+func _setup_ecology(saved_creatures: Array) -> void:
+	eco = EcologyMap.new(Database.placeable)
+	eco.attach(objects, terrain)
+	_director.walkable = is_walkable
+	_director.tile_free = func(cell: Vector2i) -> bool:
+		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
+	_director.player = _player
+	_director.setup(eco, state, Database.all_creatures(), _entities)
+	_director.night = _day_night.is_night()
+	_director.load_array(saved_creatures)
+	_director.discovered.connect(func(s: CreatureData) -> void:
+		_toast.show_message(tr(&"DISCOVERY") % [tr(s.name_key), s.discover_reward]))
+	_director.creature_left.connect(func(s: CreatureData) -> void:
+		_toast.show_message(tr(&"CREATURE_LEFT") % tr(s.name_key)))
+	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
+	_card.clock = play_clock
+	_card.message.connect(_toast.show_message)
 
 
 func play_clock() -> float:
@@ -160,6 +185,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_cancel"):
 		_pause_menu.open()
 		get_viewport().set_input_as_handled()
+	elif mode == Mode.WALK and event.is_action_pressed(&"build_primary"):
+		var c := _director.pick(get_global_mouse_position())
+		if c:
+			_card.show_for(c)
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"inventory"):
 		_bag.open()
 		get_viewport().set_input_as_handled()
@@ -294,6 +324,7 @@ func _debug_unlock_random_plot() -> void:
 	var plot := options[randi() % options.size()]
 	state.unlock_plot(plot)
 	rebuild()
+	_director.refresh_land()
 	_populate_obstacles([plot])
 
 

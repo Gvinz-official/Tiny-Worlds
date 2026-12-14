@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/firefly.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"firefly"
+name_key = &"CREATURE_FIREFLY"
+desc_key = &"CREATURE_FIREFLY_DESC"
+hint_key = &"CREATURE_FIREFLY_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(10, 10)
+requires = {"forest": 2.0, "moisture": 1.0}
+activity = 1
+movement = 1
+speed = 12.0
+min_zone_tiles = 3
+tiles_per_creature = 5
+natural_per_zone = 2
+skittish = false
+glows = true
+favorite_food = &"petals"
+pet_reward = 1
+discover_reward = 5

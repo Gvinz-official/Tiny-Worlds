@@ -16,3 +16,5 @@ footprint = Vector2i(2, 2)
 rotations = 1
 blocks_movement = true
 cost = 40
+eco_tags = {"moisture": 1.0, "home": 0.5}
+eco_radius = 2

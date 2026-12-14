@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/frog.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"frog"
+name_key = &"CREATURE_FROG"
+desc_key = &"CREATURE_FROG_DESC"
+hint_key = &"CREATURE_FROG_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(16, 16)
+requires = {"moisture": 2.0, "cover": 1.0}
+activity = 2
+movement = 0
+speed = 22.0
+min_zone_tiles = 3
+tiles_per_creature = 5
+natural_per_zone = 1
+skittish = false
+glows = false
+favorite_food = &"berries"
+pet_reward = 2
+discover_reward = 4
