@@ -154,22 +154,33 @@ def rock(variant: int) -> Canvas:
 
 # --- decor ------------------------------------------------------------------
 
-def fence(rotation: int) -> Canvas:
+# Fence pieces connect to their neighbours: frame index = mask of
+# N=1, E=2, S=4, W=8 (which neighbouring tiles hold fence too).
+FENCE_N, FENCE_E, FENCE_S, FENCE_W = 1, 2, 4, 8
+
+
+def fence(mask: int) -> Canvas:
     c = Canvas(16, 20)
-    if rotation == 0:                           # runs left-right
-        for y in (9, 14):
-            c.rect(0, y, 16, 2, "wood")
-            c.rect(0, y + 1, 16, 1, "dark_wood")
-        for x in (2, 12):
-            c.rect(x, 6, 2, 13, "wood")
-            c.rect(x + 1, 6, 1, 13, "dark_wood")
-    else:                                       # runs up-down
-        c.rect(6, 0, 1, 18, "wood")
-        c.rect(9, 0, 1, 18, "dark_wood")
-        for y in (3, 13):
-            c.rect(6, y, 4, 5, "wood")
-            c.rect(9, y, 1, 5, "dark_wood")
-            c.set(6, y, "cream")
+    # Rails running east / west at two heights, drawn first so the post
+    # sits in front of them.
+    for y in (9, 14):
+        x0 = 0 if mask & FENCE_W else 7
+        x1 = 16 if mask & FENCE_E else 9
+        if x1 - x0 > 2:
+            c.rect(x0, y, x1 - x0, 2, "wood")
+            c.rect(x0, y + 1, x1 - x0, 1, "dark_wood")
+    # Rails running north / south: seen from above as a plank band.
+    if mask & FENCE_N:
+        c.rect(7, 0, 2, 8, "wood")
+        c.rect(8, 0, 1, 8, "dark_wood")
+    if mask & FENCE_S:
+        c.rect(7, 18, 2, 2, "wood")
+        c.rect(8, 18, 1, 2, "dark_wood")
+    # The post: a little wider than the rails, with a lit cap.
+    c.rect(5, 6, 6, 13, "wood")
+    c.rect(9, 6, 2, 13, "dark_wood")
+    c.rect(5, 6, 4, 1, "cream")
+    c.rect(5, 8, 6, 1, "dark_wood")
     c.outline("ui_dark")
     return c
 
@@ -310,6 +321,8 @@ def make_icon(frame: Canvas, size: int = 18) -> Image.Image:
     return out
 
 
+ICON_FRAME = {"fence": FENCE_E | FENCE_W}
+
 OBJECTS = {
     # id: (draw function, frame count)
     "oak": (oak, 2),
@@ -319,7 +332,7 @@ OBJECTS = {
     "flowers": (flowers, 5),
     "tall_grass": (tall_grass, 3),
     "rock": (rock, 3),
-    "fence": (fence, 2),
+    "fence": (fence, 16),
     "bench": (bench, 2),
     "lantern": (lantern, 1),
     "signpost": (signpost, 1),
@@ -336,7 +349,7 @@ def main() -> None:
         print(strip(frames).save(f"assets/sprites/objects/{oid}.png"))
         icon_path = REPO_ROOT / f"assets/sprites/icons/{oid}.png"
         icon_path.parent.mkdir(parents=True, exist_ok=True)
-        make_icon(frames[0]).save(icon_path)
+        make_icon(frames[ICON_FRAME.get(oid, 0)]).save(icon_path)
 
 
 if __name__ == "__main__":

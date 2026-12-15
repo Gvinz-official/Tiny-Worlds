@@ -30,6 +30,9 @@ BUILD_HINT_EMPTY,Выбери предмет в каталоге · ЛКМ (де
 BUILD_HINT_PLACING,ЛКМ — поставить · R — повернуть/вид · ПКМ — отмена,LMB place · R rotate/style · RMB cancel
 BUILD_HINT_OBJECT,ЛКМ (держать) — переместить · R — повернуть · Del/ПКМ (держать) — убрать,Hold LMB move · R rotate · hold Del/RMB remove
 BUILD_HINT_MOVING,Отпусти ЛКМ — поставить · R — повернуть · ПКМ — отмена,Release LMB to drop · R rotate · RMB cancel
+BUILD_HINT_PLACING_FIXED,ЛКМ — поставить · ПКМ — отмена,LMB place · RMB cancel
+BUILD_HINT_OBJECT_FIXED,ЛКМ (держать) — переместить · Del/ПКМ (держать) — убрать,Hold LMB move · hold Del/RMB remove
+BUILD_HINT_MOVING_FIXED,Отпусти ЛКМ — поставить · ПКМ — отмена,Release LMB to drop · RMB cancel
 BUILD_FAIL_NOT_LAND,Здесь нет земли,There is no ground here
 BUILD_FAIL_OCCUPIED,Место занято,This spot is taken
 BUILD_FAIL_LIMIT,Достигнут лимит объектов (%d),Object limit reached (%d)

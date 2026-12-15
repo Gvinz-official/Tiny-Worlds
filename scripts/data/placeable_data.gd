@@ -16,7 +16,7 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 ## Horizontal strip of frames: one per rotation, or one per visual variant.
 @export var texture: Texture2D
 @export var icon: Texture2D
-@export_range(1, 8) var frames := 1
+@export_range(1, 16) var frames := 1
 ## Size in tiles at rotation 0.
 @export var footprint := Vector2i.ONE
 ## 1 = no rotation (R cycles variants), 2 or 4 = rotatable (frame = rotation).
@@ -37,6 +37,10 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 @export var eco_tags: Dictionary = {}
 ## Radius of the influence in tiles (0 = only its own tiles).
 @export_range(0, 6) var eco_radius := 2
+## Joins up with neighbouring pieces of the same object (fences): the
+## frame is then picked from which of the 4 neighbours match (see
+## ObjectLayer.connection_mask), so it needs 16 frames and a 1x1 footprint.
+@export var connects := false
 ## ItemData.Rarity. Epic and above ask before being removed.
 @export_range(0, 5) var rarity := 0
 
@@ -87,6 +91,8 @@ func is_rotatable() -> bool:
 
 ## Number of distinct looks R cycles through.
 func look_count() -> int:
+	if connects:
+		return 1
 	return rotations if is_rotatable() else frames
 
 
@@ -115,7 +121,9 @@ func validate() -> PackedStringArray:
 		problems.append("texture width not divisible by frames")
 	if footprint.x < 1 or footprint.y < 1:
 		problems.append("footprint must be at least 1x1")
-	if is_rotatable() and frames != rotations:
+	if connects and (frames != 16 or footprint != Vector2i.ONE or is_rotatable()):
+		problems.append("connecting objects need 16 frames, a 1x1 footprint and no rotation")
+	elif is_rotatable() and frames != rotations:
 		problems.append("rotatable objects need one frame per rotation")
 	if not CATEGORIES.has(category) and not HIDDEN_CATEGORIES.has(category):
 		problems.append("unknown category '%s'" % category)

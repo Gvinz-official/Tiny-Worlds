@@ -381,7 +381,8 @@ func _update_ghost(def: PlaceableData, cell: Vector2i, look: int, ignore_uid: in
 	_ghost_result = layer.check(def, cell, rot, ignore_uid)
 	if _ghost_result == ObjectLayer.Result.OK and ignore_uid == 0 and not _can_pay(def.cost):
 		_ghost_result = ObjectLayer.Result.NO_MONEY
-	ObjectsView.configure(_ghost, def, cell, rot, variant)
+	var mask := layer.connection_mask(def.id, cell, ignore_uid) if def.connects else 0
+	ObjectsView.configure(_ghost, def, cell, rot, variant, mask)
 	_ghost.modulate = GHOST_OK if _ghost_result == ObjectLayer.Result.OK else GHOST_BAD
 	_ghost.visible = show
 	_ghost_shown = show
@@ -452,19 +453,29 @@ func _fail_text(result: ObjectLayer.Result) -> String:
 	return ""
 
 
+func _hover_def() -> PlaceableData:
+	var obj := layer.get_object(_hover_uid)
+	return _def(obj.id) if obj else null
+
+
+## Objects with a single look (lanterns, fences) get the hint without "R".
+static func _with_r(key: StringName, def: PlaceableData) -> StringName:
+	return key if def == null or def.look_count() > 1 else StringName(String(key) + "_FIXED")
+
+
 func _refresh_hint() -> void:
 	var key := &""
 	if active:
 		if _drag:
-			key = &"BUILD_HINT_MOVING"
+			key = _with_r(&"BUILD_HINT_MOVING", _def(_drag.id))
 		elif _brush:
 			key = &"BUILD_HINT_BRUSH"
 		elif _selected:
-			key = &"BUILD_HINT_PLACING"
+			key = _with_r(&"BUILD_HINT_PLACING", _selected)
 		elif _hover_obstacle:
 			key = &"CLEAR_HINT_BUILD"
 		elif _hover_uid != 0:
-			key = &"BUILD_HINT_OBJECT"
+			key = _with_r(&"BUILD_HINT_OBJECT", _hover_def())
 		else:
 			key = &"BUILD_HINT_EMPTY"
 	var text := tr(key) if key != &"" else ""

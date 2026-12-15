@@ -8,6 +8,9 @@ signal object_added(obj: PlacedObject)
 signal object_removed(obj: PlacedObject)
 signal object_changed(obj: PlacedObject)
 
+## Neighbour order used by connection masks: N, E, S, W.
+const NEIGHBOURS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+
 enum Result { OK, NOT_LAND, OCCUPIED, LIMIT, PLAYER_IN_WAY, UNKNOWN_OBJECT, NO_SUCH_OBJECT, NOTHING_TO_DO, ON_WATER, NEEDS_WATER, NO_MONEY }
 
 const DEFAULT_MAX_OBJECTS := 150
@@ -70,6 +73,25 @@ func objects() -> Array[PlacedObject]:
 ## uid of the object covering [param cell], or 0.
 func uid_at(cell: Vector2i) -> int:
 	return _occupancy.get(cell, 0)
+
+
+## Id of the object covering [param cell], or an empty name.
+func id_at(cell: Vector2i) -> StringName:
+	var o: PlacedObject = _objects.get(_occupancy.get(cell, 0))
+	return o.id if o else &""
+
+
+## Which neighbours of [param cell] hold an object with [param object_id]:
+## N = 1, E = 2, S = 4, W = 8. [param ignore_uid] is left out (an object
+## being dragged does not connect to its own old spot).
+func connection_mask(object_id: StringName, cell: Vector2i, ignore_uid: int = 0) -> int:
+	var mask := 0
+	for i in NEIGHBOURS.size():
+		var n := cell + NEIGHBOURS[i]
+		var uid: int = _occupancy.get(n, 0)
+		if uid != 0 and uid != ignore_uid and id_at(n) == object_id:
+			mask |= 1 << i
+	return mask
 
 
 func is_blocking(cell: Vector2i) -> bool:

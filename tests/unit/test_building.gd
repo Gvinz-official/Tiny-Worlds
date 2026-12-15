@@ -146,3 +146,38 @@ func test_serialization_roundtrip_and_garbage() -> void:
 	assert_eq(other.count(), 2)
 	assert_eq(other.uid_at(CENTRE + Vector2i(4, 1)), layer.uid_at(CENTRE + Vector2i(4, 1)))
 	assert_true(other.next_uid() > 2, "uid counter continues after loaded ids")
+
+
+func test_fence_pieces_connect_to_neighbours() -> void:
+	var parent := Node2D.new()
+	var view := ObjectsView.new(layer, parent, Database.placeable)
+	var history := CommandHistory.new()
+	var left := _obj(&"fence", CENTRE)
+	assert_eq(layer.add(left), R.OK)
+	var lone := view.sprite_of(left.uid)
+	assert_eq(lone.frame, 0, "a lone post")
+	var right := _obj(&"fence", CENTRE + Vector2i.RIGHT)
+	assert_eq(history.run(CommandHistory.PlaceCommand.new(right), layer), R.OK)
+	assert_eq(view.sprite_of(left.uid).frame, 2, "left now joins east")
+	assert_eq(view.sprite_of(right.uid).frame, 8, "right joins west")
+	var below := _obj(&"fence", CENTRE + Vector2i.DOWN)
+	assert_eq(layer.add(below), R.OK)
+	assert_eq(view.sprite_of(left.uid).frame, 2 | 4, "corner: east + south")
+	assert_eq(view.sprite_of(below.uid).frame, 1, "joins north")
+	assert_eq(layer.connection_mask(&"fence", CENTRE + Vector2i(1, 1)), 1 | 8,
+			"a ghost in the gap would join north and west")
+	# Other objects next to a fence do not join it.
+	assert_eq(layer.add(_obj(&"rock", CENTRE + Vector2i.LEFT)), R.OK)
+	assert_eq(view.sprite_of(left.uid).frame, 2 | 4)
+	# Moving a piece away re-picks both the old and the new neighbours.
+	assert_eq(layer.update(right.uid, CENTRE + Vector2i(5, 0), 0, 0), R.OK)
+	assert_eq(view.sprite_of(left.uid).frame, 4)
+	assert_eq(view.sprite_of(right.uid).frame, 0)
+	# Undo puts it back and joins again.
+	assert_eq(layer.update(right.uid, CENTRE + Vector2i.RIGHT, 0, 0), R.OK)
+	assert_eq(history.undo(layer), R.OK, "undo the placement")
+	assert_eq(view.sprite_of(left.uid).frame, 4, "east piece gone")
+	assert_eq(history.redo(layer), R.OK)
+	assert_eq(view.sprite_of(left.uid).frame, 2 | 4)
+	assert_eq(Database.placeable(&"fence").look_count(), 1, "R has nothing to cycle")
+	parent.free()

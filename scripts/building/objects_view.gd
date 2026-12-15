@@ -9,6 +9,7 @@ var _layer: ObjectLayer
 var _parent: Node2D
 var _lookup: Callable
 var _sprites: Dictionary = {}     # uid -> Sprite2D
+var _cells: Dictionary = {}       # uid -> cell, for objects that connect
 
 
 func _init(layer: ObjectLayer, parent: Node2D, def_lookup: Callable) -> void:
@@ -47,10 +48,11 @@ func pick(world_pos: Vector2) -> int:
 
 
 ## Positions/configures [param sprite] to show [param def] at a footprint.
-static func configure(sprite: Sprite2D, def: PlaceableData, cell: Vector2i, rotation: int, variant: int) -> void:
+## [param mask] is the neighbour mask of connecting objects (fences).
+static func configure(sprite: Sprite2D, def: PlaceableData, cell: Vector2i, rotation: int, variant: int, mask: int = 0) -> void:
 	sprite.texture = def.texture
 	sprite.hframes = def.frames
-	sprite.frame = def.frame_for(rotation, variant)
+	sprite.frame = clampi(mask, 0, def.frames - 1) if def.connects else def.frame_for(rotation, variant)
 	sprite.centered = false
 	var frame := def.frame_size()
 	sprite.offset = Vector2(-frame.x / 2.0, -frame.y)
@@ -68,9 +70,12 @@ func _on_added(obj: PlacedObject) -> void:
 	if def == null:
 		return
 	var sprite := Sprite2D.new()
-	configure(sprite, def, obj.cell, obj.rotation, obj.variant)
+	configure(sprite, def, obj.cell, obj.rotation, obj.variant, _mask_of(def, obj.cell))
 	_parent.add_child(sprite)
 	_sprites[obj.uid] = sprite
+	if def.connects:
+		_cells[obj.uid] = obj.cell
+		_refresh_around(obj.cell)
 
 
 func _on_removed(obj: PlacedObject) -> void:
@@ -78,10 +83,34 @@ func _on_removed(obj: PlacedObject) -> void:
 	if sprite:
 		_sprites.erase(obj.uid)
 		sprite.queue_free()
+	if _cells.has(obj.uid):
+		_cells.erase(obj.uid)
+		_refresh_around(obj.cell)
 
 
 func _on_changed(obj: PlacedObject) -> void:
 	var sprite := sprite_of(obj.uid)
 	var def := _lookup.call(obj.id) as PlaceableData
 	if sprite and def:
-		configure(sprite, def, obj.cell, obj.rotation, obj.variant)
+		configure(sprite, def, obj.cell, obj.rotation, obj.variant, _mask_of(def, obj.cell))
+	if _cells.has(obj.uid):
+		var old: Vector2i = _cells[obj.uid]
+		_cells[obj.uid] = obj.cell
+		_refresh_around(old)
+		_refresh_around(obj.cell)
+
+
+func _mask_of(def: PlaceableData, cell: Vector2i) -> int:
+	return _layer.connection_mask(def.id, cell) if def.connects else 0
+
+
+## Re-picks the frames of connecting objects next to [param cell].
+func _refresh_around(cell: Vector2i) -> void:
+	for offset in ObjectLayer.NEIGHBOURS:
+		var uid := _layer.uid_at(cell + offset)
+		if not _cells.has(uid):
+			continue
+		var sprite := sprite_of(uid)
+		var def := _lookup.call(_layer.id_at(cell + offset)) as PlaceableData
+		if sprite and def:
+			sprite.frame = _mask_of(def, _cells[uid])
