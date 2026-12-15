@@ -154,3 +154,24 @@ func test_different_paths_join_without_gaps() -> void:
 	# Water still wins its half against a path.
 	assert_eq(R2._pick(DIRT, W, DIRT, W, 0.9, 0.5, 0, 0), W)
 	assert_eq(R2._pick(DIRT, W, DIRT, W, 0.1, 0.5, 0, 0), DIRT)
+
+
+func test_loose_paths_fray_into_grass_but_planks_stay_straight() -> void:
+	var R2 := TerrainRenderer
+	for i in 200:
+		var n := R2._edge_noise(i * 7 - 300, i * 13 - 500)
+		assert_true(n >= -0.5 and n <= 0.5, "noise %f" % n)
+	# Walk across the top edge of a straight east-west road at many x and
+	# note where it starts: dirt frays (several rows), planks do not.
+	for t: int in [DIRT, R2.PLANKS]:
+		var starts := {}
+		for wx in range(0, 160):
+			for row in range(0, 16):
+				var v := (row + 0.5) / 16.0      # NONE above (v=0), path below (v=1)
+				if R2._pick(NONE, NONE, t, t, 0.5, v, wx, row) != NONE:
+					starts[row] = true
+					break
+		if t == DIRT:
+			assert_true(starts.size() >= 3, "dirt edge rows %s" % str(starts.keys()))
+		else:
+			assert_eq(starts.size(), 1, "planks edge rows %s" % str(starts.keys()))

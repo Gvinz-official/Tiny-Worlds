@@ -15,10 +15,19 @@ const CHUNK_PX := CHUNK * TILE
 const MARGIN := 3
 
 const NONE := TerrainLayer.Type.NONE
+## Grass pixels next to loose paths that get a grain of sand / a pebble (%).
+const SCATTER_CHANCE := 9
+const SCATTER_NEAR: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]
+const SCATTER_FAR: Array[Vector2i] = [Vector2i(0, -2), Vector2i(0, 2), Vector2i(-2, 0), Vector2i(2, 0),
+	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
 const WATER := TerrainLayer.Type.WATER
 const DIRT := TerrainLayer.Type.PATH_DIRT
 const STONE := TerrainLayer.Type.PATH_STONE
 const PLANKS := TerrainLayer.Type.PATH_WOOD
+## How ragged a path's edge against grass is (threshold wobble), per type:
+## [none, water, dirt, stone, planks]. Planks keep a straight edge.
+const EDGE_SOFTNESS: Array[float] = [0.0, 0.0, 0.3, 0.14, 0.0]
+const EDGE_SOFTNESS_MAX := 0.3
 ## Ordered-dither thresholds (4x4 Bayer matrix, 0..1).
 const BAYER: Array[float] = [
 	0.03, 0.53, 0.16, 0.66,
@@ -105,7 +114,7 @@ static func _pick(a: int, b: int, c: int, d: int, u: float, v: float, wx: int, w
 	var paths := w[DIRT] + w[STONE] + w[PLANKS]
 	if w[WATER] >= 0.5 and w[WATER] >= paths:
 		return WATER
-	if paths < 0.5:
+	if paths < 0.5 - EDGE_SOFTNESS_MAX * 0.5:
 		return NONE
 	# Strongest and runner-up path type (ties go to the lower type).
 	var first := NONE
@@ -118,6 +127,11 @@ static func _pick(a: int, b: int, c: int, d: int, u: float, v: float, wx: int, w
 			first = t
 		elif second == NONE or w[t] > w[second]:
 			second = t
+	# Ragged edge against grass: the threshold wobbles per pixel, so dirt
+	# frays into the grass (and grass into it) instead of a hard outline.
+	var noise := _edge_noise(wx, wy)
+	if paths < 0.5 + noise * EDGE_SOFTNESS[first]:
+		return NONE
 	if second == NONE or not (_blends(first) and _blends(second)):
 		return first
 	# Dirt <-> stone: share of the leader, sharpened to a ~6 px wide band,
@@ -148,11 +162,39 @@ func _color_at(grid: PackedByteArray, size: int, x: int, y: int, origin: Vector2
 			if n == NONE or n == WATER or (n != t and (t == PLANKS or n == PLANKS)):
 				edge = true
 		return _path(t, wx, wy, edge)
-	# Grass pixel: outline around water, small shadow under raised paths.
+	# Grass pixel: outline around water, small shadow under the plank deck.
 	if up == WATER or down == WATER or left == WATER or right == WATER:
 		return Palette.DEEP_GREEN
-	if up == PLANKS or up == STONE:
+	if up == PLANKS:
 		return Palette.FOREST
+	return _scatter(grid, size, x, y, wx, wy)
+
+
+## Grass near a loose path: a few grains of sand or pebbles kicked off it,
+## thinning out over two pixels.
+func _scatter(grid: PackedByteArray, size: int, x: int, y: int, wx: int, wy: int) -> Color:
+	# Roll first: most grass pixels never get a grain, so skip the look-around.
+	var h := _hash(wx * 3 + 1, wy * 7 + 2) % 100
+	if h >= SCATTER_CHANCE:
+		return Color(0, 0, 0, 0)
+	var near := NONE
+	for o: Vector2i in SCATTER_NEAR:
+		var n := grid[(y + o.y) * size + x + o.x]
+		if n == DIRT or n == STONE:
+			near = n
+			break
+	if near == DIRT:
+		return Palette.SAND if h < 6 else Palette.CREAM
+	if near == STONE:
+		return Palette.STONE if h < 4 else Color(0, 0, 0, 0)
+	if h >= 3:
+		return Color(0, 0, 0, 0)
+	for o: Vector2i in SCATTER_FAR:
+		var n := grid[(y + o.y) * size + x + o.x]
+		if n == DIRT:
+			return Palette.SAND
+		if n == STONE and h < 1:
+			return Palette.STONE_DARK
 	return Color(0, 0, 0, 0)
 
 
@@ -183,7 +225,7 @@ func _path(t: int, wx: int, wy: int, edge: bool) -> Color:
 	var h := _hash(wx, wy)
 	if t == DIRT:
 		if edge:
-			return Palette.WOOD
+			return Palette.WOOD if h % 3 == 0 else Palette.SAND
 		if h % 11 == 0:
 			return Palette.CREAM
 		if h % 13 == 0:
@@ -191,7 +233,7 @@ func _path(t: int, wx: int, wy: int, edge: bool) -> Color:
 		return Palette.SAND
 	if t == STONE:
 		if edge:
-			return Palette.STONE_DARK
+			return Palette.STONE_DARK if h % 4 != 0 else Palette.STONE
 		var row := floori(wy / 5.0)
 		var ly := posmod(wy, 5)
 		var lx := posmod(wx + (3 if row % 2 == 0 else 0), 6)
@@ -217,6 +259,22 @@ func _path(t: int, wx: int, wy: int, edge: bool) -> Color:
 	if h % 29 == 0:
 		return Palette.DARK_WOOD   # knot
 	return Palette.WOOD
+
+
+## Smooth-ish noise in -0.5..0.5: value noise on a 4 px lattice (lumps a few
+## pixels wide) plus a little per-pixel grain.
+static func _edge_noise(wx: int, wy: int) -> float:
+	var gx := floori(wx / 4.0)
+	var gy := floori(wy / 4.0)
+	var fx := (posmod(wx, 4) + 0.5) / 4.0
+	var fy := (posmod(wy, 4) + 0.5) / 4.0
+	var n00 := (_hash(gx, gy) % 1024) / 1023.0
+	var n10 := (_hash(gx + 1, gy) % 1024) / 1023.0
+	var n01 := (_hash(gx, gy + 1) % 1024) / 1023.0
+	var n11 := (_hash(gx + 1, gy + 1) % 1024) / 1023.0
+	var lump := lerpf(lerpf(n00, n10, fx), lerpf(n01, n11, fx), fy)
+	var grain := (_hash(wx, wy) % 1024) / 1023.0
+	return lump * 0.8 + grain * 0.2 - 0.5
 
 
 static func _hash(x: int, y: int) -> int:

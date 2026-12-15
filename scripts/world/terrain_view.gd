@@ -2,9 +2,10 @@ class_name TerrainView
 extends Node2D
 ## Shows TerrainLayer as one sprite per chunk. Changed cells mark their chunk
 ## (and neighbouring chunks, for seamless edges) dirty; dirty chunks are
-## redrawn once per frame, a few at a time, so a long stroke never stalls.
+## redrawn a few per frame within a time budget, so a long stroke never stalls.
 
-const MAX_CHUNKS_PER_FRAME := 4
+## Milliseconds per frame spent redrawing (at least one chunk is always drawn).
+const FRAME_BUDGET_MS := 8.0
 
 var terrain: TerrainLayer
 ## (Vector2i world px) -> bool: where terrain may be drawn (island top).
@@ -38,16 +39,17 @@ func flush() -> void:
 
 func _process(_delta: float) -> void:
 	if not _dirty.is_empty():
-		_redraw_some(MAX_CHUNKS_PER_FRAME)
+		_redraw_some(_dirty.size(), FRAME_BUDGET_MS)
 
 
-func _redraw_some(limit: int) -> void:
+func _redraw_some(limit: int, budget_ms: float = INF) -> void:
+	var start := Time.get_ticks_usec()
 	var done := 0
 	for chunk: Vector2i in _dirty.keys():
 		_dirty.erase(chunk)
 		_redraw(chunk)
 		done += 1
-		if done >= limit:
+		if done >= limit or (Time.get_ticks_usec() - start) / 1000.0 >= budget_ms:
 			break
 
 
