@@ -136,6 +136,8 @@ func _setup_ecology(saved_creatures: Array) -> void:
 	_director.tile_free = func(cell: Vector2i) -> bool:
 		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
 	_director.player = _player
+	_director.objects = objects
+	_director.def_lookup = Database.placeable
 	_director.setup(eco, state, Database.all_creatures(), _entities)
 	_director.night = _day_night.is_night()
 	_director.load_array(saved_creatures)

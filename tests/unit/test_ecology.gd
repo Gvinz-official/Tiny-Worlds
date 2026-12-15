@@ -183,3 +183,63 @@ func test_species_data() -> void:
 	for s in all:
 		assert_eq(s.validate(), PackedStringArray(), String(s.id))
 		assert_true(Database.item(s.favorite_food) != null, "%s food" % s.id)
+
+
+## Advances a creature's own clock (it is not in a running scene tree loop).
+func _run(c: Creature, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		c._process(0.05)
+		t += 0.05
+
+
+func test_day_fliers_sleep_on_flowers_not_in_the_air() -> void:
+	_director()
+	director.objects = objects
+	director.def_lookup = Database.placeable
+	_add(&"flowers", C)
+	_add(&"flowers", C + Vector2i(1, 0))
+	_add(&"flowers", C + Vector2i(0, 1))    # spare, so the meadow stays a home
+	var butterfly := Database.creature(&"butterfly")
+	var a := director.spawn(butterfly, Vector2(C * 16) + Vector2(30, 40), true)
+	var b := director.spawn(butterfly, Vector2(C * 16) + Vector2(-20, 30), true)
+	_run(a, 1.0)
+	_run(b, 1.0)
+	assert_eq(a.height(), Creature.FLIGHT_HEIGHT, "flies by day")
+	director.night = true
+	for i in 40:
+		_run(a, 0.5)
+		_run(b, 0.5)
+	assert_eq(a.state, Creature.State.SLEEP)
+	assert_true(a.is_perched() and b.is_perched())
+	assert_true(a.roost_uid != 0 and b.roost_uid != 0)
+	assert_true(a.roost_uid != b.roost_uid, "one sleeper per flower")
+	var flower_def := Database.placeable(&"flowers")
+	assert_eq(a.height(), maxf(2.0, flower_def.visible_height() - 5.0), "sits on the flower")
+	var anchor := ObjectsView.anchor_of(flower_def, objects.get_object(a.roost_uid).cell, 0)
+	assert_true(a.position.distance_to(anchor) <= 4.5, "in front of its flower: %s vs %s" % [a.position, anchor])
+	assert_true(a.position.y > anchor.y, "drawn over the flower")
+	# Its flower is removed: it settles on the ground.
+	objects.remove(a.roost_uid)
+	director.step()
+	assert_false(a.is_leaving(), "still has a home")
+	_run(a, 3.0)
+	assert_eq(a.roost_uid, 0)
+	assert_eq(a.height(), 0.0)
+	# Morning: up again.
+	director.night = false
+	_run(a, 2.0)
+	assert_eq(a.height(), Creature.FLIGHT_HEIGHT)
+	assert_false(a.is_perched())
+
+
+func test_flier_without_perch_lands_on_the_ground() -> void:
+	_director()
+	director.objects = objects
+	director.def_lookup = Database.placeable
+	var bee := director.spawn(Database.creature(&"bee"), Vector2(C * 16), true)
+	_run(bee, 1.0)
+	director.night = true
+	_run(bee, 4.0)
+	assert_eq(bee.state, Creature.State.SLEEP)
+	assert_eq(bee.height(), 0.0)

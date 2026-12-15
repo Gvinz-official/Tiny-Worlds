@@ -21,7 +21,6 @@ var active := true: set = set_active
 var rng := RandomNumberGenerator.new()
 
 var _target := 0
-var _tops: Dictionary = {}   # def id -> px from the anchor up to the visible top
 var _prompt := ""
 var _time := 0.0
 
@@ -128,7 +127,7 @@ func _draw() -> void:
 		var def := _def(obj)
 		if def == null:
 			continue
-		var top := ObjectsView.anchor_of(def, obj.cell, obj.rotation) - Vector2(0, _visible_height(def))
+		var top := ObjectsView.anchor_of(def, obj.cell, obj.rotation) - Vector2(0, def.visible_height())
 		var rect := Rect2((top + Vector2(-BUBBLE.x * 0.5, -BUBBLE.y + bob)).round(), BUBBLE)
 		draw_rect(rect.grow(1.0), Palette.UI_DARK)
 		draw_rect(rect, Palette.UI_LIGHT_CREAM if uid != _target else Palette.GOLD)
@@ -136,16 +135,6 @@ func _draw() -> void:
 		var icon := DropPopup.icon_for(def.harvest[0].reward)
 		if icon:
 			draw_texture(icon, (rect.get_center() - icon.get_size() * 0.5).round())
-
-
-## Height of the drawn part of the sprite (frames have empty space on top).
-func _visible_height(def: PlaceableData) -> int:
-	if not _tops.has(def.id):
-		var image := def.texture.get_image()
-		var frame := def.frame_size()
-		var used := image.get_region(Rect2i(Vector2i.ZERO, frame)).get_used_rect()
-		_tops[def.id] = frame.y - used.position.y if used.size.y > 0 else frame.y
-	return _tops[def.id]
 
 
 func _on_object_added(obj: PlacedObject) -> void:

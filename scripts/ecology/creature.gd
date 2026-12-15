@@ -1,14 +1,15 @@
 class_name Creature
 extends Node2D
 ## One animal on the island. A small state machine:
-##   ARRIVE (fade in) -> IDLE <-> MOVE, SLEEP when its species rests,
+##   ARRIVE (fade in) -> IDLE <-> MOVE, SLEEP when its species rests
+##   (day fliers first ROOST: fly to a flower or bush and settle on it),
 ##   HAPPY after petting, FLEE from a running player (skittish species),
 ##   LEAVE (fade out, then freed).
 ## Movement is simple: walk straight to a target inside its zone; ground
 ## animals ask [member walkable] before each step, fliers ignore obstacles.
 ## Origin = feet (ground) or shadow point (air), so y-sorting works.
 
-enum State { ARRIVE, IDLE, MOVE, SLEEP, HAPPY, FLEE, LEAVE }
+enum State { ARRIVE, IDLE, MOVE, SLEEP, HAPPY, FLEE, LEAVE, ROOST }
 
 const ROW_IDLE := 0
 const ROW_MOVE := 1
@@ -17,12 +18,21 @@ const ROW_HAPPY := 3
 const FADE_SECONDS := 0.8
 const FLEE_RADIUS := 44.0
 const FLIGHT_HEIGHT := 9.0
+## Pixels per second fliers sink onto a perch / rise from it.
+const SETTLE_SPEED := 7.0
+const RISE_SPEED := 10.0
 
 var data: CreatureData
 ## (Vector2) -> bool for ground animals.
 var walkable: Callable
 ## () -> Vector2: a random point in this creature's zone.
 var pick_target: Callable
+## () -> Vector3 for fliers going to sleep: x, y = where to settle (ground
+## point), z = height of the perch above it. Vector3.INF = no perch nearby.
+var pick_roost: Callable
+## uid of the object it sleeps on (0 = none); the director keeps perches
+## to one sleeper each and drops this when the object goes away.
+var roost_uid := 0
 ## () -> Player (for fleeing). Optional.
 var player: Player
 var state: State = State.ARRIVE
@@ -37,6 +47,10 @@ var _timer := 0.0
 var _anim_time := 0.0
 var _rng := RandomNumberGenerator.new()
 var _exact := Vector2.ZERO
+## Fliers: current height above the ground point, and where they rest.
+var _height := 0.0
+var _rest_height := 0.0
+var _perched := false
 
 
 func setup(species: CreatureData, at: Vector2) -> void:
@@ -53,8 +67,7 @@ func _ready() -> void:
 	_sprite.vframes = CreatureData.ROWS
 	_sprite.centered = false
 	_sprite.offset = Vector2(-data.frame_size.x * 0.5, -data.frame_size.y)
-	if data.movement == CreatureData.Movement.AIR:
-		_sprite.offset.y -= FLIGHT_HEIGHT
+	_height = FLIGHT_HEIGHT if _flies() else 0.0
 	add_child(_sprite)
 	if data.glows:
 		_light = PointLight2D.new()
@@ -62,7 +75,7 @@ func _ready() -> void:
 		_light.color = Palette.FLOWER_YELLOW
 		_light.energy = 0.9
 		_light.position = Vector2(0, _sprite.offset.y + data.frame_size.y * 0.6)
-		add_child(_light)
+		_sprite.add_child(_light)
 	modulate.a = 0.0
 	_anim_time = _rng.randf() * 2.0
 	_enter(State.ARRIVE)
@@ -75,7 +88,7 @@ func _process(delta: float) -> void:
 		State.ARRIVE:
 			modulate.a = minf(1.0, modulate.a + delta / FADE_SECONDS)
 			if modulate.a >= 1.0:
-				_enter(State.SLEEP if resting else State.IDLE)
+				_enter(_rest_state() if resting else State.IDLE)
 		State.IDLE:
 			if _check_flee():
 				pass
@@ -88,15 +101,21 @@ func _process(delta: float) -> void:
 			_walk(delta, data.speed * 2.2)
 			if _timer <= 0.0:
 				_enter(State.IDLE)
+		State.ROOST:
+			_walk(delta, data.speed)
 		State.HAPPY:
 			if _timer <= 0.0:
-				_enter(State.SLEEP if resting else State.IDLE)
+				_enter(_rest_state() if resting else State.IDLE)
 		State.SLEEP:
 			pass
 		State.LEAVE:
 			modulate.a -= delta / FADE_SECONDS
 			if modulate.a <= 0.0:
 				queue_free()
+	if _flies():
+		var goal := _rest_height if state == State.SLEEP and _perched else FLIGHT_HEIGHT
+		var speed := SETTLE_SPEED if goal < _height else RISE_SPEED
+		_height = move_toward(_height, goal, speed * delta)
 	_update_visual()
 
 
@@ -105,8 +124,26 @@ func set_resting(value: bool) -> void:
 	if resting == value:
 		return
 	resting = value
-	if state in [State.IDLE, State.MOVE, State.FLEE, State.SLEEP, State.HAPPY]:
-		_enter(State.SLEEP if resting else State.IDLE)
+	if not resting:
+		_perched = false
+		roost_uid = 0
+	if state in [State.IDLE, State.MOVE, State.FLEE, State.SLEEP, State.HAPPY, State.ROOST]:
+		_enter(_rest_state() if resting else State.IDLE)
+
+
+## Its perch went away (object removed): settle on the ground instead.
+func lose_roost() -> void:
+	roost_uid = 0
+	_rest_height = 0.0
+
+
+func is_perched() -> bool:
+	return _perched and state == State.SLEEP
+
+
+## Current height of a flier above its ground point (0 for walkers).
+func height() -> float:
+	return _height
 
 
 ## Hidden: night animals by day aren't drawn and can't be clicked.
@@ -131,7 +168,7 @@ func cheer() -> void:
 
 ## Point to click on and to anchor popups (the body, not the feet).
 func body_center() -> Vector2:
-	return position + Vector2(0, _sprite.offset.y + data.frame_size.y * 0.5) if _sprite else position
+	return position + Vector2(0, _sprite.offset.y - _height + data.frame_size.y * 0.5) if _sprite else position
 
 
 func _enter(new_state: State) -> void:
@@ -148,6 +185,33 @@ func _enter(new_state: State) -> void:
 			_timer = 1.4
 			var away := (position - player.position).normalized() if player else Vector2.RIGHT
 			_target = position + away * 48.0
+		State.ROOST:
+			_timer = 12.0
+			var roost: Vector3 = pick_roost.call() if pick_roost.is_valid() else Vector3.INF
+			if roost.is_finite():
+				_target = Vector2(roost.x, roost.y)
+				_rest_height = roost.z
+			else:
+				_target = _exact
+				_rest_height = 0.0
+		State.SLEEP:
+			if _flies() and not _perched:
+				# Got here without reaching a perch: settle where it is.
+				_perched = true
+				if _exact.distance_to(_target) > 3.0:
+					roost_uid = 0
+					_rest_height = 0.0
+
+
+## Fliers that sleep in the open first fly to a perch; the rest just sleep.
+func _rest_state() -> State:
+	if _flies() and not _perched and not is_hidden():
+		return State.ROOST
+	return State.SLEEP
+
+
+func _flies() -> bool:
+	return data.movement == CreatureData.Movement.AIR
 
 
 func _check_flee() -> bool:
@@ -163,7 +227,7 @@ func _check_flee() -> bool:
 func _walk(delta: float, speed: float) -> void:
 	var to := _target - _exact
 	if to.length() < 1.5 or _timer <= 0.0:
-		_enter(State.IDLE)
+		_enter(State.SLEEP if state == State.ROOST else State.IDLE)
 		return
 	var step := to.limit_length(speed * delta)
 	var next := _exact + step
@@ -181,7 +245,7 @@ func _update_visual() -> void:
 	var row := ROW_IDLE
 	var fps := 4.0
 	match state:
-		State.MOVE, State.FLEE:
+		State.MOVE, State.FLEE, State.ROOST:
 			row = ROW_MOVE
 			fps = 10.0 if data.movement == CreatureData.Movement.AIR else 8.0
 		State.SLEEP:
@@ -193,8 +257,10 @@ func _update_visual() -> void:
 	if data.movement == CreatureData.Movement.AIR and row == ROW_IDLE:
 		fps = 7.0     # fliers keep flapping while hovering
 	_sprite.frame = row * CreatureData.FRAMES + int(_anim_time * fps) % CreatureData.FRAMES
-	if data.movement == CreatureData.Movement.AIR and state != State.SLEEP:
-		_sprite.position.y = roundf(sin(_anim_time * 2.4) * 1.5)
+	var bob := 0.0
+	if _flies() and state != State.SLEEP:
+		bob = sin(_anim_time * 2.4) * 1.5 * clampf(_height / FLIGHT_HEIGHT, 0.0, 1.0)
+	_sprite.position.y = -roundf(_height - bob)
 	if _light:
 		_light.enabled = not resting
 	queue_redraw()
@@ -204,12 +270,12 @@ func _draw() -> void:
 	if data == null:
 		return
 	# Soft shadow under fliers, "z" over sleepers.
-	if data.movement == CreatureData.Movement.AIR and not is_hidden():
+	if _flies() and not is_hidden() and not (is_perched() and _rest_height > 0.0):
 		draw_rect(Rect2(Vector2(-2, -1), Vector2(4, 1)), Color(Palette.UI_DARK, 0.25))
 	if state == State.SLEEP and not is_hidden():
 		var t := fmod(_anim_time, 2.0) / 2.0
 		var c := Color(Palette.UI_LIGHT_CREAM, 1.0 - t)
-		var p := Vector2(4.0 + t * 2.0, _sprite.offset.y - 3.0 - t * 6.0).round()
+		var p := Vector2(4.0 + t * 2.0, _sprite.offset.y - _height - 3.0 - t * 6.0).round()
 		# A tiny 3x3 pixel "z".
 		draw_rect(Rect2(p, Vector2(3, 1)), c)
 		draw_rect(Rect2(p + Vector2(1, 1), Vector2(1, 1)), c)

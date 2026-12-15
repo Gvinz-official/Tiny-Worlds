@@ -13,6 +13,8 @@ signal discovered(species: CreatureData)
 const TICK := 1.0
 const MAX_CREATURES := 50
 const SPAWN_DELAY := Vector2(5.0, 15.0)
+## How far (tiles) a flier looks for a flower or bush to sleep on.
+const ROOST_REACH := 6
 
 var eco: EcologyMap
 var island: IslandState
@@ -21,6 +23,9 @@ var walkable: Callable
 ## (Vector2i) -> bool: is this tile free land for ground animals?
 var tile_free: Callable
 var player: Player
+## Placed objects and their definitions: fliers sleep on them.
+var objects: ObjectLayer
+var def_lookup: Callable
 ## Where creature nodes go (the y-sorted entities node).
 var parent: Node2D
 var night := false: set = set_night
@@ -85,6 +90,7 @@ func step() -> void:
 			_habitats[s.id] = Habitat.find(s, eco, _land,
 				Callable() if s.movement == CreatureData.Movement.AIR else tile_free)
 	_send_away_homeless()
+	_check_roosts()
 	for s in _species:
 		_maybe_spawn(s)
 
@@ -177,6 +183,7 @@ func spawn(s: CreatureData, at: Vector2, quiet: bool = false) -> Creature:
 	c.walkable = walkable
 	c.player = player
 	c.pick_target = _target_picker(c)
+	c.pick_roost = _roost_picker(c)
 	c.resting = not s.is_active(night)
 	parent.add_child(c)
 	if not quiet and not GameSession.is_discovered(s.id):
@@ -203,6 +210,66 @@ func _target_picker(c: Creature) -> Callable:
 				best = t
 		var jitter := Vector2(_rng.randf_range(-4, 4), _rng.randf_range(-3, 3))
 		return Vector2(best * IslandRenderer.TILE) + Vector2(8, 10) + jitter
+
+
+## Perch for a flier going to sleep: the nearest object within ROOST_REACH
+## that carries one of the tags its species needs (bees and butterflies:
+## flowers) and has no other sleeper. Returns x, y = ground point just in
+## front of the object (so the sleeper is drawn over it), z = how high up
+## the object's top is. Vector3.INF if there is none.
+func _roost_picker(c: Creature) -> Callable:
+	return func() -> Vector3:
+		c.roost_uid = 0
+		if objects == null or not def_lookup.is_valid():
+			return Vector3.INF
+		var taken := {}
+		for other in creatures():
+			if other != c and other.roost_uid != 0:
+				taken[other.roost_uid] = true
+		var here := _tile_of(c.position)
+		var best_uid := 0
+		var best_d := INF
+		var best_def: PlaceableData = null
+		var best_obj: PlacedObject = null
+		for dy in range(-ROOST_REACH, ROOST_REACH + 1):
+			for dx in range(-ROOST_REACH, ROOST_REACH + 1):
+				var uid := objects.uid_at(here + Vector2i(dx, dy))
+				if uid == 0 or taken.has(uid):
+					continue
+				var d := float(dx * dx + dy * dy)
+				if d >= best_d:
+					continue
+				var obj := objects.get_object(uid)
+				var def := def_lookup.call(obj.id) as PlaceableData
+				if def and _is_perch_for(def, c.data):
+					best_uid = uid
+					best_d = d
+					best_def = def
+					best_obj = obj
+		if best_uid == 0:
+			return Vector3.INF
+		c.roost_uid = best_uid
+		var anchor := ObjectsView.anchor_of(best_def, best_obj.cell, best_obj.rotation)
+		var x := anchor.x + _rng.randf_range(-3.0, 3.0)
+		# Settle a little below the very top, in among the leaves / petals.
+		var h := maxf(2.0, best_def.visible_height() - 5.0)
+		return Vector3(roundf(x), anchor.y + 1.0, h)
+
+
+static func _is_perch_for(def: PlaceableData, species: CreatureData) -> bool:
+	for tag: Variant in species.requires:
+		if def.eco_tags.has(tag):
+			return true
+	return false
+
+
+## A sleeper whose perch was removed settles on the ground.
+func _check_roosts() -> void:
+	if objects == null:
+		return
+	for c in creatures():
+		if c.roost_uid != 0 and objects.get_object(c.roost_uid) == null:
+			c.lose_roost()
 
 
 func to_array() -> Array:

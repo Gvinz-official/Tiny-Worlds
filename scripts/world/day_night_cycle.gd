@@ -92,7 +92,10 @@ func advance(seconds: float) -> void:
 func set_time(new_day: int, seconds: float) -> void:
 	day = maxi(1, new_day)
 	time_seconds = clampf(seconds, 0.0, CYCLE_SECONDS - 0.001)
-	_phase = phase_at(time_seconds)
+	var phase := phase_at(time_seconds)
+	if phase != _phase:
+		_phase = phase
+		Events.time_phase_changed.emit(phase)
 	_apply_colors()
 
 

@@ -44,6 +44,8 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 ## ItemData.Rarity. Epic and above ask before being removed.
 @export_range(0, 5) var rarity := 0
 
+var _visible_height := -1
+
 ## Share of the price given back when the object is removed.
 const REFUND_SHARE := 0.75
 
@@ -52,6 +54,18 @@ func frame_size() -> Vector2i:
 	if texture == null:
 		return Vector2i.ZERO
 	return Vector2i(floori(texture.get_width() / float(frames)), texture.get_height())
+
+
+## Height in px of the drawn part of the first frame above the anchor
+## (frames have empty space on top). Cached per resource.
+func visible_height() -> int:
+	if _visible_height < 0:
+		_visible_height = frame_size().y
+		if texture:
+			var used := texture.get_image().get_region(Rect2i(Vector2i.ZERO, frame_size())).get_used_rect()
+			if used.size.y > 0:
+				_visible_height = frame_size().y - used.position.y
+	return _visible_height
 
 
 ## Leaves returned on removal: 75% of the price, rounded up.
