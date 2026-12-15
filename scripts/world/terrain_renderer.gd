@@ -19,6 +19,12 @@ const WATER := TerrainLayer.Type.WATER
 const DIRT := TerrainLayer.Type.PATH_DIRT
 const STONE := TerrainLayer.Type.PATH_STONE
 const PLANKS := TerrainLayer.Type.PATH_WOOD
+## Ordered-dither thresholds (4x4 Bayer matrix, 0..1).
+const BAYER: Array[float] = [
+	0.03, 0.53, 0.16, 0.66,
+	0.78, 0.28, 0.91, 0.41,
+	0.22, 0.72, 0.09, 0.59,
+	0.97, 0.47, 0.84, 0.34]
 
 
 ## Renders chunk [param chunk] (in chunk coordinates). [param land_at] is a
@@ -52,6 +58,12 @@ func render_chunk(terrain: TerrainLayer, chunk: Vector2i, land_at: Callable) -> 
 
 
 ## Type of every pixel of the chunk plus margin.
+##
+## Water and paths are two separate shapes: water is its own bilinear field,
+## paths are one field for all path types together, so a dirt road running
+## into a stone one is one continuous shape with no grass gap. Inside the
+## path shape each pixel takes the strongest path type; where dirt and stone
+## meet, an ordered dither blends them over a few pixels.
 func _classify(cells: Dictionary, origin: Vector2i, size: int, land_at: Callable) -> PackedByteArray:
 	var grid := PackedByteArray()
 	grid.resize(size * size)
@@ -69,21 +81,55 @@ func _classify(cells: Dictionary, origin: Vector2i, size: int, land_at: Callable
 			var b: int = cells.get(Vector2i(tx0 + 1, ty0), NONE)
 			var c: int = cells.get(Vector2i(tx0, ty0 + 1), NONE)
 			var d: int = cells.get(Vector2i(tx0 + 1, ty0 + 1), NONE)
-			if a == NONE and b == NONE and c == NONE and d == NONE:
-				continue
-			var best: int = NONE
-			var best_value := 0.5
-			for type: int in [a, b, c, d]:
-				if type == NONE or type == best:
-					continue
-				var value := (1.0 - u) * (1.0 - v) * float(a == type) + u * (1.0 - v) * float(b == type) \
-					+ (1.0 - u) * v * float(c == type) + u * v * float(d == type)
-				if value >= best_value:
-					best = type
-					best_value = value
-			if best != NONE and land_at.call(Vector2i(wx, wy)):
-				grid[y * size + x] = best
+			var type := a
+			if a != b or a != c or a != d:
+				type = _pick(a, b, c, d, u, v, wx, wy)
+			if type != NONE and land_at.call(Vector2i(wx, wy)):
+				grid[y * size + x] = type
 	return grid
+
+
+## Type of one pixel from the four surrounding tile corners (a b / c d) and
+## its position (u, v) between them. Only called where the corners differ.
+static func _pick(a: int, b: int, c: int, d: int, u: float, v: float, wx: int, wy: int) -> int:
+	var wa := (1.0 - u) * (1.0 - v)
+	var wb := u * (1.0 - v)
+	var wc := (1.0 - u) * v
+	var wd := u * v
+	# Weight per type, indexed by TerrainLayer.Type.
+	var w := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
+	w[a] += wa
+	w[b] += wb
+	w[c] += wc
+	w[d] += wd
+	var paths := w[DIRT] + w[STONE] + w[PLANKS]
+	if w[WATER] >= 0.5 and w[WATER] >= paths:
+		return WATER
+	if paths < 0.5:
+		return NONE
+	# Strongest and runner-up path type (ties go to the lower type).
+	var first := NONE
+	var second := NONE
+	for t: int in [DIRT, STONE, PLANKS]:
+		if w[t] <= 0.0:
+			continue
+		if first == NONE or w[t] > w[first]:
+			second = first
+			first = t
+		elif second == NONE or w[t] > w[second]:
+			second = t
+	if second == NONE or not (_blends(first) and _blends(second)):
+		return first
+	# Dirt <-> stone: share of the leader, sharpened to a ~6 px wide band,
+	# against a 4x4 Bayer threshold.
+	var share := w[first] / (w[first] + w[second])
+	share = clampf((share - 0.5) * 2.5 + 0.5, 0.0, 1.0)
+	return first if share > BAYER[posmod(wy, 4) * 4 + posmod(wx, 4)] else second
+
+
+## Loose paths mix into each other; planks are a deck with a clean edge.
+static func _blends(type: int) -> bool:
+	return type == DIRT or type == STONE
 
 
 func _color_at(grid: PackedByteArray, size: int, x: int, y: int, origin: Vector2i) -> Color:
@@ -97,7 +143,10 @@ func _color_at(grid: PackedByteArray, size: int, x: int, y: int, origin: Vector2
 	if t == WATER:
 		return _water(grid, size, x, y, wx, wy, up, down, left, right)
 	if t != NONE:
-		var edge := up != t or down != t or left != t or right != t
+		var edge := false
+		for n: int in [up, down, left, right]:
+			if n == NONE or n == WATER or (n != t and (t == PLANKS or n == PLANKS)):
+				edge = true
 		return _path(t, wx, wy, edge)
 	# Grass pixel: outline around water, small shadow under raised paths.
 	if up == WATER or down == WATER or left == WATER or right == WATER:

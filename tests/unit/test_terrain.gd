@@ -118,3 +118,39 @@ func test_renderer_draws_pond_and_skips_empty_chunks() -> void:
 			if px.a > 0.0:
 				assert_true(allowed.any(func(a: Color) -> bool: return a.is_equal_approx(px)), "off-palette %s" % px)
 				return
+
+
+func test_different_paths_join_without_gaps() -> void:
+	var renderer := TerrainRenderer.new()
+	var land := func(_p: Vector2i) -> bool: return true
+	var cell := Vector2i(24, 28)      # left edge of a chunk, room to the right
+	terrain.paint(cell, DIRT)
+	terrain.paint(cell + Vector2i.RIGHT, TerrainLayer.Type.PATH_STONE)
+	terrain.paint(cell + Vector2i(2, 0), TerrainLayer.Type.PATH_WOOD)
+	var image := renderer.render_chunk(terrain, TerrainRenderer.chunk_of(cell), land)
+	var chunk_px := TerrainRenderer.chunk_of(cell) * TerrainRenderer.CHUNK_PX
+	var tile := TerrainRenderer.TILE
+	# Along the middle of the road, from the dirt centre to the plank centre,
+	# every pixel is painted (no grass showing through at the joins).
+	var y := cell.y * tile + 8 - chunk_px.y
+	var x0 := cell.x * tile + 8 - chunk_px.x
+	for x in range(x0, x0 + 2 * tile + 1):
+		assert_true(image.get_pixel(x, y).a > 0.0, "gap at x=%d" % x)
+	# Dirt and stone mix in a dithered band; stone and planks do not.
+	var R2 := TerrainRenderer
+	var mixed := {}
+	for wx in range(0, 16):
+		var u := (wx + 0.5) / 16.0
+		for wy in 4:
+			mixed[R2._pick(DIRT, R2.STONE, DIRT, R2.STONE, u, 0.5, wx, wy)] = true
+	assert_true(mixed.has(DIRT) and mixed.has(R2.STONE) and not mixed.has(NONE), str(mixed))
+	var last := R2.STONE
+	for wx in range(0, 16):
+		var t := R2._pick(R2.STONE, R2.PLANKS, R2.STONE, R2.PLANKS, (wx + 0.5) / 16.0, 0.5, wx, 0)
+		assert_true(t == R2.STONE or t == R2.PLANKS)
+		if last == R2.PLANKS:
+			assert_eq(t, R2.PLANKS, "planks have one clean edge")
+		last = t
+	# Water still wins its half against a path.
+	assert_eq(R2._pick(DIRT, W, DIRT, W, 0.9, 0.5, 0, 0), W)
+	assert_eq(R2._pick(DIRT, W, DIRT, W, 0.1, 0.5, 0, 0), DIRT)
