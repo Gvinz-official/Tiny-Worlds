@@ -55,7 +55,7 @@ func sfx(id: StringName, pitch := 1.0) -> void:
 		push_warning("Audio: unknown sound '%s'" % id)
 		return
 	var stream := stream_for("sfx/" + String(id))
-	if stream == null:
+	if stream == null or _pool.is_empty():   # empty only before _ready
 		return
 	var p := _pool[_next]
 	_next = (_next + 1) % _pool.size()
@@ -66,14 +66,14 @@ func sfx(id: StringName, pitch := 1.0) -> void:
 
 
 func play_music(id: StringName) -> void:
-	if id == _music_id:
+	if id == _music_id or _music.is_empty():
 		return
 	_music_id = id
 	_crossfade(_music, stream_for("music/" + String(id)) if id != &"" else null)
 
 
 func play_ambience(id: StringName) -> void:
-	if id == _ambience_id:
+	if id == _ambience_id or _ambience.is_empty():
 		return
 	_ambience_id = id
 	_crossfade(_ambience, stream_for("ambience/" + String(id)) if id != &"" else null)
@@ -129,3 +129,4 @@ func _player(bus: StringName) -> AudioStreamPlayer:
 	p.bus = bus
 	add_child(p)
 	return p
+
