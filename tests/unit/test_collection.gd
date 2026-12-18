@@ -153,6 +153,7 @@ func test_rare_colouring_chance_and_discovery() -> void:
 			lured += 1
 	assert_true(plain > 60 and plain < 190, "about 3%%: %d / 4000" % plain)
 	assert_true(lured > 330 and lured < 640, "about 12%% with a lure: %d / 4000" % lured)
+	GameSession.achievements.check(func(_k: StringName) -> int: return 1000000)  # keep achievement rewards out
 	var dust := GameSession.wallet.amount(&"stardust")
 	var c := director.spawn(butterfly, Vector2(C * 16), false, true)
 	assert_true(c.rare)

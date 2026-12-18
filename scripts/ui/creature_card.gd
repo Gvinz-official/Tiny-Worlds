@@ -58,6 +58,9 @@ func pet() -> int:
 	creature.pet_ready_at = now + PET_COOLDOWN
 	GameSession.add_friendship(creature.data.id, 1)
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward)
+	GameSession.count(&"petted")
+	if creature.data.activity == CreatureData.Activity.NIGHT:
+		GameSession.count(&"night_pets")
 	creature.cheer()
 	message.emit(tr(&"CREATURE_HAPPY") % [creature.display_name(), creature.data.pet_reward])
 	_refresh()
@@ -74,6 +77,7 @@ func feed() -> bool:
 		message.emit(tr(&"CREATURE_NO_FOOD") % (tr(item.name_key) if item else String(food)))
 		return false
 	GameSession.add_friendship(creature.data.id, FEED_FRIENDSHIP)
+	GameSession.count(&"fed")
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward * 2)
 	creature.cheer()
 	message.emit(tr(&"CREATURE_HAPPY") % [creature.display_name(), creature.data.pet_reward * 2])

@@ -63,6 +63,7 @@ func test_inventory_save_roundtrip_and_upgrades() -> void:
 
 func test_grant_sells_what_does_not_fit() -> void:
 	session.inventory = Inventory.new(Database.item, 1)
+	session.achievements.check(func(_k: StringName) -> int: return 1000000)  # keep achievement rewards out
 	var before: int = session.wallet.amount(&"leaves")
 	session.grant([{"reward": &"stardust", "amount": 2}, {"reward": &"wood", "amount": 100}])
 	assert_eq(session.wallet.amount(&"stardust"), 2)

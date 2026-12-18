@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PlaceableData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/placeable_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/notice_board.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/notice_board.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"notice_board"
+name_key = &"OBJ_NOTICE_BOARD"
+category = &"landmark"
+texture = ExtResource("2_tex")
+icon = ExtResource("3_icon")
+frames = 1
+footprint = Vector2i(2, 1)
+rotations = 1
+blocks_movement = true
+cost = 0
+eco_tags = {"home": 0.5}
+eco_radius = 1
+unlock_level = 1

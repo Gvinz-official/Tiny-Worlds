@@ -15,6 +15,10 @@ signal collection_changed()
 signal progress_changed()
 ## The island reached [param level] (rewards already granted).
 signal level_reached(level: LevelData)
+## A counter in [member stats] went up.
+signal stats_changed(key: StringName)
+## An achievement was earned (its rewards are already granted).
+signal achievement_earned(a: AchievementData)
 
 const START_LEAVES := 200
 ## A bulb reveals one species' exact conditions in the album.
@@ -44,9 +48,28 @@ var plots_bought := 0
 ## Last computed Harmony and its breakdown (not saved: recomputed).
 var harmony := 0
 var harmony_parts: Dictionary = {}
+## Counters for quests and achievements: StringName -> int.
+var stats: Dictionary = {}
+var quests := QuestBoard.new()
+var achievements := Achievements.new()
+## Wall clock (unix seconds). Tests replace it.
+var clock: Callable
+## Unix time the island was last seen (saved), for offline income.
+var seen := 0.0
+## Offline income found on load, waiting for the island to hand it out.
+var offline_pending := 0.0
 
 
 func _ready() -> void:
+	quests.stat = stat
+	quests.level = func() -> int: return island_level
+	quests.item_lookup = Database.item
+	quests.templates = Database.quests()
+	achievements.list = Database.achievements()
+	stats_changed.connect(func(_k: StringName) -> void: check_achievements())
+	Events.obstacle_cleared.connect(func(_id: StringName, _c: Vector2i) -> void: count(&"cleared"))
+	collection_changed.connect(check_achievements)
+	progress_changed.connect(check_achievements)
 	new_game()
 
 
@@ -64,7 +87,13 @@ func new_game() -> void:
 	plots_bought = 0
 	harmony = 0
 	harmony_parts = {}
+	stats = {}
+	achievements.earned.clear()
+	seen = now()
+	offline_pending = 0.0
 	_set_state(w, Inventory.new(Database.item))
+	quests.slots.assign([{}, {}, {}])
+	quests.refresh(now())
 
 
 func load_dict(data: Dictionary) -> void:
@@ -100,8 +129,23 @@ func load_dict(data: Dictionary) -> void:
 			var v: Variant = fr[id]
 			if id is String and (v is int or v is float) and Database.creature(StringName(id)) != null:
 				friendship[StringName(id)] = maxi(0, int(v))
+	stats = {}
+	var st: Variant = data.get("stats", {})
+	if st is Dictionary:
+		for k: Variant in st:
+			var v: Variant = st[k]
+			if k is String and (v is int or v is float):
+				stats[StringName(k)] = clampi(int(v), 0, 100000000)
+	achievements.load_array(data.get("achievements", []))
 	_set_state(Wallet.from_dict(w if w is Dictionary else {}),
 		Inventory.from_dict(inv if inv is Dictionary else {}, Database.item))
+	var q: Variant = data.get("quests", {})
+	quests.load_dict(q if q is Dictionary else {})
+	var sn: Variant = data.get("seen", 0.0)
+	var saved_seen := float(sn) if (sn is float or sn is int) else 0.0
+	offline_pending = Income.offline_seconds(saved_seen, now())
+	seen = now()
+	quests.update(now())
 
 
 func to_dict() -> Dictionary:
@@ -118,7 +162,82 @@ func to_dict() -> Dictionary:
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
 		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
 		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level,
-		"plot_tokens": plot_tokens, "plots_bought": plots_bought}
+		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
+		"stats": _stats_out(), "achievements": achievements.to_array(),
+		"quests": quests.to_dict(), "seen": now()}
+
+
+func _stats_out() -> Dictionary:
+	var out := {}
+	for k: StringName in stats:
+		out[String(k)] = stats[k]
+	return out
+
+
+func now() -> float:
+	return float(clock.call()) if clock.is_valid() else Time.get_unix_time_from_system()
+
+
+## Adds [param n] to a counter (cleared, harvested, petted, built, ...).
+func count(key: StringName, n: int = 1) -> void:
+	if n <= 0:
+		return
+	stats[key] = int(stats.get(key, 0)) + n
+	stats_changed.emit(key)
+
+
+## A counter, or a value derived from the island's state.
+func stat(key: StringName) -> int:
+	match key:
+		&"species":
+			return discovered.size()
+		&"rares":
+			return rare_found.size()
+		&"level":
+			return island_level
+		&"biomes":
+			var b: Variant = harmony_parts.get("biome_list", [])
+			return (b as Array).size() if b is Array else 0
+	return int(stats.get(key, 0))
+
+
+## Grants every achievement the stats now reach.
+func check_achievements() -> void:
+	for a in achievements.check(stat):
+		grant(a.rewards())
+		achievement_earned.emit(a)
+
+
+## Hands in order [param i]; returns its rewards ([] if it wasn't ready).
+func complete_quest(i: int) -> Array:
+	var rare: bool = quests.slots[i].get("rare", false) if i >= 0 and i < quests.slots.size() else false
+	var rewards := quests.complete(i)
+	if rewards.is_empty():
+		return []
+	grant(rewards)
+	count(&"quests_done")
+	if rare:
+		count(&"rare_quests_done")
+	return rewards
+
+
+func replace_quest(i: int) -> bool:
+	return quests.replace(i, func(price: int) -> bool: return wallet.spend({&"leaves": price}))
+
+
+## Grants the offline income found on load. Returns {"seconds", "rewards"},
+## or {} when there was none (short break, new game, clock turned back).
+func collect_offline(rng: RandomNumberGenerator) -> Dictionary:
+	var secs := offline_pending
+	offline_pending = 0.0
+	if secs <= 0.0:
+		return {}
+	var rate := Income.rate_per_hour(harmony, island_level)
+	var rewards := Income.offline_rewards(secs, rate, rng, func(id: StringName) -> bool:
+		return id != &"berries" or island_level >= 2)
+	grant(rewards)
+	count(&"returns")
+	return {"seconds": secs, "rewards": rewards}
 
 
 func is_discovered(species_id: StringName) -> bool:
@@ -127,6 +246,7 @@ func is_discovered(species_id: StringName) -> bool:
 
 func discover(species_id: StringName) -> void:
 	discovered[species_id] = true
+	check_achievements()
 
 
 # --- progression -------------------------------------------------------------
@@ -219,6 +339,7 @@ func reveal(species_id: StringName) -> bool:
 		return false
 	revealed[species_id] = true
 	collection_changed.emit()
+	count(&"bulbs")
 	return true
 
 
@@ -253,6 +374,7 @@ func unbox(species_id: StringName, rare: bool) -> bool:
 	if int(entry[0]) + int(entry[1]) == 0:
 		boxed.erase(species_id)
 	collection_changed.emit()
+	count(&"released")
 	return true
 
 
@@ -294,6 +416,8 @@ func grant(rewards: Array) -> void:
 			push_warning("GameSession: unknown reward '%s'" % id)
 			continue
 		var left := inventory.add(id, amount)
+		if item.rarity == ItemData.Rarity.SECRET:
+			count(&"secret_items", amount)
 		if left < amount:
 			granted.append({"reward": id, "amount": amount - left})
 		if left > 0:
@@ -301,6 +425,8 @@ func grant(rewards: Array) -> void:
 			wallet.add(&"leaves", leaves)
 			auto_sold.append({"reward": id, "amount": left, "leaves": leaves})
 	rewards_granted.emit(granted, auto_sold)
+	if not auto_sold.is_empty():
+		count(&"bag_overflow")
 
 
 ## Sells [param amount] from bag slot [param i]. Returns leaves earned (0 = no sale).
@@ -316,6 +442,7 @@ func sell_from_slot(i: int, amount: int) -> int:
 		return 0
 	var leaves := amount * item.sell_price
 	wallet.add(&"leaves", leaves)
+	count(&"items_sold", amount)
 	return leaves
 
 
@@ -347,6 +474,7 @@ static func _sorted_ids(id_set: Dictionary) -> Array:
 func _set_state(w: Wallet, inv: Inventory) -> void:
 	wallet = w
 	inventory = inv
+	quests.inventory = inv
 	wallet.changed.connect(func(c: StringName, a: int, d: int) -> void: wallet_changed.emit(c, a, d))
 	inventory.changed.connect(func() -> void: inventory_changed.emit())
 	for c in Wallet.CURRENCIES:

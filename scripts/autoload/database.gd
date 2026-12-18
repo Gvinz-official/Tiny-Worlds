@@ -8,6 +8,8 @@ const TERRAIN_DIR := "res://data/terrain"
 const ITEMS_DIR := "res://data/items"
 const CREATURES_DIR := "res://data/creatures"
 const LEVELS_DIR := "res://data/levels"
+const QUESTS_DIR := "res://data/quests"
+const ACHIEVEMENTS_DIR := "res://data/achievements"
 ## Display order of the "Land" tab.
 const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"eraser"]
 
@@ -19,6 +21,8 @@ var _items: Dictionary = {}               # StringName -> ItemData
 var _creatures: Dictionary = {}           # StringName -> CreatureData
 var _creature_order: Array[CreatureData] = []
 var _levels: Array[LevelData] = []        # sorted by level, index = level - 1
+var _quests: Array[QuestData] = []
+var _achievements: Array[AchievementData] = []   # sorted by order
 
 
 func _ready() -> void:
@@ -34,6 +38,21 @@ func reload() -> void:
 	_creatures.clear()
 	_creature_order.clear()
 	_levels.clear()
+	_quests.clear()
+	_achievements.clear()
+	for path in _resource_paths(QUESTS_DIR):
+		var q := load(path) as QuestData
+		if q == null or not q.validate().is_empty():
+			push_error("Database: %s is not a valid QuestData" % path)
+			continue
+		_quests.append(q)
+	for path in _resource_paths(ACHIEVEMENTS_DIR):
+		var a := load(path) as AchievementData
+		if a == null or not a.validate().is_empty():
+			push_error("Database: %s is not a valid AchievementData" % path)
+			continue
+		_achievements.append(a)
+	_achievements.sort_custom(func(a: AchievementData, b: AchievementData) -> bool: return a.order < b.order)
 	for path in _resource_paths(LEVELS_DIR):
 		var l := load(path) as LevelData
 		if l == null or not l.validate().is_empty():
@@ -117,6 +136,21 @@ func all_items() -> Array[ItemData]:
 
 
 ## Island levels in order (index 0 = level 1).
+func quests() -> Array[QuestData]:
+	return _quests.duplicate()
+
+
+func achievements() -> Array[AchievementData]:
+	return _achievements.duplicate()
+
+
+func achievement(id: StringName) -> AchievementData:
+	for a in _achievements:
+		if a.id == id:
+			return a
+	return null
+
+
 func levels() -> Array[LevelData]:
 	return _levels.duplicate()
 

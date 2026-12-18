@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievement_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"harvested_100"
+name_key = &"ACH_HARVESTED_100"
+desc_key = &"ACH_HARVESTED_100_DESC"
+stat = &"harvested"
+goal = 100
+diamonds = 1
+stardust = 0
+secret = false
+order = 19

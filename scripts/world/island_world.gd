@@ -51,7 +51,7 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
-var _prompts := {&"clear": "", &"harvest": ""}
+var _prompts := {&"clear": "", &"harvest": "", &"board": ""}
 var _playtime := 0.0
 var _lures := LureKeeper.new()
 var _album := AlbumWindow.new()
@@ -59,6 +59,7 @@ var _progress := ProgressionDirector.new()
 var _level_up := LevelUpWindow.new()
 var _harmony_hud := HarmonyHud.new()
 var _expander := PlotExpander.new()
+var _goals := GoalsDirector.new()
 
 
 func _ready() -> void:
@@ -77,7 +78,7 @@ func _ready() -> void:
 	else:
 		_load_game(data)
 	_harvest.track_untracked()
-	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"))
+	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new)
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
@@ -138,7 +139,7 @@ func collect_save_data() -> Dictionary:
 
 
 ## Influence map and animals. Runs after the island's objects are in place.
-func _setup_ecology(saved_creatures: Array, saved_lures: Array) -> void:
+func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool) -> void:
 	eco = EcologyMap.new(Database.placeable)
 	eco.attach(objects, terrain)
 	_director.walkable = is_walkable
@@ -158,6 +159,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array) -> void:
 		_toast.show_message(tr(&"RARE_DISCOVERY") % [s.display_name(true), s.rare_reward]))
 	_setup_collection(saved_lures)
 	_setup_progression()
+	_setup_goals(is_new)
 	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
@@ -204,6 +206,19 @@ func _setup_progression() -> void:
 	_expander.active = mode == Mode.BUILD
 
 
+## Notice board, orders, achievements, passive and offline income.
+func _setup_goals(is_new: bool) -> void:
+	_goals.name = &"Goals"
+	add_child(_goals)
+	_goals.setup(objects, _player)
+	_goals.ensure_board(_tile_of(_player.position) + Vector2i(0, -3))
+	_goals.prompt_changed.connect(_on_prompt_changed.bind(&"board"))
+	_goals.message.connect(_toast.show_message)
+	_progress.refresh()
+	if not is_new:
+		_goals.hand_out_offline()
+
+
 func _on_level_reached(l: LevelData) -> void:
 	_toast.show_message(tr(&"LEVEL_UP_TOAST") % l.level)
 	_level_up.show_level(l)
@@ -223,6 +238,7 @@ func _buy_plot(plot: Vector2i) -> void:
 	if not plot in state.expandable_plots() or GameSession.pay_for_plot() == &"":
 		return
 	open_plot(plot)
+	GameSession.count(&"plots_opened")
 	_toast.show_message(tr(&"PLOT_OPENED"))
 
 
@@ -242,7 +258,10 @@ func _action_tile() -> Vector2i:
 
 
 func _on_use_lure(item_id: StringName) -> void:
-	_after_place(_lures.use_lure(item_id, _action_tile()))
+	var r := _lures.use_lure(item_id, _action_tile())
+	if r["place"] == CreatureDirector.Place.OK:
+		GameSession.count(&"lures_used")
+	_after_place(r)
 
 
 func _on_release(species_id: StringName, rare: bool) -> void:
@@ -366,6 +385,7 @@ func set_mode(new_mode: Mode) -> void:
 	_placement.active = building
 	_clearer.active = not building
 	_harvest.active = not building
+	_goals.walking = not building
 	_catalog.visible = building
 	_expander.active = building
 	_hint.text = _placement.current_hint() if building else _prompt
@@ -489,7 +509,11 @@ func _on_hint_changed(text: String) -> void:
 
 func _on_prompt_changed(text: String, source: StringName) -> void:
 	_prompts[source] = text
-	text = _prompts[&"clear"] if not String(_prompts[&"clear"]).is_empty() else _prompts[&"harvest"]
+	text = ""
+	for key: StringName in [&"clear", &"harvest", &"board"]:   # first one wins
+		if not String(_prompts[key]).is_empty():
+			text = _prompts[key]
+			break
 	_prompt = text
 	if mode == Mode.WALK:
 		_hint.text = text

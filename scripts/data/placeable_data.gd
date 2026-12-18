@@ -6,7 +6,7 @@ extends Resource
 ## Catalog categories, in display order.
 const CATEGORIES: Array[StringName] = [&"nature", &"flowers", &"decor", &"buildings"]
 ## Categories that exist on the island but are not sold in the catalog.
-const HIDDEN_CATEGORIES: Array[StringName] = [&"obstacle"]
+const HIDDEN_CATEGORIES: Array[StringName] = [&"obstacle", &"landmark"]
 const SURFACES: Array[StringName] = [&"ground", &"water"]
 
 @export var id: StringName

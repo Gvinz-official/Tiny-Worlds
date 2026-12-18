@@ -86,6 +86,7 @@ func gather(uid: int, near: bool) -> Array[Dictionary]:
 		return []
 	var rewards := def.roll_harvest(rng, near)
 	tracker.start(uid, now(), def.harvest_seconds)
+	GameSession.count(&"harvested")
 	var at := ObjectsView.anchor_of(def, obj.cell, obj.rotation) - Vector2(0, IslandRenderer.TILE)
 	Events.rewards_dropped.emit(rewards, at)
 	DropPopup.spawn(self, rewards, at)

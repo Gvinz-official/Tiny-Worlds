@@ -271,7 +271,9 @@ func _place_at_ghost(report_failure: bool) -> void:
 	var command := CommandHistory.PlaceCommand.new(obj)
 	command.leaves = -_selected.cost
 	var result := history.run(command, layer)
-	if result != ObjectLayer.Result.OK and report_failure:
+	if result == ObjectLayer.Result.OK:
+		GameSession.count(&"built")
+	elif report_failure:
 		message.emit(_fail_text(result))
 
 
@@ -413,9 +415,11 @@ func _pick(mouse: Vector2) -> int:
 	var uid := layer.uid_at(_cell_of(mouse))
 	if uid == 0:
 		uid = view.pick(mouse)
-	# Obstacles are cleared on foot, not moved or deleted here.
-	if uid != 0 and _def(layer.get_object(uid).id) is ObstacleData:
-		return 0
+	# Obstacles are cleared on foot; landmarks (the notice board) stay put.
+	if uid != 0:
+		var def := _def(layer.get_object(uid).id)
+		if def is ObstacleData or (def and not def.is_catalog_item()):
+			return 0
 	return uid
 
 

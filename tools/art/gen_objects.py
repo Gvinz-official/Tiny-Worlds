@@ -235,6 +235,29 @@ def signpost(variant: int) -> Canvas:
     return c
 
 
+def notice_board(variant: int) -> Canvas:
+    """2x1 tiles: two posts, a little roof and pinned notes."""
+    c = Canvas(32, 32)
+    for x in (4, 26):                              # posts
+        c.rect(x, 8, 2, 23, "dark_wood")
+    c.rect(2, 11, 28, 15, "wood")                  # board
+    c.rect(2, 25, 28, 1, "dark_wood")
+    c.rect(3, 12, 26, 1, "cream")                  # light top edge
+    for y in range(4, 10):                         # roof
+        inset = 9 - y
+        c.rect(inset, y, 32 - 2 * inset, 1, "dark_wood" if y >= 8 else "forest")
+    c.rect(1, 9, 30, 1, "darkest_green")
+    notes = [(5, 14, 7, 8, "ui_light_cream"), (13, 15, 6, 7, "flower_yellow"),
+             (21, 14, 7, 9, "ui_light_cream")]
+    for x, y, w, h, col in notes:
+        c.rect(x, y, w, h, col)
+        c.rect(x + 1, y + 2, w - 2, 1, "ui_secondary")
+        c.rect(x + 1, y + 4, w - 3, 1, "ui_secondary")
+        c.set(x + w // 2, y, "flower_red")         # pin
+    c.outline("ui_dark")
+    return c
+
+
 def barrel(variant: int) -> Canvas:
     c = Canvas(16, 20)
     for y in range(5, 19):
@@ -337,6 +360,7 @@ OBJECTS = {
     "lantern": (lantern, 1),
     "signpost": (signpost, 1),
     "barrel": (barrel, 2),
+    "notice_board": (notice_board, 1),
     "well": (well, 1),
     "house": (house, 2),
 }

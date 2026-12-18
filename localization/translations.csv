@@ -264,3 +264,124 @@ PLOT_ASK_TOKEN,Открыть этот участок бесплатно? (бе�
 PLOT_ASK_LEAVES,Открыть этот участок за %d листочков?,Open this plot for %d leaves?
 PLOT_TOO_EXPENSIVE,Новый участок стоит %d листочков — пока не хватает,A new plot costs %d leaves: not enough yet
 PLOT_OPENED,"Новый участок открыт! Расчистите его, чтобы строить","A new plot is open! Clear it to build"
+ACH_SPECIES_1,Первый гость,First guest
+ACH_SPECIES_1_DESC,Встретить %d вид существ,Meet %d species
+ACH_SPECIES_3,Шумный уголок,Lively corner
+ACH_SPECIES_3_DESC,Встретить %d вида существ,Meet %d species
+ACH_SPECIES_6,Маленький заповедник,Little reserve
+ACH_SPECIES_6_DESC,Встретить %d видов существ,Meet %d species
+ACH_SPECIES_10,Зоопарк не нужен,Who needs a zoo
+ACH_SPECIES_10_DESC,Встретить %d видов существ,Meet %d species
+ACH_SPECIES_15,Натуралист,Naturalist
+ACH_SPECIES_15_DESC,Встретить %d видов существ,Meet %d species
+ACH_SPECIES_20,Весь остров в сборе,Everyone's here
+ACH_SPECIES_20_DESC,Встретить %d видов существ,Meet %d species
+ACH_RARES_1,"Не такой, как все",One of a kind
+ACH_RARES_1_DESC,Найти %d редкую окраску,Find %d rare colouring
+ACH_RARES_3,Глаз-алмаз,Keen eye
+ACH_RARES_3_DESC,Найти %d редкие окраски,Find %d rare colourings
+ACH_RARES_6,Коллекционер чудес,Wonder collector
+ACH_RARES_6_DESC,Найти %d редких окрасок,Find %d rare colourings
+ACH_LEVEL_3,Остров растёт,The island grows
+ACH_LEVEL_3_DESC,Достичь уровня острова %d,Reach island level %d
+ACH_LEVEL_5,Уютное местечко,A cosy place
+ACH_LEVEL_5_DESC,Достичь уровня острова %d,Reach island level %d
+ACH_LEVEL_7,Цветущий остров,Island in bloom
+ACH_LEVEL_7_DESC,Достичь уровня острова %d,Reach island level %d
+ACH_LEVEL_10,Маленький мир,A tiny world
+ACH_LEVEL_10_DESC,Достичь уровня острова %d,Reach island level %d
+ACH_BIOMES_3,Разные уголки,Many corners
+ACH_BIOMES_3_DESC,Создать %d разных биома,Create %d different biomes
+ACH_BIOMES_5,Всё и сразу,A bit of everything
+ACH_BIOMES_5_DESC,Создать %d разных биомов,Create %d different biomes
+ACH_CLEARED_10,Расчистка,Clearing up
+ACH_CLEARED_10_DESC,Расчистить %d препятствий,Clear %d obstacles
+ACH_CLEARED_50,Трудолюбие,Hard worker
+ACH_CLEARED_50_DESC,Расчистить %d препятствий,Clear %d obstacles
+ACH_CLEARED_150,Ни пенька,Not a stump left
+ACH_CLEARED_150_DESC,Расчистить %d препятствий,Clear %d obstacles
+ACH_HARVESTED_20,Первый урожай,First harvest
+ACH_HARVESTED_20_DESC,Собрать урожай %d раз,Harvest %d times
+ACH_HARVESTED_100,Полные корзины,Full baskets
+ACH_HARVESTED_100_DESC,Собрать урожай %d раз,Harvest %d times
+ACH_HARVESTED_300,Щедрая земля,Generous land
+ACH_HARVESTED_300_DESC,Собрать урожай %d раз,Harvest %d times
+ACH_BUILT_25,Строитель,Builder
+ACH_BUILT_25_DESC,Поставить %d предметов,Place %d items
+ACH_BUILT_100,Архитектор,Architect
+ACH_BUILT_100_DESC,Поставить %d предметов,Place %d items
+ACH_BUILT_300,Градостроитель,Town planner
+ACH_BUILT_300_DESC,Поставить %d предметов,Place %d items
+ACH_PETTED_10,Ласковые руки,Gentle hands
+ACH_PETTED_10_DESC,Погладить существ %d раз,Pet creatures %d times
+ACH_PETTED_50,Лучший друг,Best friend
+ACH_PETTED_50_DESC,Погладить существ %d раз,Pet creatures %d times
+ACH_FED_10,Сытые и довольные,Fed and happy
+ACH_FED_10_DESC,Покормить существ %d раз,Feed creatures %d times
+ACH_QUESTS_5,Отзывчивый,Helpful
+ACH_QUESTS_5_DESC,Выполнить %d заказов,Complete %d orders
+ACH_QUESTS_25,Надёжный сосед,Reliable neighbour
+ACH_QUESTS_25_DESC,Выполнить %d заказов,Complete %d orders
+ACH_QUESTS_75,Гордость острова,Pride of the island
+ACH_QUESTS_75_DESC,Выполнить %d заказов,Complete %d orders
+ACH_RARE_QUESTS_3,Особые поручения,Special errands
+ACH_RARE_QUESTS_3_DESC,Выполнить %d редких заказа,Complete %d rare orders
+ACH_PLOTS_3,Новые земли,New lands
+ACH_PLOTS_3_DESC,Открыть %d участка,Open %d plots
+ACH_PLOTS_8,Большой остров,Big island
+ACH_PLOTS_8_DESC,Открыть %d участков,Open %d plots
+ACH_LURES_5,Приманщик,Lure master
+ACH_LURES_5_DESC,Использовать %d приманок,Use %d lures
+ACH_SECRET_NIGHT,Ночная ласка,Night cuddle
+ACH_SECRET_NIGHT_DESC,Погладить существо ночью,Pet a creature at night
+ACH_SECRET_RELEASE,Возвращение домой,Back home
+ACH_SECRET_RELEASE_DESC,Выпустить существо из сумки,Let a creature out of the bag
+ACH_SECRET_BULB,Озарение,Eureka
+ACH_SECRET_BULB_DESC,Зажечь лампочку в альбоме,Light a bulb in the album
+ACH_SECRET_TRADER,Делец,Dealmaker
+ACH_SECRET_TRADER_DESC,Продать %d предметов,Sell %d items
+ACH_SECRET_BAG,Полна коробушка,Bag's full
+ACH_SECRET_BAG_DESC,"Набить сумку так, что не влезло",Fill the bag until something spills
+ACH_SECRET_DEV,Невозможное возможно,Impossible made possible
+ACH_SECRET_DEV_DESC,Найти секретный предмет,Find a secret item
+ACH_SECRET_RETURN,С возвращением!,Welcome back!
+ACH_SECRET_RETURN_DESC,Вернуться на остров после перерыва,Come back to the island after a break
+QUEST_DELIVER,Принеси: %s × %d,Bring: %s × %d
+QUEST_CLEAR,Расчисти препятствия: %d,Clear obstacles: %d
+QUEST_HARVEST,Собери урожай: %d раз,Harvest: %d times
+QUEST_PET,Погладь существ: %d раз,Pet creatures: %d times
+QUEST_FEED,Покорми существ: %d раз,Feed creatures: %d times
+QUEST_BUILD,Поставь предметы: %d,Place items: %d
+QUEST_LURE,Используй приманки: %d,Use lures: %d
+GOALS_TITLE,Доска объявлений,Notice board
+GOALS_TAB_QUESTS,Заказы,Orders
+GOALS_TAB_ACH,Достижения,Achievements
+QUEST_RARE,Редкий заказ!,Rare order!
+QUEST_PROGRESS,Готово: %d / %d,Done: %d / %d
+QUEST_REWARD,Награда: %s,Reward: %s
+QUEST_TURN_IN,Сдать,Hand in
+QUEST_REPLACE_FREE,Заменить (бесплатно),Replace (free)
+QUEST_REPLACE_PAID,Заменить: %d листочков,Replace: %d leaves
+QUEST_SKIP,Пропустить,Skip
+QUEST_EMPTY,"Новый заказ появится
+при обновлении доски","A new order comes
+with the next refresh"
+QUEST_REFRESH_IN,Обновление через %s,Refresh in %s
+QUEST_DONE,Заказ выполнен! %s,Order complete! %s
+QUEST_NOT_ENOUGH,Пока не хватает,Not enough yet
+QUEST_CANT_PAY,Не хватает листочков на замену,Not enough leaves to replace
+QUEST_READY_HINT,Заказ на доске можно сдать! [J],An order is ready to hand in! [J]
+ACH_EARNED,Достижение «%s»: %s,"Achievement ""%s"": %s"
+ACH_SECRET,???,???
+ACH_SECRET_DESC,Секретное достижение,Secret achievement
+ACH_COUNT,Получено: %d / %d,Earned: %d / %d
+OFFLINE_TITLE,Пока тебя не было…,While you were away…
+OFFLINE_AWAY,Тебя не было: %s,You were away: %s
+OFFLINE_CAP,(остров копит подарки до 4 часов),(the island saves gifts for up to 4 hours)
+OFFLINE_GOT,Остров собрал для тебя:,The island gathered for you:
+OFFLINE_OK,Забрать,Collect
+TIME_HM,%d ч %d мин,%d h %d min
+TIME_M,%d мин,%d min
+OBJ_NOTICE_BOARD,Доска объявлений,Notice board
+BOARD_PROMPT,[E] Доска объявлений,[E] Notice board
+PASSIVE_HINT,Пассивный доход: %d листочков в час,Passive income: %d leaves per hour
