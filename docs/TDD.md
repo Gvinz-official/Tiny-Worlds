@@ -398,7 +398,7 @@ y-сортированным `Entities`; якорь спрайта — низ-ц
 - Музыка/фон: `day`, `night` (меню — `day`). Эффекты: `ui_click` (любая
   кнопка), `ui_open` (окна), `error`, `place`, `remove`, `paint`, `clear`,
   `harvest`, `coins`, `pet`, `discover`, `quest`, `level_up`.
-- Звуки сгенерированы ElevenLabs (веха 15, ~2 260 кредитов): эффекты —
+- Звуки сгенерированы ElevenLabs (веха 15, ~1 780 кредитов): эффекты —
   `eleven_text_to_sound_v3`, фоны — та же модель с `loop`, музыка —
   `eleven_music_v2_5` (день 2 мин, ночь 1,5 мин, без вокала).
 - Сырые MP3 обрабатывает `tools/audio/process_audio.py <папка>`: у эффектов
