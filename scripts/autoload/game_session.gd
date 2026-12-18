@@ -62,6 +62,8 @@ var offline_pending := 0.0
 var traders_met: Dictionary = {}
 ## The island's name from the character editor.
 var island_name := ""
+## The spirit's first lessons. Old saves (made before it existed) skip it.
+var tutorial := Tutorial.new()
 
 
 func _ready() -> void:
@@ -94,6 +96,7 @@ func new_game() -> void:
 	stats = {}
 	traders_met = {}
 	island_name = ""
+	tutorial = Tutorial.new()
 	achievements.earned.clear()
 	seen = now()
 	offline_pending = 0.0
@@ -144,6 +147,13 @@ func load_dict(data: Dictionary) -> void:
 				stats[StringName(k)] = clampi(int(v), 0, 100000000)
 	var nm: Variant = data.get("island_name", "")
 	island_name = (nm as String).strip_edges().left(CharacterEditor.NAME_MAX) if nm is String else ""
+	var tut: Variant = data.get("tutorial")
+	if tut is Dictionary:
+		tutorial = Tutorial.from_dict(tut)
+	else:
+		# Saved before the spirit existed: that player already knows the ropes.
+		tutorial = Tutorial.new()
+		tutorial.finished = true
 	traders_met = {}
 	var met: Variant = data.get("traders_met", [])
 	if met is Array:
@@ -179,7 +189,7 @@ func to_dict() -> Dictionary:
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
 		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
-		"island_name": island_name}
+		"island_name": island_name, "tutorial": tutorial.to_dict()}
 
 
 func _stats_out() -> Dictionary:

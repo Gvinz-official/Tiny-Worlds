@@ -538,3 +538,26 @@ Engine: Godot Engine (MIT)
 Font: Fusion Pixel Font © TakWolf (SIL OFL 1.1)
 
 Thank you for looking after the island!"
+TUT_WALK_SAY,"Ой, привет! Я дух этого острова. Он совсем маленький и сонный… Давай разбудим его вместе! Для начала осмотрись.","Oh, hi! I'm the spirit of this island. It's tiny and sleepy… Let's wake it up together! First, have a look around."
+TUT_WALK_GOAL,Прогуляйся по острову: %s,Take a little walk: %s
+TUT_CLEAR_SAY,"Видишь, где я кружусь? Остров зарос старым хламом. Расчистим место!",See where I'm floating? The island is cluttered with old junk. Let's make some room!
+TUT_CLEAR_GOAL,"Подойди и держи %s, чтобы расчистить",Walk up and hold %s to clear it
+TUT_BUILD_SAY,Отлично! На чистой земле можно что-нибудь вырастить.,Great! Now something can grow on the clear ground.
+TUT_BUILD_GOAL,Нажми %s — режим стройки,Press %s for build mode
+TUT_FLOWERS_SAY,Внизу — каталог. Остров больше всего любит цветы.,The catalog is at the bottom. The island loves flowers most of all.
+TUT_FLOWERS_GOAL,Посади 2 клумбы рядом (вкладка «Цветы»),Plant 2 flower beds side by side (Flowers tab)
+TUT_TREE_SAY,Красиво! Цветам нужна компания — тенёк и листва.,Lovely! Flowers like company: a bit of shade and leaves.
+TUT_TREE_GOAL,Посади дуб или куст рядом с цветами (вкладка «Природа»),Plant an oak or a bush near the flowers (Nature tab)
+TUT_BUTTERFLY_SAY,"Тсс… Когда цветов хватает, сюда кто-нибудь прилетает. Выйди из стройки и подожди немного.","Shh… When there are enough flowers, someone comes to visit. Leave build mode and wait a little."
+TUT_BUTTERFLY_GOAL,Нажми %s и жди гостя у цветов,Press %s and wait by the flowers
+TUT_PET_SAY,Гость! Твоё первое открытие уже в альбоме. Поздоровайся с ним.,A visitor! Your first discovery is already in the album. Say hello.
+TUT_PET_GOAL,Кликни по существу и нажми «Погладить»,Click the creature and press “Pet”
+TUT_BOARD_SAY,Жители острова просят о помощи на доске объявлений. За заказы хорошо платят!,Islanders ask for help on the notice board. Orders pay well!
+TUT_BOARD_GOAL,Подойди к доске и нажми %s (или %s где угодно),Walk to the board and press %s (or %s anywhere)
+TUT_DONE_SAY,"Остров проснулся! Дальше — сам: расчищай, сажай, знакомься с жителями. Иногда я буду подсказывать, где кого искать.","The island is awake! The rest is yours: clear, plant, meet the islanders. Now and then I'll whisper where to look for someone."
+TUT_DONE_GOAL,Подарок: %s,A gift: %s
+TUT_STEP_DONE,Дух доволен: +%d листочков,The spirit is pleased: +%d leaves
+TUT_SKIP,Пропустить,Skip
+TUT_SKIP_SURE,Точно?,Sure?
+TUT_SKIPPED,"Хорошо, дальше сам! Иногда я буду заглядывать с подсказкой.","All right, off you go! I'll drop by with a hint now and then."
+SPIRIT_HINT,Шёпот духа: «%s»,The spirit whispers: “%s”

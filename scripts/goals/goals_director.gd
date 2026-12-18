@@ -7,6 +7,8 @@ extends Node
 
 signal prompt_changed(text: String)
 signal message(text: String)
+## The orders window was opened (the tutorial waits for this).
+signal opened()
 
 const BOARD_ID := &"notice_board"
 const BOARD_REACH := 14.0
@@ -77,6 +79,7 @@ func hand_out_offline() -> void:
 
 func open() -> void:
 	window.open()
+	opened.emit()
 
 
 func _process(delta: float) -> void:

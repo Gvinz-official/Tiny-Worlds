@@ -61,6 +61,7 @@ var _harmony_hud := HarmonyHud.new()
 var _expander := PlotExpander.new()
 var _goals := GoalsDirector.new()
 var _traders := TraderDirector.new()
+var _tutorial := TutorialDirector.new()
 var _wardrobe := CharacterEditor.new()
 
 
@@ -172,6 +173,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_setup_progression()
 	_setup_goals(is_new)
 	_setup_traders(saved_traders)
+	_setup_tutorial()
 	_setup_wardrobe()
 	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
 	_card.clock = play_clock
@@ -230,6 +232,17 @@ func _setup_goals(is_new: bool) -> void:
 	_progress.refresh()
 	if not is_new:
 		_goals.hand_out_offline()
+
+
+## The island spirit: first lessons, then creature hints.
+func _setup_tutorial() -> void:
+	_tutorial.name = &"Tutorial"
+	add_child(_tutorial)
+	_tutorial.creatures = _director.creatures
+	_tutorial.setup(objects, _player, $HUD, self)
+	_tutorial.spirit.set_phase(_day_night.phase())
+	_tutorial.message.connect(_toast.show_message)
+	_goals.opened.connect(_tutorial.board_opened)
 
 
 ## Esc -> Wardrobe: change the look; hats from the bag.

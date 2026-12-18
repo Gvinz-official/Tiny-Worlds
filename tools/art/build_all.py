@@ -9,9 +9,10 @@ import gen_objects
 import gen_obstacles
 import gen_palette_gd
 import gen_sky
+import gen_spirit
 import gen_traders
 
-GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_obstacles, gen_icons, gen_items, gen_creatures, gen_traders]
+GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_obstacles, gen_icons, gen_items, gen_creatures, gen_traders, gen_spirit]
 
 
 def main() -> None:
