@@ -2,8 +2,8 @@ class_name DevTools
 extends CanvasLayer
 ## Developer mode (GDD 2): F12 opens a panel with endless currency, island
 ## levels, all plots, time control, any animal and any trader. The world only
-## creates it in debug builds (running from the Godot editor), so a release
-## build has no way to reach it. Labels are Russian only: it is a tool for the
+## creates it when DevMode is on: debug builds, or a release build after the
+## secret phrase (see DevMode). Labels are Russian only: it is a tool for the
 ## author, not part of the game.
 
 const TOGGLE_KEY := KEY_F12

@@ -217,8 +217,8 @@ func _setup_progression() -> void:
 	$HUD.add_child(_harmony_hud)
 	_level_up.name = &"LevelUp"
 	add_child(_level_up)
-	if OS.is_debug_build():
-		# Developer mode (F12): only ever created in debug builds.
+	if DevMode.enabled():
+		# Developer mode (F12): debug builds, or unlocked with the secret phrase.
 		var dev := DevTools.new()
 		dev.name = &"DevTools"
 		dev.world = self
@@ -422,11 +422,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"album"):
 		_album.open()
 		get_viewport().set_input_as_handled()
-	elif OS.is_debug_build() and event.is_action_pressed(&"debug_trader"):
+	elif DevMode.enabled() and event.is_action_pressed(&"debug_trader"):
 		var all := Database.traders()
 		_traders.arrive(all[randi() % all.size()])
 		get_viewport().set_input_as_handled()
-	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
+	elif DevMode.enabled() and event.is_action_pressed(&"debug_unlock_plot"):
 		_debug_unlock_random_plot()
 		get_viewport().set_input_as_handled()
 

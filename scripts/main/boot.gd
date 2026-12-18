@@ -8,6 +8,10 @@ const WORLD_SCENE := "res://scenes/world/island_world.tscn"
 const DONATE_URL := ""
 const AUTHOR := "Gvinz"
 
+## Quick clicks on the version label that open the hidden developer field.
+const SECRET_CLICKS := 7
+const SECRET_WINDOW := 3.0
+
 const BOB_AMPLITUDE := 2.0
 const BOB_SPEED := 1.4
 const ROCKS: Array[Texture2D] = [
@@ -29,6 +33,8 @@ var _editor := CharacterEditor.new()
 var _settings := SettingsWindow.new()
 var _credits := CreditsWindow.new()
 var _pending_slot := 0
+var _clicks: Array[float] = []
+var _secret: LineEdit
 
 
 func _ready() -> void:
@@ -52,6 +58,7 @@ func _ready() -> void:
 	add_child(_settings)
 	_settings.closed.connect(func() -> void: _menu.visible = true)
 	add_child(_credits)
+	_make_secret_field()
 	_refresh_texts()
 
 
@@ -149,3 +156,50 @@ func _on_locale_changed(_locale: String) -> void:
 func _refresh_texts() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_build_info.text = tr(&"BOOT_BUILD_INFO") % version
+	if DevMode.unlocked:
+		_build_info.text += " · dev"
+
+
+# --- secret developer mode (see DevMode) --------------------------------------
+
+func _make_secret_field() -> void:
+	_build_info.mouse_filter = Control.MOUSE_FILTER_STOP
+	_build_info.gui_input.connect(_on_build_info_input)
+	_secret = LineEdit.new()
+	_secret.secret = true
+	_secret.visible = false
+	_secret.position = Vector2(512, 316)
+	_secret.custom_minimum_size = Vector2(120, 0)
+	_secret.size = Vector2(120, 16)
+	_secret.text_submitted.connect(_on_secret_submitted)
+	_secret.focus_exited.connect(_hide_secret)
+	_secret.gui_input.connect(func(event: InputEvent) -> void:
+		if event.is_action_pressed(&"ui_cancel"):
+			_hide_secret()
+			_secret.accept_event())
+	add_child(_secret)
+
+
+func _on_build_info_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_clicks.append(_time)
+	_clicks = _clicks.filter(func(t: float) -> bool: return _time - t <= SECRET_WINDOW)
+	if _clicks.size() >= SECRET_CLICKS:
+		_clicks.clear()
+		_secret.text = ""
+		_secret.visible = true
+		_secret.grab_focus()
+
+
+## Right or wrong, the field just closes: a wrong guess learns nothing.
+func _on_secret_submitted(phrase: String) -> void:
+	DevMode.try_unlock(phrase)
+	_hide_secret()
+	_refresh_texts()
+
+
+func _hide_secret() -> void:
+	_secret.text = ""
+	_secret.visible = false

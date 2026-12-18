@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if OS.is_debug_build() and event.is_action_pressed(&"debug_time_speed"):
+	if DevMode.enabled() and event.is_action_pressed(&"debug_time_speed"):
 		var i := DEBUG_SPEEDS.find(time_scale)
 		time_scale = DEBUG_SPEEDS[(i + 1) % DEBUG_SPEEDS.size()]
 		get_viewport().set_input_as_handled()
