@@ -4,7 +4,7 @@ extends Resource
 ## One .tres per object in res://data/placeables/. No per-object scripts.
 
 ## Catalog categories, in display order.
-const CATEGORIES: Array[StringName] = [&"nature", &"flowers", &"decor", &"buildings"]
+const CATEGORIES: Array[StringName] = [&"nature", &"flowers", &"decor", &"buildings", &"special"]
 ## Categories that exist on the island but are not sold in the catalog.
 const HIDDEN_CATEGORIES: Array[StringName] = [&"obstacle", &"landmark"]
 const SURFACES: Array[StringName] = [&"ground", &"water"]
@@ -95,6 +95,12 @@ func roll_harvest(rng: RandomNumberGenerator, near: bool) -> Array[Dictionary]:
 				amount += harvest_near_bonus
 			result.append({"reward": d.reward, "amount": amount})
 	return result
+
+
+## Special objects come from traders: placed from the bag (an ItemData with
+## the same id), and going back into it when removed.
+func is_special() -> bool:
+	return category == &"special"
 
 
 func is_catalog_item() -> bool:

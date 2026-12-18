@@ -171,7 +171,7 @@ func test_all_rewards_exist() -> void:
 		for d in entries:
 			assert_true(Wallet.is_currency(d.reward) or Database.item(d.reward) != null,
 				"%s drops unknown '%s'" % [def.id, d.reward])
-	assert_eq(Database.all_items().size(), 16)
+	assert_eq(Database.all_items().size(), 22)
 	for s in Database.all_creatures():
 		var lure := Database.item(s.lure)
 		assert_true(lure != null and lure.is_lure, "%s has a lure" % s.id)

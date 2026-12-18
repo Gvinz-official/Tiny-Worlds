@@ -273,6 +273,95 @@ def barrel(variant: int) -> Canvas:
     return c
 
 
+# --- special (sold by traders, placed from the bag) ----------------------------
+
+def cherry_tree(variant: int) -> Canvas:
+    c = Canvas(32, 48)
+    c.rect(14, 33, 4, 14, "dark_wood")
+    c.rect(14, 33, 1, 14, "wood")
+    c.set(13, 46, "dark_wood")
+    c.set(18, 46, "dark_wood")
+    blob_canopy(c, [(16, 24, 11), (8, 29, 7), (24, 29, 7), (11, 17, 7), (21, 17, 7)], seed=31,
+                dark="flower_red", base="flower_pink", light="cream", speck="white")
+    rng = random.Random(32)
+    for _ in range(5):                          # petals drifting below
+        c.set(rng.randint(4, 27), rng.randint(40, 46), "flower_pink")
+    c.outline("ui_dark")
+    return c
+
+
+def sunflower(variant: int) -> Canvas:
+    c = Canvas(16, 32)
+    c.rect(7, 12, 2, 19, "forest")
+    c.rect(8, 12, 1, 19, "deep_green")
+    for x, y, d in [(4, 20, 1), (10, 24, -1)]:  # leaves
+        c.rect(x, y, 3, 2, "forest")
+        c.set(x + (2 if d > 0 else 0), y - 1, "grass")
+    c.ellipse(8, 8, 6, 6, "flower_yellow")
+    for x, y in [(2, 8), (14, 8), (8, 2), (8, 14), (4, 4), (12, 4), (4, 12), (12, 12)]:
+        c.set(x, y, "sand")
+    c.ellipse(8, 8, 3, 3, "dark_wood")
+    c.set(7, 7, "wood")
+    c.outline("ui_dark")
+    return c
+
+
+def glow_mushrooms(variant: int) -> Canvas:
+    c = Canvas(16, 16)
+    for cx, cy, r, h in [(5, 9, 3, 4), (11, 11, 2.4, 3), (8, 13, 1.8, 2)]:
+        c.rect(round(cx) - 1, cy, 2, h, "cream")
+        c.ellipse(cx, cy, r, r * 0.7, "light_water" if variant == 0 else "flower_violet")
+        c.set(round(cx - r * 0.4), cy - 1, "white")
+    c.outline("ui_dark")
+    return c
+
+
+def reeds(variant: int) -> Canvas:
+    rng = random.Random(70 + variant)
+    c = Canvas(16, 24)
+    for i in range(6):
+        x = 2 + i * 2 + rng.randint(0, 1)
+        h = rng.randint(12, 20)
+        for k in range(h):
+            c.set(x, 23 - k, "forest" if k < h - 4 else "deep_green")
+        if i % 2 == 0:                          # cattail heads
+            c.rect(x, 23 - h, 2, 4, "dark_wood")
+    c.outline("ui_dark")
+    return c
+
+
+def fountain(variant: int) -> Canvas:
+    c = Canvas(32, 32)
+    c.ellipse(16, 24, 14, 6, "stone")
+    c.ellipse(16, 23, 12, 4.6, "water")
+    c.ellipse(13, 22, 5, 1.6, "light_water")
+    c.rect(14, 10, 4, 13, "stone")
+    c.rect(17, 10, 1, 13, "stone_dark")
+    c.ellipse(16, 10, 5, 2, "stone")
+    c.ellipse(16, 9, 3.4, 1.2, "water")
+    for x, y in [(12, 6), (20, 6), (10, 12), (22, 12), (16, 4)]:   # spray
+        c.set(x, y, "light_water")
+    c.outline("ui_dark")
+    return c
+
+
+def statue(variant: int) -> Canvas:
+    c = Canvas(16, 32)
+    c.rect(2, 25, 12, 6, "stone_dark")          # plinth
+    c.rect(2, 25, 12, 1, "stone")
+    c.rect(5, 12, 6, 13, "stone")               # robed figure
+    c.rect(10, 12, 1, 13, "stone_dark")
+    c.ellipse(8, 8, 3, 3.2, "stone")
+    c.set(9, 9, "stone_dark")
+    c.rect(3, 13, 2, 6, "stone")                # raised arm with a star
+    c.set(3, 11, "gold")
+    c.set(2, 10, "gold")
+    c.set(4, 10, "gold")
+    c.set(3, 9, "gold")
+    c.outline("ui_dark")
+    return c
+
+
 # --- buildings ----------------------------------------------------------------
 
 def well(variant: int) -> Canvas:
@@ -361,6 +450,12 @@ OBJECTS = {
     "signpost": (signpost, 1),
     "barrel": (barrel, 2),
     "notice_board": (notice_board, 1),
+    "cherry_tree": (cherry_tree, 1),
+    "sunflower": (sunflower, 1),
+    "glow_mushrooms": (glow_mushrooms, 2),
+    "reeds": (reeds, 2),
+    "fountain": (fountain, 1),
+    "statue": (statue, 1),
     "well": (well, 1),
     "house": (house, 2),
 }

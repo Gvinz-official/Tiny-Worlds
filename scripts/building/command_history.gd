@@ -10,6 +10,9 @@ const MAX_STEPS := 100
 
 ## () -> Wallet, or invalid for free building (tests, dev mode).
 var wallet: Callable
+## () -> Inventory: special objects are placed from the bag and go back
+## into it. Invalid = no bag (tests).
+var bag: Callable
 
 var _undo: Array[Command] = []
 var _redo: Array[Command] = []
@@ -19,6 +22,9 @@ class Command:
 	extends RefCounted
 	## Leaves added to the wallet when applied (negative = price).
 	var leaves := 0
+	## Bag items added when applied (negative = taken), for special objects.
+	var item: StringName
+	var items := 0
 	func apply(_layer: ObjectLayer) -> ObjectLayer.Result:
 		return ObjectLayer.Result.NOTHING_TO_DO
 	func revert(_layer: ObjectLayer) -> ObjectLayer.Result:
@@ -79,11 +85,12 @@ class TerrainCommand:
 
 ## Applies [param command]; it enters the history only if it succeeded.
 func run(command: Command, layer: ObjectLayer) -> ObjectLayer.Result:
-	if not _affordable(command.leaves):
-		return ObjectLayer.Result.NO_MONEY
+	var check := _check(command, 1)
+	if check != ObjectLayer.Result.OK:
+		return check
 	var result := command.apply(layer)
 	if result == ObjectLayer.Result.OK:
-		_pay(command.leaves)
+		_settle(command, 1)
 		_undo.append(command)
 		if _undo.size() > MAX_STEPS:
 			_undo.pop_front()
@@ -104,11 +111,12 @@ func undo(layer: ObjectLayer) -> ObjectLayer.Result:
 	if _undo.is_empty():
 		return ObjectLayer.Result.NOTHING_TO_DO
 	var command: Command = _undo.back()
-	if not _affordable(-command.leaves):
-		return ObjectLayer.Result.NO_MONEY
+	var check := _check(command, -1)
+	if check != ObjectLayer.Result.OK:
+		return check
 	var result := command.revert(layer)
 	if result == ObjectLayer.Result.OK:
-		_pay(-command.leaves)
+		_settle(command, -1)
 		_undo.pop_back()
 		_redo.append(command)
 	return result
@@ -118,11 +126,12 @@ func redo(layer: ObjectLayer) -> ObjectLayer.Result:
 	if _redo.is_empty():
 		return ObjectLayer.Result.NOTHING_TO_DO
 	var command: Command = _redo.back()
-	if not _affordable(command.leaves):
-		return ObjectLayer.Result.NO_MONEY
+	var check := _check(command, 1)
+	if check != ObjectLayer.Result.OK:
+		return check
 	var result := command.apply(layer)
 	if result == ObjectLayer.Result.OK:
-		_pay(command.leaves)
+		_settle(command, 1)
 		_redo.pop_back()
 		_undo.append(command)
 	return result
@@ -138,6 +147,35 @@ func can_redo() -> bool:
 
 func _wallet() -> Wallet:
 	return wallet.call() as Wallet if wallet.is_valid() else null
+
+
+## Can [param command] run in [param direction] (1 apply, -1 revert)?
+func _check(command: Command, direction: int) -> ObjectLayer.Result:
+	if not _affordable(command.leaves * direction):
+		return ObjectLayer.Result.NO_MONEY
+	var n := command.items * direction
+	var b := _bag()
+	if b and command.item != &"" and n != 0:
+		if n < 0 and b.count(command.item) < -n:
+			return ObjectLayer.Result.NO_ITEM
+		if n > 0 and b.space_for(command.item) < n:
+			return ObjectLayer.Result.BAG_FULL
+	return ObjectLayer.Result.OK
+
+
+func _settle(command: Command, direction: int) -> void:
+	_pay(command.leaves * direction)
+	var n := command.items * direction
+	var b := _bag()
+	if b and command.item != &"" and n != 0:
+		if n > 0:
+			b.add(command.item, n)
+		else:
+			b.remove(command.item, -n)
+
+
+func _bag() -> Inventory:
+	return bag.call() as Inventory if bag.is_valid() else null
 
 
 func _affordable(delta: int) -> bool:

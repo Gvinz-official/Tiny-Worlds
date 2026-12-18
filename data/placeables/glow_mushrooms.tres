@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PlaceableData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/placeable_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/glow_mushrooms.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/glow_mushrooms.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glow_mushrooms"
+name_key = &"OBJ_GLOW_MUSHROOMS"
+category = &"special"
+texture = ExtResource("2_tex")
+icon = ExtResource("3_icon")
+frames = 2
+footprint = Vector2i(1, 1)
+rotations = 1
+blocks_movement = false
+cost = 0
+eco_tags = {"shade": 0.5, "forest": 0.5, "moisture": 0.5}
+eco_radius = 1
+unlock_level = 1
+rarity = 2

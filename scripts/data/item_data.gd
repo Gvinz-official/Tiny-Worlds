@@ -26,6 +26,9 @@ const RARITY_COLORS: Array[Color] = [
 @export var buy_price := 0
 ## Lures are put on the ground to call one more animal (see CreatureData.lure).
 @export var is_lure := false
+## Special objects: the placeable put down from the bag in build mode
+## (its id). Empty for ordinary items.
+@export var places: StringName
 
 
 static func rarity_color(r: int) -> Color:

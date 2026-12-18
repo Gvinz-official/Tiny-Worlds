@@ -58,6 +58,8 @@ var clock: Callable
 var seen := 0.0
 ## Offline income found on load, waiting for the island to hand it out.
 var offline_pending := 0.0
+## Traders who have visited this island at least once: StringName -> true.
+var traders_met: Dictionary = {}
 
 
 func _ready() -> void:
@@ -88,6 +90,7 @@ func new_game() -> void:
 	harmony = 0
 	harmony_parts = {}
 	stats = {}
+	traders_met = {}
 	achievements.earned.clear()
 	seen = now()
 	offline_pending = 0.0
@@ -136,6 +139,12 @@ func load_dict(data: Dictionary) -> void:
 			var v: Variant = st[k]
 			if k is String and (v is int or v is float):
 				stats[StringName(k)] = clampi(int(v), 0, 100000000)
+	traders_met = {}
+	var met: Variant = data.get("traders_met", [])
+	if met is Array:
+		for id: Variant in met:
+			if id is String and Database.trader(StringName(id)) != null:
+				traders_met[StringName(id)] = true
 	achievements.load_array(data.get("achievements", []))
 	_set_state(Wallet.from_dict(w if w is Dictionary else {}),
 		Inventory.from_dict(inv if inv is Dictionary else {}, Database.item))
@@ -164,7 +173,7 @@ func to_dict() -> Dictionary:
 		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level,
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
-		"quests": quests.to_dict(), "seen": now()}
+		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met)}
 
 
 func _stats_out() -> Dictionary:
@@ -195,6 +204,8 @@ func stat(key: StringName) -> int:
 			return rare_found.size()
 		&"level":
 			return island_level
+		&"traders":
+			return traders_met.size()
 		&"biomes":
 			var b: Variant = harmony_parts.get("biome_list", [])
 			return (b as Array).size() if b is Array else 0
@@ -219,6 +230,25 @@ func complete_quest(i: int) -> Array:
 	if rare:
 		count(&"rare_quests_done")
 	return rewards
+
+
+## A trader came by (for achievements).
+func meet_trader(id: StringName) -> void:
+	if not traders_met.has(id):
+		traders_met[id] = true
+		check_achievements()
+
+
+## Buys [param count] x [param item] for [param price] ({currency: amount}).
+## False if it doesn't fit the bag or is too expensive; nothing changes then.
+func buy_from_trader(item: StringName, price: Dictionary) -> bool:
+	if inventory.space_for(item) < 1 or not wallet.spend(price):
+		return false
+	inventory.add(item, 1)
+	if Database.item(item) and Database.item(item).rarity == ItemData.Rarity.SECRET:
+		count(&"secret_items")
+	count(&"bought")
+	return true
 
 
 func replace_quest(i: int) -> bool:

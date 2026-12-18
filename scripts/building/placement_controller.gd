@@ -270,6 +270,9 @@ func _place_at_ghost(report_failure: bool) -> void:
 	var obj := PlacedObject.create(layer.next_uid(), _selected.id, _ghost_cell, rot, variant)
 	var command := CommandHistory.PlaceCommand.new(obj)
 	command.leaves = -_selected.cost
+	if _selected.is_special():
+		command.item = _selected.id
+		command.items = -1
 	var result := history.run(command, layer)
 	if result == ObjectLayer.Result.OK:
 		GameSession.count(&"built")
@@ -365,6 +368,10 @@ func confirm_remove(uid: int) -> void:
 		var def := _def(obj.id)
 		var command := CommandHistory.RemoveCommand.new(obj)
 		command.leaves = def.refund()
+		if def.is_special():
+			command.leaves = 0
+			command.item = def.id
+			command.items = 1
 		if history.run(command, layer) == ObjectLayer.Result.OK and command.leaves > 0:
 			message.emit(tr(&"BUILD_REFUND") % command.leaves)
 	_hover_uid = 0
@@ -375,6 +382,8 @@ func _report_history(result: ObjectLayer.Result, empty_key: StringName) -> void:
 		message.emit(tr(empty_key))
 	elif result == ObjectLayer.Result.NO_MONEY:
 		message.emit(tr(&"NOT_ENOUGH") % tr(&"CUR_LEAVES"))
+	elif result == ObjectLayer.Result.NO_ITEM or result == ObjectLayer.Result.BAG_FULL:
+		message.emit(_fail_text(result))
 	elif result != ObjectLayer.Result.OK:
 		message.emit(tr(&"BUILD_UNDO_BLOCKED"))
 
@@ -390,6 +399,9 @@ func _update_ghost(def: PlaceableData, cell: Vector2i, look: int, ignore_uid: in
 	_ghost_result = layer.check(def, cell, rot, ignore_uid)
 	if _ghost_result == ObjectLayer.Result.OK and ignore_uid == 0 and not _can_pay(def.cost):
 		_ghost_result = ObjectLayer.Result.NO_MONEY
+	if _ghost_result == ObjectLayer.Result.OK and ignore_uid == 0 and def.is_special() \
+			and GameSession.inventory.count(def.id) <= 0:
+		_ghost_result = ObjectLayer.Result.NO_ITEM
 	var mask := layer.connection_mask(def.id, cell, ignore_uid) if def.connects else 0
 	ObjectsView.configure(_ghost, def, cell, rot, variant, mask)
 	_ghost.modulate = GHOST_OK if _ghost_result == ObjectLayer.Result.OK else GHOST_BAD
@@ -461,6 +473,10 @@ func _fail_text(result: ObjectLayer.Result) -> String:
 			return tr(&"BUILD_FAIL_ON_WATER")
 		ObjectLayer.Result.NEEDS_WATER:
 			return tr(&"BUILD_FAIL_NEEDS_WATER")
+		ObjectLayer.Result.NO_ITEM:
+			return tr(&"BUILD_FAIL_NO_ITEM")
+		ObjectLayer.Result.BAG_FULL:
+			return tr(&"BUILD_FAIL_BAG_FULL")
 	return ""
 
 

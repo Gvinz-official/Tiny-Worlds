@@ -11,7 +11,7 @@ signal object_changed(obj: PlacedObject)
 ## Neighbour order used by connection masks: N, E, S, W.
 const NEIGHBOURS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
-enum Result { OK, NOT_LAND, OCCUPIED, LIMIT, PLAYER_IN_WAY, UNKNOWN_OBJECT, NO_SUCH_OBJECT, NOTHING_TO_DO, ON_WATER, NEEDS_WATER, NO_MONEY }
+enum Result { OK, NOT_LAND, OCCUPIED, LIMIT, PLAYER_IN_WAY, UNKNOWN_OBJECT, NO_SUCH_OBJECT, NOTHING_TO_DO, ON_WATER, NEEDS_WATER, NO_MONEY, NO_ITEM, BAG_FULL }
 
 const DEFAULT_MAX_OBJECTS := 150
 

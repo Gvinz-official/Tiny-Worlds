@@ -10,6 +10,7 @@ const CREATURES_DIR := "res://data/creatures"
 const LEVELS_DIR := "res://data/levels"
 const QUESTS_DIR := "res://data/quests"
 const ACHIEVEMENTS_DIR := "res://data/achievements"
+const TRADERS_DIR := "res://data/traders"
 ## Display order of the "Land" tab.
 const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"eraser"]
 
@@ -23,6 +24,7 @@ var _creature_order: Array[CreatureData] = []
 var _levels: Array[LevelData] = []        # sorted by level, index = level - 1
 var _quests: Array[QuestData] = []
 var _achievements: Array[AchievementData] = []   # sorted by order
+var _traders: Array[TraderData] = []
 
 
 func _ready() -> void:
@@ -40,6 +42,13 @@ func reload() -> void:
 	_levels.clear()
 	_quests.clear()
 	_achievements.clear()
+	_traders.clear()
+	for path in _resource_paths(TRADERS_DIR):
+		var t := load(path) as TraderData
+		if t == null or not t.validate().is_empty():
+			push_error("Database: %s is not a valid TraderData: %s" % [path, t.validate() if t else ""])
+			continue
+		_traders.append(t)
 	for path in _resource_paths(QUESTS_DIR):
 		var q := load(path) as QuestData
 		if q == null or not q.validate().is_empty():
@@ -138,6 +147,17 @@ func all_items() -> Array[ItemData]:
 ## Island levels in order (index 0 = level 1).
 func quests() -> Array[QuestData]:
 	return _quests.duplicate()
+
+
+func traders() -> Array[TraderData]:
+	return _traders.duplicate()
+
+
+func trader(id: StringName) -> TraderData:
+	for t in _traders:
+		if t.id == id:
+			return t
+	return null
 
 
 func achievements() -> Array[AchievementData]:

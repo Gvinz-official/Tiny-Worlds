@@ -51,7 +51,7 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
-var _prompts := {&"clear": "", &"harvest": "", &"board": ""}
+var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": ""}
 var _playtime := 0.0
 var _lures := LureKeeper.new()
 var _album := AlbumWindow.new()
@@ -60,6 +60,7 @@ var _level_up := LevelUpWindow.new()
 var _harmony_hud := HarmonyHud.new()
 var _expander := PlotExpander.new()
 var _goals := GoalsDirector.new()
+var _traders := TraderDirector.new()
 
 
 func _ready() -> void:
@@ -78,7 +79,8 @@ func _ready() -> void:
 	else:
 		_load_game(data)
 	_harvest.track_untracked()
-	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new)
+	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new,
+		IslandSave.dict_of(data, "traders"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
@@ -135,11 +137,12 @@ func collect_save_data() -> Dictionary:
 		"harvest": _harvest.tracker.to_dict(_playtime),
 		"creatures": _director.to_array(),
 		"lures": _lures.to_array(),
+		"traders": _traders.to_dict(),
 	})
 
 
 ## Influence map and animals. Runs after the island's objects are in place.
-func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool) -> void:
+func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, saved_traders: Dictionary) -> void:
 	eco = EcologyMap.new(Database.placeable)
 	eco.attach(objects, terrain)
 	_director.walkable = is_walkable
@@ -160,6 +163,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool) ->
 	_setup_collection(saved_lures)
 	_setup_progression()
 	_setup_goals(is_new)
+	_setup_traders(saved_traders)
 	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
@@ -217,6 +221,23 @@ func _setup_goals(is_new: bool) -> void:
 	_progress.refresh()
 	if not is_new:
 		_goals.hand_out_offline()
+
+
+## Visiting traders: arrive on new days, stand by the notice board.
+func _setup_traders(saved: Dictionary) -> void:
+	_traders.name = &"Traders"
+	_traders.objects = objects
+	_traders.terrain = terrain
+	_traders.player = _player
+	_traders.parent = _entities
+	_traders.walkable = is_walkable
+	add_child(_traders)
+	_traders.load_dict(saved)
+	_traders.prompt_changed.connect(_on_prompt_changed.bind(&"trader"))
+	_traders.arrived.connect(func(t: TraderData) -> void:
+		_toast.show_message(tr(&"TRADER_ARRIVED") % tr(t.name_key)))
+	_traders.left.connect(func(t: TraderData) -> void:
+		_toast.show_message(tr(&"TRADER_LEFT") % tr(t.name_key)))
 
 
 func _on_level_reached(l: LevelData) -> void:
@@ -347,6 +368,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"album"):
 		_album.open()
 		get_viewport().set_input_as_handled()
+	elif OS.is_debug_build() and event.is_action_pressed(&"debug_trader"):
+		var all := Database.traders()
+		_traders.arrive(all[randi() % all.size()])
+		get_viewport().set_input_as_handled()
 	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
 		_debug_unlock_random_plot()
 		get_viewport().set_input_as_handled()
@@ -367,6 +392,7 @@ func _setup_building() -> void:
 	var wallet := func() -> Wallet: return GameSession.wallet
 	_placement.wallet = wallet
 	_placement.history.wallet = wallet
+	_placement.history.bag = func() -> Inventory: return GameSession.inventory
 	_placement.confirm_requested.connect(_on_confirm_requested)
 	_harvest.setup(objects, _objects_view, _player, play_clock)
 	_harvest.prompt_changed.connect(_on_prompt_changed.bind(&"harvest"))
@@ -386,6 +412,7 @@ func set_mode(new_mode: Mode) -> void:
 	_clearer.active = not building
 	_harvest.active = not building
 	_goals.walking = not building
+	_traders.walking = not building
 	_catalog.visible = building
 	_expander.active = building
 	_hint.text = _placement.current_hint() if building else _prompt
@@ -510,7 +537,7 @@ func _on_hint_changed(text: String) -> void:
 func _on_prompt_changed(text: String, source: StringName) -> void:
 	_prompts[source] = text
 	text = ""
-	for key: StringName in [&"clear", &"harvest", &"board"]:   # first one wins
+	for key: StringName in [&"clear", &"harvest", &"trader", &"board"]:   # first one wins
 		if not String(_prompts[key]).is_empty():
 			text = _prompts[key]
 			break

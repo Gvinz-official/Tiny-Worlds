@@ -385,3 +385,47 @@ TIME_M,%d мин,%d min
 OBJ_NOTICE_BOARD,Доска объявлений,Notice board
 BOARD_PROMPT,[E] Доска объявлений,[E] Notice board
 PASSIVE_HINT,Пассивный доход: %d листочков в час,Passive income: %d leaves per hour
+OBJ_CHERRY_TREE,Вишня в цвету,Cherry blossom
+ITEM_CHERRY_TREE_DESC,Редкое дерево садовника. Цветёт круглый год.,The gardener's rare tree. Blooms all year round.
+OBJ_SUNFLOWER,Подсолнух,Sunflower
+ITEM_SUNFLOWER_DESC,"Высокий цветок, пчёлы его обожают.",A tall flower bees adore.
+OBJ_GLOW_MUSHROOMS,Светящиеся грибы,Glowing mushrooms
+ITEM_GLOW_MUSHROOMS_DESC,Тихо мерцают в тени.,They glimmer softly in the shade.
+OBJ_REEDS,Камыш,Reeds
+ITEM_REEDS_DESC,Укрытие у воды для робких жителей.,Shelter by the water for shy dwellers.
+OBJ_FOUNTAIN,Фонтан,Fountain
+ITEM_FOUNTAIN_DESC,Журчит и освежает весь двор.,Babbles and freshens the whole yard.
+OBJ_STATUE,Статуя звездочёта,Stargazer statue
+ITEM_STATUE_DESC,"Говорят, её привёз коллекционер издалека.",They say the collector brought it from afar.
+CAT_SPECIAL,Особое,Special
+BUILD_IN_BAG,В сумке: %d,In the bag: %d
+BUILD_SPECIAL_EMPTY,Здесь появятся редкие вещи от торговцев,Rare things from traders appear here
+BUILD_FAIL_NO_ITEM,Таких больше нет в сумке,None left in the bag
+BUILD_FAIL_BAG_FULL,Сумка полна — некуда убрать,The bag is full
+ITEM_PLACES_HINT,"Ставится в стройке, вкладка «Особое»","Placed in build mode, tab ""Special"""
+ACH_TRADER_1,Гость с дороги,A guest from the road
+ACH_TRADER_1_DESC,Встретить торговца,Meet a trader
+ACH_TRADERS_3,Ярмарочный остров,Fair island
+ACH_TRADERS_3_DESC,Встретить %d разных торговцев,Meet %d different traders
+ACH_BOUGHT_10,Покупатель,Shopper
+ACH_BOUGHT_10_DESC,Купить у торговцев %d вещей,Buy %d things from traders
+TRADER_GARDENER,Странствующая садовница,Wandering gardener
+TRADER_GARDENER_GREET,"Ох, какой цветник! Глянь, что у меня есть для таких садов.","Oh, what a flower garden! See what I carry for gardens like this."
+TRADER_GARDENER_HINT,"Заходит туда, где цветут сады",Visits islands with flower gardens
+TRADER_FISHER,Рыбак,Fisher
+TRADER_FISHER_GREET,"Хороший мосток, хорошая вода. Есть кое-что для пруда.","Good bridge, good water. I've got a thing or two for ponds."
+TRADER_FISHER_HINT,"Причаливает, где есть пруд и мостик",Moors where there is a pond and a bridge
+TRADER_COLLECTOR,Таинственный коллекционер,Mysterious collector
+TRADER_COLLECTOR_GREET,Тс-с… Здесь столько жизни. Взгляни на мои диковинки.,Shh… So much life here. Have a look at my curiosities.
+TRADER_COLLECTOR_HINT,"Приходит на остров, где живёт много разных существ",Comes to islands where many kinds of creatures live
+TRADER_ARRIVED,На остров пришёл гость: %s!,A visitor came to the island: %s!
+TRADER_LEFT,%s отправился дальше,%s moved on
+TRADER_PROMPT,[E] Поговорить: %s,[E] Talk: %s
+SHOP_BUY,Купить,Buy
+SHOP_PRICE,%s: %d,%s: %d
+SHOP_STOCK,осталось: %d,left: %d
+SHOP_SOLD_OUT,Всё распродано!,Sold out!
+SHOP_BOUGHT,Куплено: %s,Bought: %s
+SHOP_CANT,Не хватает денег или места в сумке,Not enough money or bag space
+SHOP_LEAVES_AT,Уйдёт завтра утром,Leaves tomorrow morning
+SHOP_RARE,редкость!,rare find!
