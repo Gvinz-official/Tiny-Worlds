@@ -89,7 +89,7 @@ func test_save_roundtrip_skips_bad_entries() -> void:
 
 func test_brushes_load_in_order() -> void:
 	var brushes := Database.terrain_brushes()
-	assert_eq(brushes.size(), 7)
+	assert_eq(brushes.size(), 8)
 	assert_eq(brushes[0].id, &"water")
 	assert_eq(brushes.back().id, &"eraser")
 

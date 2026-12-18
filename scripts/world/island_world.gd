@@ -157,6 +157,9 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_director.walkable = is_walkable
 	_director.tile_free = func(cell: Vector2i) -> bool:
 		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
+	_director.tile_water = terrain.is_water
+	_director.swimmable = func(p: Vector2) -> bool:
+		return terrain.is_water(Vector2i(floori(p.x / IslandRenderer.TILE), floori(p.y / IslandRenderer.TILE)))
 	_director.player = _player
 	_director.objects = objects
 	_director.def_lookup = Database.placeable
@@ -175,7 +178,10 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_setup_traders(saved_traders)
 	_setup_tutorial()
 	_setup_wardrobe()
-	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
+	_objects_view.set_night(_day_night.is_night())
+	Events.time_phase_changed.connect(func(_p: int) -> void:
+		_director.night = _day_night.is_night()
+		_objects_view.set_night(_day_night.is_night()))
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
 

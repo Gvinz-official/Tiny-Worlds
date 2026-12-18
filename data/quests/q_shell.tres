@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+kind = &"deliver"
+id = &"q_shell"
+target = &"shell"
+text_key = &"QUEST_DELIVER"
+amount_min = 1
+amount_max = 3
+amount_per_level = 0
+min_level = 4
+weight = 6
+leaves_per_unit = 0

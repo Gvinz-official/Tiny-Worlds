@@ -18,6 +18,7 @@ const ROW_HAPPY := 3
 const FADE_SECONDS := 0.8
 const FLEE_RADIUS := 44.0
 const FLIGHT_HEIGHT := 9.0
+const LEGEND_FLIGHT_HEIGHT := 26.0
 ## Pixels per second fliers sink onto a perch / rise from it.
 const SETTLE_SPEED := 7.0
 const RISE_SPEED := 10.0
@@ -41,6 +42,8 @@ var state: State = State.ARRIVE
 var resting := false: set = set_resting
 ## Play-clock second until which petting gives nothing.
 var pet_ready_at := 0.0
+## Seconds of play until its product is ready (0 = ready to collect).
+var product_left := -1.0
 
 var _sprite: Sprite2D
 var _light: PointLight2D
@@ -70,7 +73,7 @@ func _ready() -> void:
 	_sprite.vframes = CreatureData.ROWS
 	_sprite.centered = false
 	_sprite.offset = Vector2(-data.frame_size.x * 0.5, -data.frame_size.y)
-	_height = FLIGHT_HEIGHT if _flies() else 0.0
+	_height = _flight_height() if _flies() else 0.0
 	add_child(_sprite)
 	if data.glows:
 		_light = PointLight2D.new()
@@ -81,6 +84,8 @@ func _ready() -> void:
 		_sprite.add_child(_light)
 	modulate.a = 0.0
 	_anim_time = _rng.randf() * 2.0
+	if product_left < 0.0 and data.product != &"":
+		product_left = data.product_seconds * _rng.randf_range(0.5, 1.0)
 	_enter(State.ARRIVE)
 
 
@@ -116,7 +121,7 @@ func _process(delta: float) -> void:
 			if modulate.a <= 0.0:
 				queue_free()
 	if _flies():
-		var goal := _rest_height if state == State.SLEEP and _perched else FLIGHT_HEIGHT
+		var goal := _rest_height if state == State.SLEEP and _perched else _flight_height()
 		var speed := SETTLE_SPEED if goal < _height else RISE_SPEED
 		_height = move_toward(_height, goal, speed * delta)
 	_update_visual()
@@ -169,6 +174,28 @@ func cheer() -> void:
 		_enter(State.HAPPY)
 
 
+## Counts down its product while awake (DIRECTOR calls this each tick).
+func grow_product(seconds: float) -> void:
+	if data.product == &"" or product_left <= 0.0 or resting:
+		return
+	product_left = maxf(0.0, product_left - seconds)
+	if product_left <= 0.0:
+		queue_redraw()
+
+
+func has_product() -> bool:
+	return data.product != &"" and product_left == 0.0
+
+
+## Takes the ready product (the next one starts growing). Returns its item id.
+func take_product() -> StringName:
+	if not has_product():
+		return &""
+	product_left = data.product_seconds
+	queue_redraw()
+	return data.product
+
+
 ## Point to click on and to anchor popups (the body, not the feet).
 func body_center() -> Vector2:
 	return position + Vector2(0, _sprite.offset.y - _height + data.frame_size.y * 0.5) if _sprite else position
@@ -213,6 +240,11 @@ func _rest_state() -> State:
 	return State.SLEEP
 
 
+## Legends soar high above everything; small fliers flutter low.
+func _flight_height() -> float:
+	return LEGEND_FLIGHT_HEIGHT if data.legendary else FLIGHT_HEIGHT
+
+
 func _flies() -> bool:
 	return data.movement == CreatureData.Movement.AIR
 
@@ -234,7 +266,7 @@ func _walk(delta: float, speed: float) -> void:
 		return
 	var step := to.limit_length(speed * delta)
 	var next := _exact + step
-	if data.movement == CreatureData.Movement.GROUND and walkable.is_valid() and not walkable.call(next):
+	if data.movement != CreatureData.Movement.AIR and walkable.is_valid() and not walkable.call(next):
 		_enter(State.IDLE)
 		return
 	_exact = next
@@ -262,7 +294,7 @@ func _update_visual() -> void:
 	_sprite.frame = row * CreatureData.FRAMES + int(_anim_time * fps) % CreatureData.FRAMES
 	var bob := 0.0
 	if _flies() and state != State.SLEEP:
-		bob = sin(_anim_time * 2.4) * 1.5 * clampf(_height / FLIGHT_HEIGHT, 0.0, 1.0)
+		bob = sin(_anim_time * 2.4) * 1.5 * clampf(_height / _flight_height(), 0.0, 1.0)
 	_sprite.position.y = -roundf(_height - bob)
 	if _light:
 		_light.enabled = not resting
@@ -275,6 +307,12 @@ func _draw() -> void:
 	# Soft shadow under fliers, "z" over sleepers.
 	if _flies() and not is_hidden() and not (is_perched() and _rest_height > 0.0):
 		draw_rect(Rect2(Vector2(-2, -1), Vector2(4, 1)), Color(Palette.UI_DARK, 0.25))
+	if has_product() and not is_hidden():
+		# A small cream bubble with a gold dot: "something to collect".
+		var top := Vector2(-2, _sprite.offset.y - _height - 6.0 + roundf(sin(_anim_time * 3.0))).round()
+		draw_rect(Rect2(top - Vector2(1, 1), Vector2(6, 6)), Palette.UI_DARK)
+		draw_rect(Rect2(top, Vector2(4, 4)), Palette.UI_LIGHT_CREAM)
+		draw_rect(Rect2(top + Vector2(1, 1), Vector2(2, 2)), Palette.GOLD)
 	if state == State.SLEEP and not is_hidden():
 		var t := fmod(_anim_time, 2.0) / 2.0
 		var c := Color(Palette.UI_LIGHT_CREAM, 1.0 - t)
@@ -303,6 +341,8 @@ func to_dict() -> Dictionary:
 	var d := {"id": String(data.id), "x": position.x, "y": position.y}
 	if rare:
 		d["rare"] = true
+	if data.product != &"":
+		d["product"] = snappedf(product_left, 0.1)
 	return d
 
 

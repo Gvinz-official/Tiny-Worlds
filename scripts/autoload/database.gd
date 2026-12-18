@@ -12,7 +12,7 @@ const QUESTS_DIR := "res://data/quests"
 const ACHIEVEMENTS_DIR := "res://data/achievements"
 const TRADERS_DIR := "res://data/traders"
 ## Display order of the "Land" tab.
-const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"eraser"]
+const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"sand", &"eraser"]
 
 var _placeables: Dictionary = {}          # StringName -> PlaceableData
 var _placeable_order: Array[StringName] = []
@@ -76,6 +76,8 @@ func reload() -> void:
 			continue
 		_creatures[c.id] = c
 		_creature_order.append(c)
+	_creature_order.sort_custom(func(a: CreatureData, b: CreatureData) -> bool:
+		return a.album_order < b.album_order if a.album_order != b.album_order else String(a.id) < String(b.id))
 	for path in _resource_paths(ITEMS_DIR):
 		var item := load(path) as ItemData
 		if item == null or not item.validate().is_empty() or _items.has(item.id):

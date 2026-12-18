@@ -121,6 +121,10 @@ func _process(delta: float) -> void:
 		spirit.target = _target_for(tutorial().current())
 		spirit.shown = tutorial().is_active() or bubble.visible
 	else:
+		if _shown_step != &"":
+			# The tutorial ended some other way: drop its leftover line.
+			_shown_step = &""
+			bubble.close()
 		spirit.target = Vector2(NAN, NAN)
 		spirit.shown = bubble.visible
 		_hints(step_time)

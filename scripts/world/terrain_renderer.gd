@@ -24,9 +24,10 @@ const WATER := TerrainLayer.Type.WATER
 const DIRT := TerrainLayer.Type.PATH_DIRT
 const STONE := TerrainLayer.Type.PATH_STONE
 const PLANKS := TerrainLayer.Type.PATH_WOOD
+const SAND := TerrainLayer.Type.SAND
 ## How ragged a path's edge against grass is (threshold wobble), per type:
-## [none, water, dirt, stone, planks]. Planks keep a straight edge.
-const EDGE_SOFTNESS: Array[float] = [0.0, 0.0, 0.3, 0.14, 0.0]
+## [none, water, dirt, stone, planks, sand]. Planks keep a straight edge.
+const EDGE_SOFTNESS: Array[float] = [0.0, 0.0, 0.3, 0.14, 0.0, 0.25]
 const EDGE_SOFTNESS_MAX := 0.3
 ## Ordered-dither thresholds (4x4 Bayer matrix, 0..1).
 const BAYER: Array[float] = [
@@ -106,12 +107,12 @@ static func _pick(a: int, b: int, c: int, d: int, u: float, v: float, wx: int, w
 	var wc := (1.0 - u) * v
 	var wd := u * v
 	# Weight per type, indexed by TerrainLayer.Type.
-	var w := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
+	var w := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	w[a] += wa
 	w[b] += wb
 	w[c] += wc
 	w[d] += wd
-	var paths := w[DIRT] + w[STONE] + w[PLANKS]
+	var paths := w[DIRT] + w[STONE] + w[PLANKS] + w[SAND]
 	if w[WATER] >= 0.5 and w[WATER] >= paths:
 		return WATER
 	if paths < 0.5 - EDGE_SOFTNESS_MAX * 0.5:
@@ -119,7 +120,7 @@ static func _pick(a: int, b: int, c: int, d: int, u: float, v: float, wx: int, w
 	# Strongest and runner-up path type (ties go to the lower type).
 	var first := NONE
 	var second := NONE
-	for t: int in [DIRT, STONE, PLANKS]:
+	for t: int in [DIRT, STONE, PLANKS, SAND]:
 		if w[t] <= 0.0:
 			continue
 		if first == NONE or w[t] > w[first]:
@@ -143,7 +144,7 @@ static func _pick(a: int, b: int, c: int, d: int, u: float, v: float, wx: int, w
 
 ## Loose paths mix into each other; planks are a deck with a clean edge.
 static func _blends(type: int) -> bool:
-	return type == DIRT or type == STONE
+	return type == DIRT or type == STONE or type == SAND
 
 
 func _color_at(grid: PackedByteArray, size: int, x: int, y: int, origin: Vector2i) -> Color:
@@ -231,6 +232,16 @@ func _path(t: int, wx: int, wy: int, edge: bool) -> Color:
 		if h % 13 == 0:
 			return Palette.WOOD
 		return Palette.SAND
+	if t == SAND:
+		if edge:
+			return Palette.SAND if h % 3 != 0 else Palette.CREAM
+		if h % 97 == 0:
+			return Palette.FLOWER_PINK    # a tiny shell
+		if h % 7 == 0:
+			return Palette.SAND
+		if h % 11 == 0:
+			return Palette.UI_LIGHT_CREAM
+		return Palette.CREAM
 	if t == STONE:
 		if edge:
 			return Palette.STONE_DARK if h % 4 != 0 else Palette.STONE

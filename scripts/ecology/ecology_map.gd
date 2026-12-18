@@ -15,6 +15,7 @@ var lookup: Callable
 var _maps: Dictionary = {}           # tag -> PackedFloat32Array(SIZE * SIZE)
 var _contrib: Dictionary = {}        # uid -> [def, cell, rotation]
 var _water: Dictionary = {}          # Vector2i -> true
+var _sand: Dictionary = {}           # Vector2i -> true
 var _terrain: TerrainLayer
 
 
@@ -46,6 +47,7 @@ func attach(objects: ObjectLayer, terrain: TerrainLayer) -> void:
 		add_object(obj)
 	for cell: Vector2i in terrain.cells():
 		set_water(cell, terrain.is_water(cell))
+		set_sand(cell, terrain.type_at(cell) == TerrainLayer.Type.SAND)
 
 
 func _on_object_removed(obj: PlacedObject) -> void:
@@ -55,6 +57,7 @@ func _on_object_removed(obj: PlacedObject) -> void:
 func _on_cells_changed(cells: Array[Vector2i]) -> void:
 	for c in cells:
 		set_water(c, _terrain.is_water(c))
+		set_sand(c, _terrain.type_at(c) == TerrainLayer.Type.SAND)
 	changed.emit()
 
 
@@ -89,6 +92,18 @@ func set_water(cell: Vector2i, is_water: bool) -> void:
 	var single: Array[Vector2i] = [cell]
 	_add(&"water", single, factor)
 	_add(&"moisture", disc(cell, Vector2i.ONE, WATER_MOISTURE_RADIUS), factor)
+
+
+## Painted sand: "sand" on its own tile (beaches for crabs and turtles).
+func set_sand(cell: Vector2i, is_sand: bool) -> void:
+	if _sand.has(cell) == is_sand:
+		return
+	if is_sand:
+		_sand[cell] = true
+	else:
+		_sand.erase(cell)
+	var single: Array[Vector2i] = [cell]
+	_add(&"sand", single, 1.0 if is_sand else -1.0)
 
 
 ## Tiles within [param radius] of a footprint (circle around its edge).

@@ -182,12 +182,142 @@ def lure_nut() -> Canvas:
     return c
 
 
+# --- animal products (milestone 14) ---------------------------------------------
+
+def honey() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 7.5, 4.2, 3.6, "wood")          # clay pot
+    c.ellipse(6, 7, 3.4, 2.8, "sand")
+    c.rect(3, 3, 6, 2, "dark_wood")
+    c.ellipse(6, 3.5, 2.6, 1.0, "gold")          # honey on the rim
+    c.set(4, 5, "flower_yellow")
+    c.set(4, 6, "flower_yellow")
+    c.set(7, 7, "ui_light_cream")
+    return c
+
+
+def glow_pollen() -> Canvas:
+    c = Canvas(12, 12)
+    _jar(c, "flower_yellow", "light_water")
+    c.set(5, 6, "white")
+    c.set(7, 8, "white")
+    c.set(10, 2, "flower_yellow")
+    c.set(1, 6, "light_water")
+    return c
+
+
+def feather() -> Canvas:
+    c = Canvas(12, 12)
+    # vane: a long oval along the diagonal, quill down the middle
+    for y in range(12):
+        for x in range(12):
+            u = (x + (11 - y)) / 2.0 - 5.5      # along the feather
+            v = (x - (11 - y)) / 2.0            # across
+            if (u / 5.2) ** 2 + (v / 1.9) ** 2 <= 1.0:
+                c.set(x, y, "ui_light_cream" if v < 0 else "white")
+    for i in range(10):
+        c.set(1 + i, 10 - i, "dark_wood" if i < 3 else "ui_cream")
+    c.set(6, 3, "ui_cream")
+    c.set(8, 6, "ui_cream")
+    return c
+
+
+def shell() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 7, 4.6, 3.6, "flower_pink")
+    for x in (3, 5, 7, 9):
+        c.rect(x, 5, 1, 5, "cream")              # ridges
+    c.rect(5, 10, 3, 1, "flower_red")
+    c.set(4, 5, "white")
+    return c
+
+
+def egg() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 6.5, 3.4, 4.4, "ui_cream")
+    c.ellipse(5.6, 6, 2.6, 3.6, "ui_light_cream")
+    c.set(4, 4, "white")
+    c.set(5, 4, "white")
+    c.set(8, 9, "sand")
+    return c
+
+
+def star_shard() -> Canvas:
+    c = Canvas(12, 12)
+    rows = ["     #     ", "     #     ", "    ###    ", "###########",
+            " ######### ", "  #######  ", "  ###.###  ", " ###   ### ", " ##     ## "]
+    for y, line in enumerate(rows):
+        for x, ch in enumerate(line):
+            if ch in "#.":
+                c.set(x, y + 1, "flower_yellow" if ch == "#" else "gold")
+    c.set(5, 4, "white")
+    c.set(5, 5, "white")
+    c.set(1, 1, "light_water")
+    c.set(10, 10, "light_water")
+    return c
+
+
+def lure_seed() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 8, 5.0, 2.6, "dark_wood")       # small sack, open
+    c.ellipse(6, 7, 4.0, 1.6, "gold")
+    for x, y in ((4, 6), (6, 6), (8, 7), (5, 7)):
+        c.set(x, y, "wood")
+    c.rect(4, 9, 4, 1, "wood")
+    return c
+
+
+def lure_shell() -> Canvas:
+    c = shell()
+    c.set(10, 2, "light_water")
+    c.set(9, 1, "light_water")
+    c.set(1, 3, "light_water")
+    return c
+
+
+def lure_moss() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 8, 5.0, 2.8, "stone_dark")      # a damp stone with moss
+    c.ellipse(6, 7, 4.2, 2.0, "forest")
+    c.set(4, 6, "light_green")
+    c.set(7, 6, "light_green")
+    c.ellipse(8, 4, 1.4, 1.0, "flower_red")      # a little mushroom
+    c.rect(8, 5, 1, 1, "ui_light_cream")
+    return c
+
+
+def lure_treat() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 8, 5.0, 2.4, "flower_red")      # a little bowl
+    c.ellipse(6, 7, 4.0, 1.4, "dark_wood")
+    c.ellipse(5, 6, 1.4, 1.0, "flower_red")      # fish treats
+    c.ellipse(8, 6, 1.4, 1.0, "light_water")
+    c.set(6, 2, "flower_red")                    # heart
+    c.set(7, 3, "flower_red")
+    c.set(5, 3, "flower_red")
+    return c
+
+
+def lure_star() -> Canvas:
+    c = Canvas(12, 12)
+    _jar(c, "ui_secondary", "flower_violet")
+    c.set(5, 6, "flower_yellow")
+    c.set(7, 8, "white")
+    c.set(6, 7, "flower_yellow")
+    c.set(10, 2, "flower_yellow")
+    c.set(1, 5, "white")
+    return c
+
+
 ITEMS = {
     "berries": berries, "acorn": acorn, "pinecone": pinecone, "petals": petals,
     "wood": wood, "stone": stone, "fiber": fiber, "old_coin": old_coin,
     "amber": amber, "golden_acorn": lambda: acorn(True), "dev_hat": dev_hat,
     "lure_nectar": lure_nectar, "lure_pond": lure_pond, "lure_carrot": lure_carrot,
     "lure_glow": lure_glow, "lure_nut": lure_nut,
+    "honey": honey, "glow_pollen": glow_pollen, "feather": feather, "shell": shell,
+    "egg": egg, "star_shard": star_shard, "lure_seed": lure_seed, "lure_shell": lure_shell,
+    "lure_moss": lure_moss, "lure_treat": lure_treat, "lure_star": lure_star,
 }
 
 

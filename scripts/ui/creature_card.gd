@@ -8,6 +8,8 @@ signal message(text: String)
 
 const PET_COOLDOWN := 120.0
 const FEED_FRIENDSHIP := 3
+## Petting a legendary very rarely leaves a star shard (a secret item).
+const STAR_SHARD_CHANCE := 0.004
 
 ## () -> float: the play clock.
 var clock: Callable
@@ -19,6 +21,7 @@ var creature: Creature
 @onready var _pet: Button = %Pet
 @onready var _feed: Button = %Feed
 @onready var _close: Button = %CardClose
+var _collect := Button.new()
 
 
 func _ready() -> void:
@@ -26,6 +29,11 @@ func _ready() -> void:
 	_pet.pressed.connect(pet)
 	_feed.pressed.connect(feed)
 	_close.pressed.connect(close)
+	_collect.name = &"Collect"
+	_collect.pressed.connect(collect)
+	_pet.add_sibling(_collect)
+	_collect.get_parent().move_child(_collect, _pet.get_index())
+	_collect.visible = false
 
 
 func show_for(c: Creature) -> void:
@@ -42,6 +50,22 @@ func close() -> void:
 func _process(_delta: float) -> void:
 	if visible and (creature == null or not is_instance_valid(creature) or creature.is_leaving()):
 		close()
+	elif visible:
+		_collect.visible = creature.has_product()
+
+
+## Takes the animal's product into the bag. Returns true if there was one.
+func collect() -> bool:
+	if creature == null or not creature.has_product():
+		return false
+	var id := creature.take_product()
+	GameSession.grant([{"reward": id, "amount": 1}])
+	GameSession.count(&"collected")
+	creature.cheer()
+	var item := Database.item(id)
+	message.emit(tr(&"CREATURE_COLLECTED") % (tr(item.name_key) if item else String(id)))
+	_refresh()
+	return true
 
 
 ## Pets the shown animal. Returns leaves earned.
@@ -63,6 +87,10 @@ func pet() -> int:
 		GameSession.count(&"night_pets")
 	creature.cheer()
 	message.emit(tr(&"CREATURE_HAPPY") % [creature.display_name(), creature.data.pet_reward])
+	if creature.data.legendary and randf() < STAR_SHARD_CHANCE:
+		GameSession.grant([{"reward": &"star_shard", "amount": 1}])
+		GameSession.count(&"star_shards")
+		message.emit(tr(&"STAR_SHARD_FOUND"))
 	_refresh()
 	return creature.data.pet_reward
 
@@ -90,7 +118,9 @@ func _refresh() -> void:
 		return
 	var d := creature.data
 	_name.text = creature.display_name()
-	if creature.rare:
+	if d.legendary:
+		_name.add_theme_color_override(&"font_color", ItemData.rarity_color(ItemData.Rarity.LEGENDARY).darkened(0.35))
+	elif creature.rare:
 		_name.add_theme_color_override(&"font_color", ItemData.rarity_color(ItemData.Rarity.RARE).darkened(0.35))
 	else:
 		_name.remove_theme_color_override(&"font_color")
@@ -99,6 +129,9 @@ func _refresh() -> void:
 	var item := Database.item(d.favorite_food)
 	_feed.text = tr(&"CREATURE_FEED") % (tr(item.name_key) if item else "?")
 	_feed.disabled = item == null or GameSession.inventory.count(d.favorite_food) == 0
+	var product := Database.item(d.product)
+	_collect.text = tr(&"CREATURE_COLLECT") % (tr(product.name_key) if product else "?")
+	_collect.visible = creature.has_product()
 
 
 func _now() -> float:

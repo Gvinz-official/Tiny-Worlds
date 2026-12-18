@@ -7,7 +7,7 @@ extends Resource
 @export var name_key: StringName
 @export var icon: Texture2D
 ## TerrainLayer.Type painted (NONE = eraser).
-@export_enum("Eraser:0", "Water:1", "Dirt path:2", "Stone path:3", "Planks:4") var terrain_type := 1
+@export_enum("Eraser:0", "Water:1", "Dirt path:2", "Stone path:3", "Planks:4", "Sand:5") var terrain_type := 1
 ## Side of the square in tiles (1 = free painting, 2-3 = pond stamps).
 @export_range(1, 5) var size := 1
 ## Price in leaves per painted tile (milestone 6).

@@ -181,10 +181,18 @@ func test_save_roundtrip() -> void:
 
 func test_species_data() -> void:
 	var all := Database.all_creatures()
-	assert_eq(all.size(), 6)
+	assert_eq(all.size(), 23)
+	var legends := 0
 	for s in all:
 		assert_eq(s.validate(), PackedStringArray(), String(s.id))
 		assert_true(Database.item(s.favorite_food) != null, "%s food" % s.id)
+		assert_true(s.product == &"" or Database.item(s.product) != null, "%s product" % s.id)
+		assert_true(s.rare_texture != null, "%s has a rare colouring" % s.id)
+		if s.legendary:
+			legends += 1
+	assert_eq(legends, 3)
+	assert_eq(all[0].id, &"butterfly", "album starts with the butterfly")
+	assert_true(all.back().legendary, "legends close the album")
 
 
 ## Advances a creature's own clock (it is not in a running scene tree loop).

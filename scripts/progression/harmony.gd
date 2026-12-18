@@ -13,6 +13,8 @@ extends RefCounted
 ## It may go down when things are removed; the island level never does.
 
 const SPECIES_POINTS := 20
+## A legendary species counts this much instead.
+const LEGENDARY_POINTS := 50
 const RARE_POINTS := 10
 const BIOME_POINTS := 15
 const PATH_POINTS := 5
@@ -24,9 +26,10 @@ const BIOMES := {
 	&"meadow": [&"meadow", 1.5, 6],
 	&"garden": [&"flowers", 2.0, 6],
 	&"hamlet": [&"home", 1.0, 6],
+	&"beach": [&"sand", 1.0, 6],
 }
 const POND_TILES := 4
-const BIOME_ORDER: Array[StringName] = [&"woods", &"meadow", &"garden", &"pond", &"hamlet"]
+const BIOME_ORDER: Array[StringName] = [&"woods", &"meadow", &"garden", &"pond", &"hamlet", &"beach"]
 const PATH_TYPES: Array[int] = [TerrainLayer.Type.PATH_DIRT, TerrainLayer.Type.PATH_STONE, TerrainLayer.Type.PATH_WOOD]
 
 
@@ -44,7 +47,7 @@ static func compute(objects: ObjectLayer, terrain: TerrainLayer, eco: EcologyMap
 	var species := {}
 	var rares := {}
 	for c in creatures:
-		species[c.data.id] = true
+		species[c.data.id] = LEGENDARY_POINTS if c.data.legendary else SPECIES_POINTS
 		if c.rare:
 			rares[c.data.id] = true
 	var copies := {}
@@ -62,7 +65,7 @@ static func compute(objects: ObjectLayer, terrain: TerrainLayer, eco: EcologyMap
 		if cells[cell] in PATH_TYPES:
 			path_kinds[cells[cell]] = true
 	var parts := {
-		"species": species.size() * SPECIES_POINTS,
+		"species": _sum(species.values()),
 		"rare": rares.size() * RARE_POINTS,
 		"biomes": biome_list.size() * BIOME_POINTS,
 		"variety": roundi(variety),
@@ -96,3 +99,10 @@ static func biomes_present(eco: EcologyMap, terrain: TerrainLayer, land: Array[V
 		elif int(counts.get(b, 0)) >= int(BIOMES[b][2]):
 			result.append(b)
 	return result
+
+
+static func _sum(values: Array) -> int:
+	var total := 0
+	for v: Variant in values:
+		total += int(v)
+	return total

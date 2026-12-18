@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TraderData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="TraderData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/trader_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/data/trader_offer.gd" id="2_offer"]
@@ -49,6 +49,15 @@ count_min = 1
 count_max = 1
 chance = 0.003
 
+[sub_resource type="Resource" id="offer_5"]
+script = ExtResource("2_offer")
+item = &"lure_star"
+currency = &"diamonds"
+price = 1
+count_min = 1
+count_max = 2
+chance = 0.35
+
 [resource]
 script = ExtResource("1_script")
 id = &"collector"
@@ -58,4 +67,4 @@ hint_key = &"TRADER_COLLECTOR_HINT"
 texture = ExtResource("3_tex")
 min_level = 4
 requires = {"species": 4}
-offers = Array[ExtResource("2_offer")]([SubResource("offer_0"), SubResource("offer_1"), SubResource("offer_2"), SubResource("offer_3"), SubResource("offer_4")])
+offers = Array[ExtResource("2_offer")]([SubResource("offer_0"), SubResource("offer_1"), SubResource("offer_2"), SubResource("offer_3"), SubResource("offer_4"), SubResource("offer_5")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievement_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"legendary_1"
+name_key = &"ACH_LEGENDARY_1"
+desc_key = &"ACH_LEGENDARY_1_DESC"
+stat = &"legendaries"
+goal = 1
+diamonds = 3
+stardust = 0
+secret = false
+order = 62

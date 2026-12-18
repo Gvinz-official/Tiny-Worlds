@@ -8,9 +8,9 @@ extends RefCounted
 
 signal cells_changed(cells: Array[Vector2i])
 
-enum Type { NONE, WATER, PATH_DIRT, PATH_STONE, PATH_WOOD }
+enum Type { NONE, WATER, PATH_DIRT, PATH_STONE, PATH_WOOD, SAND }
 
-const TYPE_COUNT := 5
+const TYPE_COUNT := 6
 
 var island: IslandState
 ## Set by the world after both layers exist.

@@ -171,10 +171,11 @@ func test_all_rewards_exist() -> void:
 		for d in entries:
 			assert_true(Wallet.is_currency(d.reward) or Database.item(d.reward) != null,
 				"%s drops unknown '%s'" % [def.id, d.reward])
-	assert_eq(Database.all_items().size(), 27)
+	assert_eq(Database.all_items().size(), 38)
 	for s in Database.all_creatures():
 		var lure := Database.item(s.lure)
 		assert_true(lure != null and lure.is_lure, "%s has a lure" % s.id)
-		assert_true(lure.buy_price > lure.sell_price, "%s: no profit from reselling" % s.lure)
+		# Shop lures cost more than they sell for; star lures come only from a trader.
+		assert_true(lure.buy_price == 0 or lure.buy_price > lure.sell_price, "%s: no profit from reselling" % s.lure)
 	assert_eq(Database.item(&"dev_hat").rarity, ItemData.Rarity.SECRET)
 	assert_true(Database.item(&"dev_hat").sell_price == 0)

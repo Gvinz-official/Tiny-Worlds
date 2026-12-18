@@ -106,6 +106,11 @@ def dirt_fill(c: Canvas, x: int, y: int) -> None:
     c.set(x, y, "cream" if (x * 7 + y * 3) % 11 == 0 else ("wood" if (x + y * 5) % 13 == 0 else "sand"))
 
 
+def sand_fill(c: Canvas, x: int, y: int) -> None:
+    h = (x * 7 + y * 13) % 17
+    c.set(x, y, "flower_pink" if h == 0 and x % 5 == 2 else ("sand" if h < 4 else "cream"))
+
+
 def stone_fill(c: Canvas, x: int, y: int) -> None:
     row = y // 5
     lx = (x + (3 if row % 2 == 0 else 0)) % 6
@@ -140,6 +145,7 @@ BRUSH_ICONS = {
     "path_dirt": lambda: swatch(dirt_fill),
     "path_stone": lambda: swatch(stone_fill),
     "path_wood": lambda: swatch(plank_fill),
+    "sand": lambda: swatch(sand_fill),
     "eraser": eraser,
 }
 

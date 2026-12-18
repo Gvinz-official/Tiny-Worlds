@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/sparrow.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/sparrow_rare.png" id="3_rare"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sparrow"
+name_key = &"CREATURE_SPARROW"
+desc_key = &"CREATURE_SPARROW_DESC"
+hint_key = &"CREATURE_SPARROW_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(10, 10)
+requires = {"forest": 1.0, "seeds": 2.0}
+activity = 0
+movement = 1
+speed = 22.0
+min_zone_tiles = 3
+tiles_per_creature = 6
+natural_per_zone = 2
+skittish = true
+glows = false
+favorite_food = &"berries"
+pet_reward = 1
+discover_reward = 4
+lure = &"lure_seed"
+rare_texture = ExtResource("3_rare")
+rare_name_key = &"CREATURE_SPARROW_RARE"
+rare_chance = 0.03
+rare_reward = 10
+min_level = 2
+legendary = false
+product = &"feather"
+product_seconds = 360.0
+album_order = 11

@@ -222,6 +222,13 @@ func stat(key: StringName) -> int:
 			return island_level
 		&"traders":
 			return traders_met.size()
+		&"legendaries":
+			var n := 0
+			for id: StringName in discovered:
+				var s := Database.creature(id)
+				if s and s.legendary:
+					n += 1
+			return n
 		&"biomes":
 			var b: Variant = harmony_parts.get("biome_list", [])
 			return (b as Array).size() if b is Array else 0

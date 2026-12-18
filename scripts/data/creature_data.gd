@@ -6,7 +6,8 @@ extends Resource
 ## such tiles; small ones (< min_zone_tiles) don't count.
 
 enum Activity { DAY, NIGHT, ANY }
-enum Movement { GROUND, AIR }
+## SWIM: lives on water tiles (ducks, fish), moves only over water.
+enum Movement { GROUND, AIR, SWIM }
 
 ## Sheet rows: idle, move, sleep, interact; FRAMES columns each, facing right.
 const ROWS := 4
@@ -47,6 +48,16 @@ const FRAMES := 4
 @export_range(0.0, 1.0, 0.001) var rare_chance := 0.03
 ## Stardust for meeting the rare colouring for the first time.
 @export var rare_reward := 10
+## Island level the species needs before it can come at all.
+@export_range(1, 10) var min_level := 1
+## Place in the album (lower first).
+@export var album_order := 100
+## Legendary: a final goal (gold frame in the album, more Harmony).
+@export var legendary := false
+## What each individual makes now and then (item id; empty = nothing) and
+## how many seconds of play that takes. Collected from its card.
+@export var product: StringName
+@export var product_seconds := 240.0
 
 ## A lure multiplies the chance of the rare colouring.
 const LURE_RARE_MULTIPLIER := 4.0

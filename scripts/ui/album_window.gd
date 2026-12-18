@@ -135,6 +135,16 @@ func _build() -> void:
 		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mark.add_child(gem)
 		cell.add_child(mark)
+		if species[i].legendary:
+			# Legends get a gold frame, seen or not: the album's final goals.
+			var frame := ReferenceRect.new()
+			frame.editor_only = false
+			frame.border_color = Palette.FLOWER_YELLOW
+			frame.border_width = 2.0
+			frame.position = Vector2(4, 4)
+			frame.size = CELL - Vector2(8, 8)
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_child(frame)
 		_grid.add_child(cell)
 		_cells.append(cell)
 		_rare_marks.append(mark)
@@ -238,7 +248,10 @@ static func recipe_text(s: CreatureData) -> String:
 	for tag: Variant in s.requires:
 		parts.append(TranslationServer.translate(tag_key(StringName(tag))) + " ×" + str(int(ceilf(float(s.requires[tag])))))
 	var when: StringName = [&"ALBUM_WHEN_DAY", &"ALBUM_WHEN_NIGHT", &"ALBUM_WHEN_ANY"][s.activity]
-	return TranslationServer.translate(&"ALBUM_RECIPE") % [", ".join(parts), TranslationServer.translate(when)]
+	var text := TranslationServer.translate(&"ALBUM_RECIPE") % [", ".join(parts), TranslationServer.translate(when)]
+	if s.min_level > 1:
+		text += TranslationServer.translate(&"ALBUM_MIN_LEVEL") % s.min_level
+	return text
 
 
 static func tag_key(tag: StringName) -> StringName:

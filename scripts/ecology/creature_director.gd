@@ -28,6 +28,9 @@ var island: IslandState
 var walkable: Callable
 ## (Vector2i) -> bool: is this tile free land for ground animals?
 var tile_free: Callable
+## (Vector2) -> bool / (Vector2i) -> bool: water for swimmers (ducks, fish).
+var swimmable: Callable
+var tile_water: Callable
 var player: Player
 ## Placed objects and their definitions: fliers sleep on them.
 var objects: ObjectLayer
@@ -52,6 +55,7 @@ func setup(map: EcologyMap, state: IslandState, species: Array[CreatureData], in
 	parent = into
 	_rng.randomize()
 	eco.changed.connect(mark_dirty)
+	GameSession.level_reached.connect(func(_l: LevelData) -> void: mark_dirty())
 	refresh_land()
 
 
@@ -93,6 +97,8 @@ func step() -> void:
 	_refresh_habitats()
 	_box_homeless()
 	_check_roosts()
+	for c in creatures():
+		c.grow_product(TICK)
 	for s in _species:
 		_maybe_spawn(s)
 
@@ -103,8 +109,29 @@ func _refresh_habitats() -> void:
 		return
 	_dirty = false
 	for s in _species:
-		_habitats[s.id] = Habitat.find(s, eco, _land,
-			Callable() if s.movement == CreatureData.Movement.AIR else tile_free)
+		if GameSession.island_level < s.min_level:
+			_habitats[s.id] = Habitat.new()       # not yet: the island is too young
+			continue
+		_habitats[s.id] = Habitat.find(s, eco, _land, _tile_rule(s))
+
+
+## Extra per-tile rule of a species' zone by how it moves.
+func _tile_rule(s: CreatureData) -> Callable:
+	match s.movement:
+		CreatureData.Movement.AIR:
+			return Callable()
+		CreatureData.Movement.SWIM:
+			return tile_water
+	return tile_free
+
+
+func _move_rule(s: CreatureData) -> Callable:
+	match s.movement:
+		CreatureData.Movement.AIR:
+			return Callable()
+		CreatureData.Movement.SWIM:
+			return swimmable
+	return walkable
 
 
 ## Land tiles of the island (refreshed when it grows).
@@ -173,9 +200,12 @@ func check_place(s: CreatureData, tile: Vector2i, extra: int = 0) -> Dictionary:
 	return {"place": Place.OK, "zone": zone, "missing": []}
 
 
-## Tags whose strength at [param tile] is below what [param s] needs.
+## Tags whose strength at [param tile] is below what [param s] needs
+## (a too-young island shows as the tag "level").
 func missing_at(s: CreatureData, tile: Vector2i) -> Array:
 	var result: Array = []
+	if GameSession.island_level < s.min_level:
+		result.append({"tag": &"level", "have": float(GameSession.island_level), "need": float(s.min_level)})
 	for tag: Variant in s.requires:
 		var need := float(s.requires[tag])
 		var have := eco.value(StringName(tag), tile)
@@ -256,7 +286,7 @@ func _zone_needing(s: CreatureData, h: Habitat) -> int:
 func spawn(s: CreatureData, at: Vector2, quiet: bool = false, rare: bool = false) -> Creature:
 	var c := Creature.new()
 	c.setup(s, at, rare)
-	c.walkable = walkable
+	c.walkable = _move_rule(s)
 	c.player = player
 	c.pick_target = _target_picker(c)
 	c.pick_roost = _roost_picker(c)
@@ -369,7 +399,10 @@ func load_array(data: Array) -> void:
 		var y: Variant = d.get("y")
 		if s == null or not (x is float or x is int) or not (y is float or y is int):
 			continue
-		spawn(s, Vector2(float(x), float(y)), true, d.get("rare", false) == true)
+		var c := spawn(s, Vector2(float(x), float(y)), true, d.get("rare", false) == true)
+		var p: Variant = d.get("product")
+		if (p is float or p is int) and s.product != &"":
+			c.product_left = clampf(float(p), 0.0, s.product_seconds)
 
 
 func _find(id: StringName) -> CreatureData:

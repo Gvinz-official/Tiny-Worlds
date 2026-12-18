@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/owl.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/owl_rare.png" id="3_rare"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"owl"
+name_key = &"CREATURE_OWL"
+desc_key = &"CREATURE_OWL_DESC"
+hint_key = &"CREATURE_OWL_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(16, 16)
+requires = {"old_tree": 1.0, "forest": 2.0}
+activity = 1
+movement = 1
+speed = 16.0
+min_zone_tiles = 3
+tiles_per_creature = 8
+natural_per_zone = 1
+skittish = false
+glows = false
+favorite_food = &"acorn"
+pet_reward = 3
+discover_reward = 10
+lure = &"lure_glow"
+rare_texture = ExtResource("3_rare")
+rare_name_key = &"CREATURE_OWL_RARE"
+rare_chance = 0.03
+rare_reward = 10
+min_level = 7
+legendary = false
+product = &"feather"
+product_seconds = 420.0
+album_order = 18

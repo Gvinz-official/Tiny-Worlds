@@ -10,6 +10,8 @@ var _parent: Node2D
 var _lookup: Callable
 var _sprites: Dictionary = {}     # uid -> Sprite2D
 var _cells: Dictionary = {}       # uid -> cell, for objects that connect
+var _lights: Dictionary = {}      # uid -> PointLight2D (lanterns, beacons...)
+var _night := false
 
 
 func _init(layer: ObjectLayer, parent: Node2D, def_lookup: Callable) -> void:
@@ -25,6 +27,13 @@ func _init(layer: ObjectLayer, parent: Node2D, def_lookup: Callable) -> void:
 
 func sprite_of(uid: int) -> Sprite2D:
 	return _sprites.get(uid) as Sprite2D
+
+
+## Lanterns, beacons and glowing mushrooms shine only at night.
+func set_night(night: bool) -> void:
+	_night = night
+	for uid: int in _lights:
+		(_lights[uid] as PointLight2D).enabled = night
 
 
 func set_hidden(uid: int, hidden: bool) -> void:
@@ -73,6 +82,18 @@ func _on_added(obj: PlacedObject) -> void:
 	configure(sprite, def, obj.cell, obj.rotation, obj.variant, _mask_of(def, obj.cell))
 	_parent.add_child(sprite)
 	_sprites[obj.uid] = sprite
+	var glow := float(def.eco_tags.get("light", 0.0))
+	if glow > 0.0:
+		var light := PointLight2D.new()
+		light.texture = Creature._glow_texture()
+		light.color = Palette.FLOWER_YELLOW
+		light.texture_scale = 1.2 + glow * 0.8
+		light.energy = 0.9
+		light.enabled = _night
+		var frame := def.frame_size()
+		light.position = Vector2(0, -frame.y * 0.7)
+		sprite.add_child(light)
+		_lights[obj.uid] = light
 	if def.connects:
 		_cells[obj.uid] = obj.cell
 		_refresh_around(obj.cell)
@@ -82,6 +103,7 @@ func _on_removed(obj: PlacedObject) -> void:
 	var sprite := sprite_of(obj.uid)
 	if sprite:
 		_sprites.erase(obj.uid)
+		_lights.erase(obj.uid)
 		sprite.queue_free()
 	if _cells.has(obj.uid):
 		_cells.erase(obj.uid)

@@ -561,3 +561,125 @@ TUT_SKIP,Пропустить,Skip
 TUT_SKIP_SURE,Точно?,Sure?
 TUT_SKIPPED,"Хорошо, дальше сам! Иногда я буду заглядывать с подсказкой.","All right, off you go! I'll drop by with a hint now and then."
 SPIRIT_HINT,Шёпот духа: «%s»,The spirit whispers: “%s”
+CREATURE_LADYBUG,Божья коровка,Ladybug
+CREATURE_LADYBUG_DESC,Ползает по листьям в саду и считает свои пятнышки.,Crawls over garden leaves counting its spots.
+CREATURE_LADYBUG_HINT,"Ищет цветы там, где за ними ухаживают.",Looks for flowers someone takes care of.
+CREATURE_LADYBUG_RARE,Золотая коровка,Golden ladybug
+CREATURE_DRAGONFLY,Стрекоза,Dragonfly
+CREATURE_DRAGONFLY_DESC,Мелькает над водой быстрее ветра.,Darts over the water faster than the wind.
+CREATURE_DRAGONFLY_HINT,"Любит, когда у сырой воды растут цветы.",Likes flowers growing by damp water.
+CREATURE_DRAGONFLY_RARE,Огненная стрекоза,Fire dragonfly
+CREATURE_SPARROW,Воробей,Sparrow
+CREATURE_SPARROW_DESC,"Шумный и весёлый. Роняет перья, когда чистится.",Noisy and cheerful. Drops feathers when preening.
+CREATURE_SPARROW_HINT,Где деревья и много семечек — там и он.,"Where there are trees and plenty of seeds, there it is."
+CREATURE_SPARROW_RARE,Голубой воробей,Blue sparrow
+CREATURE_DUCK,Утка,Duck
+CREATURE_DUCK_DESC,Важно плавает по пруду и иногда ныряет.,"Paddles proudly round the pond, sometimes diving."
+CREATURE_DUCK_HINT,Ей нужна вода и немного кувшинок.,Needs water and a few lilies.
+CREATURE_DUCK_RARE,Бурая утка,Brown duck
+CREATURE_FISH,Рыбка,Fish
+CREATURE_FISH_DESC,"Иногда выпрыгивает из воды, чтобы посмотреть на остров.",Sometimes jumps out to take a look at the island.
+CREATURE_FISH_HINT,Живёт только в настоящем большом пруду.,Lives only in a really big pond.
+CREATURE_FISH_RARE,Серебряная рыбка,Silver fish
+CREATURE_SNAIL,Улитка,Snail
+CREATURE_SNAIL_DESC,Не торопится. Совсем никогда.,In no hurry. Ever.
+CREATURE_SNAIL_HINT,"Сыро, тенисто и пахнет грибами.","Damp, shady and smells of mushrooms."
+CREATURE_SNAIL_RARE,Сиреневая улитка,Lilac snail
+CREATURE_HEDGEHOG,Ёжик,Hedgehog
+CREATURE_HEDGEHOG_DESC,Ночью шуршит в кустах и собирает грибы.,Rustles in the bushes at night gathering mushrooms.
+CREATURE_HEDGEHOG_HINT,"Ночью в лесу, где есть кусты и грибы.","At night in the woods, among bushes and mushrooms."
+CREATURE_HEDGEHOG_RARE,Белый ёжик,White hedgehog
+CREATURE_VOLE,Полёвка,Vole
+CREATURE_VOLE_DESC,Крошечная хозяйка луга с запасом семечек.,A tiny meadow keeper with a stash of seeds.
+CREATURE_VOLE_HINT,Высокая трава и семена неподалёку.,Tall grass with seeds nearby.
+CREATURE_VOLE_RARE,Серая полёвка,Grey vole
+CREATURE_TURTLE,Черепаха,Turtle
+CREATURE_TURTLE_DESC,Греется на песке и медленно идёт к воде.,Basks on the sand and slowly heads to the water.
+CREATURE_TURTLE_HINT,Тёплый песок у самой воды.,Warm sand right by the water.
+CREATURE_TURTLE_RARE,Золотая черепаха,Golden turtle
+CREATURE_CRAB,Краб,Crab
+CREATURE_CRAB_DESC,Ходит боком и прячет ракушки.,Walks sideways and hides shells.
+CREATURE_CRAB_HINT,Песок и камни — вот его берег.,Sand and stones make its shore.
+CREATURE_CRAB_RARE,Синий краб,Blue crab
+CREATURE_CAT,Кот,Cat
+CREATURE_CAT_DESC,"Приходит туда, где живут люди, и спит на солнце.",Comes where people live and naps in the sun.
+CREATURE_CAT_HINT,Тянется к уютным домам.,Drawn to cosy homes.
+CREATURE_CAT_RARE,Рыжий кот,Ginger cat
+CREATURE_CHICKEN,Курица,Chicken
+CREATURE_CHICKEN_DESC,"Кудахчет, клюёт и несёт яйца.","Clucks, pecks and lays eggs."
+CREATURE_CHICKEN_HINT,Ей нужен свой дом и огород рядом.,Needs a home of its own and a garden nearby.
+CREATURE_CHICKEN_RARE,Пёстрая курица,Speckled hen
+CREATURE_FOX,Лиса,Fox
+CREATURE_FOX_DESC,"Хитрая и пугливая. Выходит, когда темнеет.",Sly and shy. Comes out when it gets dark.
+CREATURE_FOX_HINT,"Большой лес рядом с лугом, но только ночью.","Big woods next to a meadow, but only at night."
+CREATURE_FOX_RARE,Снежная лиса,Snow fox
+CREATURE_OWL,Сова,Owl
+CREATURE_OWL_DESC,Ухает в темноте и всё видит.,Hoots in the dark and sees everything.
+CREATURE_OWL_HINT,"Ночью в лесу, где растёт очень старое дерево.",At night in woods with a very old tree.
+CREATURE_OWL_RARE,Полярная сова,Snowy owl
+CREATURE_MOON_DEER,Лунный олень,Moon deer
+CREATURE_MOON_DEER_DESC,"Легенда острова. Его рога светятся, как луна.",A legend of the island. Its antlers glow like the moon.
+CREATURE_MOON_DEER_HINT,"Лес, луг и свет в темноте. И остров, который многое повидал.","Woods, meadow and light in the dark. And an island that has seen a lot."
+CREATURE_MOON_DEER_RARE,Солнечный олень,Sun deer
+CREATURE_STAR_MOTH,Звёздный мотылёк,Star moth
+CREATURE_STAR_MOTH_DESC,Легенда. На его крыльях — карта звёзд.,A legend. A star map on its wings.
+CREATURE_STAR_MOTH_HINT,"Цветы, лес и свет. Прилетает только к очень взрослому острову.","Flowers, woods and light. Comes only to a grown-up island."
+CREATURE_STAR_MOTH_RARE,Морской мотылёк,Sea moth
+CREATURE_SKY_WHALE,Небесный кит,Sky whale
+CREATURE_SKY_WHALE_DESC,Величайшая легенда. Плывёт по небу над островом.,The greatest legend. Swims through the sky above the island.
+CREATURE_SKY_WHALE_HINT,"Яркий маяк, цветы и вода. Ждёт, пока остров станет совсем большим.","A bright beacon, flowers and water. Waits until the island is fully grown."
+CREATURE_SKY_WHALE_RARE,Закатный кит,Sunset whale
+ITEM_HONEY,Мёд,Honey
+ITEM_HONEY_DESC,Сладкий мёд от пчёл острова.,Sweet honey from the island's bees.
+ITEM_GLOW_POLLEN,Светящаяся пыльца,Glow pollen
+ITEM_GLOW_POLLEN_DESC,Тёплый свет в баночке. Собрана светлячками.,"Warm light in a jar, gathered by fireflies."
+ITEM_FEATHER,Перо,Feather
+ITEM_FEATHER_DESC,Лёгкое пёрышко. Пригодится для заказов.,A light feather. Useful for orders.
+ITEM_SHELL,Ракушка,Shell
+ITEM_SHELL_DESC,Розовая ракушка с берега.,A pink shell from the shore.
+ITEM_EGG,Яйцо,Egg
+ITEM_EGG_DESC,Свежее яйцо из курятника.,A fresh egg from the coop.
+ITEM_STAR_SHARD,Осколок звезды,Star shard
+ITEM_STAR_SHARD_DESC,Секрет. Его оставляют легенды — почти никогда. Получить почти невозможно.,"Secret. Left by legends, almost never. Nearly impossible to get."
+ITEM_LURE_SEED,Мешочек семян,Seed lure
+ITEM_LURE_SEED_DESC,"Зовёт птиц, полёвок и кур.","Calls birds, voles and hens."
+ITEM_LURE_SHELL,Ракушечная приманка,Shell lure
+ITEM_LURE_SHELL_DESC,Зовёт обитателей пляжа.,Calls beach dwellers.
+ITEM_LURE_MOSS,Мох с грибком,Moss lure
+ITEM_LURE_MOSS_DESC,Сырой мох. Зовёт улиток и ёжиков.,Damp moss. Calls snails and hedgehogs.
+ITEM_LURE_TREAT,Миска лакомства,Treat bowl
+ITEM_LURE_TREAT_DESC,Зовёт котов и лис.,Calls cats and foxes.
+ITEM_LURE_STAR,Звёздная приманка,Star lure
+ITEM_LURE_STAR_DESC,Зовёт легенд острова. Продаёт только коллекционер.,Calls the island's legends. Only the collector sells it.
+OBJ_MUSHROOMS,Грибы,Mushrooms
+OBJ_GARDEN_BED,Грядка,Garden bed
+OBJ_FEEDER,Кормушка,Bird feeder
+OBJ_TULIPS,Тюльпаны,Tulips
+OBJ_BIRCH,Берёза,Birch
+OBJ_COOP,Курятник,Chicken coop
+OBJ_OLD_OAK,Старый дуб,Old oak
+OBJ_STONE_LANTERN,Каменный фонарь,Stone lantern
+OBJ_GAZEBO,Беседка,Gazebo
+OBJ_WINDMILL,Мельница,Windmill
+OBJ_STAR_BEACON,Звёздный маяк,Star beacon
+BRUSH_SAND,Песок,Sand
+TAG_SAND,песок,sand
+TAG_MUSHROOM,грибы,mushrooms
+TAG_COOP,курятник,coop
+TAG_OLD_TREE,старое дерево,old tree
+TAG_LEVEL,уровень острова,island level
+BIOME_BEACH,пляж,beach
+ALBUM_MIN_LEVEL, Уровень острова: %d+., Island level %d+.
+CREATURE_COLLECT,Собрать: %s,Collect: %s
+CREATURE_COLLECTED,В сумке: %s,Into the bag: %s
+STAR_SHARD_FOUND,Легенда оставила осколок звезды!,The legend left a star shard!
+ACH_COLLECTED_10,Первые дары,First gifts
+ACH_COLLECTED_10_DESC,Собрать продукцию у существ %d раз,Collect from creatures %d times
+ACH_COLLECTED_100,Добрые соседи,Good neighbours
+ACH_COLLECTED_100_DESC,Собрать продукцию у существ %d раз,Collect from creatures %d times
+ACH_LEGENDARY_1,Живая легенда,A living legend
+ACH_LEGENDARY_1_DESC,Встретить %d легендарное существо,Meet %d legendary creature
+ACH_LEGENDARY_3,Остров легенд,Island of legends
+ACH_LEGENDARY_3_DESC,Встретить всех легендарных существ (%d),Meet all legendary creatures (%d)
+ACH_SECRET_STAR,Звёздная пыль на ладони,Stardust in hand
+ACH_SECRET_STAR_DESC,Найти осколок звезды,Find a star shard

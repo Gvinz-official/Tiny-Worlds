@@ -29,3 +29,6 @@ rare_texture = ExtResource("3_rare")
 rare_name_key = &"CREATURE_BUTTERFLY_RARE"
 rare_chance = 0.03
 rare_reward = 10
+product = &""
+product_seconds = 240.0
+album_order = 1
