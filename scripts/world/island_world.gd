@@ -217,6 +217,12 @@ func _setup_progression() -> void:
 	$HUD.add_child(_harmony_hud)
 	_level_up.name = &"LevelUp"
 	add_child(_level_up)
+	if OS.is_debug_build():
+		# Developer mode (F12): only ever created in debug builds.
+		var dev := DevTools.new()
+		dev.name = &"DevTools"
+		dev.world = self
+		add_child(dev)
 	GameSession.level_reached.connect(_on_level_reached)
 	_progress.name = &"Progression"
 	add_child(_progress)

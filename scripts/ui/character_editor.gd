@@ -182,10 +182,16 @@ func _build() -> void:
 		grid.add_child(_small_button("<", step.bind(option, -1)))
 		var value_box := HBoxContainer.new()
 		value_box.custom_minimum_size = Vector2(128, 0)
+		# A dark frame keeps light colours (cream = the panel) visible.
+		var frame := ColorRect.new()
+		frame.color = Palette.UI_DARK
+		frame.custom_minimum_size = Vector2(12, 12)
+		frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		value_box.add_child(frame)
 		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(10, 10)
-		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		value_box.add_child(swatch)
+		swatch.position = Vector2.ONE
+		swatch.size = Vector2(10, 10)
+		frame.add_child(swatch)
 		_swatches[option] = swatch
 		var value := _label("")
 		value_box.add_child(value)
@@ -252,13 +258,14 @@ func _refresh() -> void:
 		var current := String(look.get(option))
 		var label: Label = _values[option]
 		var swatch: ColorRect = _swatches[option]
-		swatch.visible = false
+		var frame := swatch.get_parent() as ColorRect
+		frame.visible = false
 		match option:
 			&"gender":
 				label.text = tr(&"EDITOR_FEMALE") if current == "f" else tr(&"EDITOR_MALE")
 			&"skin", &"hair_color", &"outfit_color":
 				var group := "skin" if option == &"skin" else ("hair" if option == &"hair_color" else "outfit")
-				swatch.visible = true
+				frame.visible = true
 				swatch.color = Color((Palette.RAMPS[group][current] as Array)[1])
 				label.text = "%d / %d" % [list.find(current) + 1, list.size()]
 			&"hat":
