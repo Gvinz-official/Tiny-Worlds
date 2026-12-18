@@ -33,6 +33,8 @@ var _pending_slot := 0
 
 func _ready() -> void:
 	_island_base_y = _island.position.y
+	Audio.play_music(&"day")
+	Audio.play_ambience(&"")
 	Events.locale_changed.connect(_on_locale_changed)
 	_slots.slot_chosen.connect(_on_slot_chosen)
 	_slots.closed.connect(func() -> void: _menu.visible = true)

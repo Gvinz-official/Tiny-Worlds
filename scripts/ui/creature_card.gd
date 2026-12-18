@@ -61,6 +61,7 @@ func collect() -> bool:
 	var id := creature.take_product()
 	GameSession.grant([{"reward": id, "amount": 1}])
 	GameSession.count(&"collected")
+	Audio.sfx(&"harvest", 1.15)
 	creature.cheer()
 	var item := Database.item(id)
 	message.emit(tr(&"CREATURE_COLLECTED") % (tr(item.name_key) if item else String(id)))
@@ -83,6 +84,7 @@ func pet() -> int:
 	GameSession.add_friendship(creature.data.id, 1)
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward)
 	GameSession.count(&"petted")
+	Audio.sfx(&"pet")
 	if creature.data.activity == CreatureData.Activity.NIGHT:
 		GameSession.count(&"night_pets")
 	creature.cheer()
@@ -106,6 +108,7 @@ func feed() -> bool:
 		return false
 	GameSession.add_friendship(creature.data.id, FEED_FRIENDSHIP)
 	GameSession.count(&"fed")
+	Audio.sfx(&"pet", 0.9)
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward * 2)
 	creature.cheer()
 	message.emit(tr(&"CREATURE_HAPPY") % [creature.display_name(), creature.data.pet_reward * 2])

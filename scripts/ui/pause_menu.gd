@@ -47,6 +47,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	Audio.sfx(&"ui_open")
 	visible = true
 	get_tree().paused = true
 	_status.text = _slot_text()

@@ -25,6 +25,7 @@ Settings="*res://scripts/autoload/settings.gd"
 Database="*res://scripts/autoload/database.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 GameSession="*res://scripts/autoload/game_session.gd"
+Audio="*res://scripts/autoload/audio.gd"
 
 [debug]
 

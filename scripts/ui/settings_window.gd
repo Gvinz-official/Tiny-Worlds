@@ -28,6 +28,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	Audio.sfx(&"ui_open")
 	visible = true
 	_waiting = &""
 	_status.text = ""

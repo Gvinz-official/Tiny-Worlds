@@ -34,6 +34,7 @@ func _ready() -> void:
 
 
 func open(author: String) -> void:
+	Audio.sfx(&"ui_open")
 	_text.text = tr(&"CREDITS_TEXT") % author
 	visible = true
 

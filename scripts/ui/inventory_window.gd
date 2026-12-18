@@ -81,6 +81,7 @@ func _build_extras() -> void:
 
 
 func open(tab: Tab = Tab.ITEMS) -> void:
+	Audio.sfx(&"ui_open")
 	_tab = tab
 	visible = true
 	get_tree().paused = true
@@ -215,6 +216,7 @@ func _sell(all: bool) -> void:
 		return
 	var earned := GameSession.sell_from_slot(_selected, int(s["count"]) if all else 1)
 	if earned > 0:
+		Audio.sfx(&"coins")
 		_status.text = tr(&"BAG_SOLD") % earned
 
 

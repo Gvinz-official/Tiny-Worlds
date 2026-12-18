@@ -34,6 +34,7 @@ func _ready() -> void:
 
 
 func open(quests_tab: bool = true) -> void:
+	Audio.sfx(&"ui_open")
 	visible = true
 	get_tree().paused = true
 	_status.text = ""
@@ -313,6 +314,7 @@ func _ach_row(a: AchievementData) -> Control:
 
 func _on_turn_in(i: int) -> void:
 	var rewards := GameSession.complete_quest(i)
+	Audio.sfx(&"quest" if not rewards.is_empty() else &"error")
 	_status.text = tr(&"QUEST_DONE") % rewards_text(rewards) if not rewards.is_empty() else tr(&"QUEST_NOT_ENOUGH")
 
 

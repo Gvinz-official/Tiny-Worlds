@@ -43,6 +43,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	Audio.sfx(&"ui_open")
 	visible = true
 	get_tree().paused = true
 	_status.text = ""
@@ -269,6 +270,7 @@ func _on_bulb() -> void:
 func _on_buy() -> void:
 	var s := Database.all_creatures()[_selected]
 	if GameSession.buy(s.lure):
+		Audio.sfx(&"coins")
 		_status.text = tr(&"ALBUM_BOUGHT") % tr(Database.item(s.lure).name_key)
 	elif GameSession.inventory.space_for(s.lure) < 1:
 		_status.text = tr(&"BAG_FULL")

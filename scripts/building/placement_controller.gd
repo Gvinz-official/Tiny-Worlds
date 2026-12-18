@@ -263,7 +263,7 @@ func _place_at_ghost(report_failure: bool) -> void:
 		return
 	if _ghost_result != ObjectLayer.Result.OK:
 		if report_failure:
-			message.emit(_fail_text(_ghost_result))
+			_fail(_fail_text(_ghost_result))
 		return
 	var rot := _rotation_of(_selected, _look)
 	var variant := 0 if _selected.is_rotatable() else _look
@@ -276,8 +276,9 @@ func _place_at_ghost(report_failure: bool) -> void:
 	var result := history.run(command, layer)
 	if result == ObjectLayer.Result.OK:
 		GameSession.count(&"built")
+		Audio.sfx(&"place")
 	elif report_failure:
-		message.emit(_fail_text(result))
+		_fail(_fail_text(result))
 
 
 func _paint_brush(cell: Vector2i, report_failure: bool) -> void:
@@ -285,8 +286,10 @@ func _paint_brush(cell: Vector2i, report_failure: bool) -> void:
 	if _stroke == null:
 		_stroke = TerrainStroke.new(layer.terrain, _brush, _wallet())
 	var result := _stroke.paint(cell)
+	if result == ObjectLayer.Result.OK:
+		Audio.sfx(&"paint")
 	if report_failure and result != ObjectLayer.Result.OK and result != ObjectLayer.Result.NOTHING_TO_DO:
-		message.emit(_fail_text(result))
+		_fail(_fail_text(result))
 
 
 ## Records the finished stroke as one undo step.
@@ -321,7 +324,7 @@ func _finish_drag() -> void:
 	if changed:
 		var result := history.run(CommandHistory.ChangeCommand.new(_drag, moved), layer)
 		if result != ObjectLayer.Result.OK:
-			message.emit(_fail_text(result))
+			_fail(_fail_text(result))
 	view.set_hidden(_drag.uid, false)
 	_drag = null
 
@@ -343,7 +346,7 @@ func _cycle_object(uid: int) -> void:
 		changed.variant = (obj.variant + 1) % def.frames
 	var result := history.run(CommandHistory.ChangeCommand.new(obj, changed), layer)
 	if result != ObjectLayer.Result.OK:
-		message.emit(_fail_text(result))
+		_fail(_fail_text(result))
 
 
 func _start_delete(uid: int) -> void:
@@ -372,7 +375,10 @@ func confirm_remove(uid: int) -> void:
 			command.leaves = 0
 			command.item = def.id
 			command.items = 1
-		if history.run(command, layer) == ObjectLayer.Result.OK and command.leaves > 0:
+		var removed := history.run(command, layer) == ObjectLayer.Result.OK
+		if removed:
+			Audio.sfx(&"remove")
+		if removed and command.leaves > 0:
 			message.emit(tr(&"BUILD_REFUND") % command.leaves)
 	_hover_uid = 0
 
@@ -383,12 +389,17 @@ func _report_history(result: ObjectLayer.Result, empty_key: StringName) -> void:
 	elif result == ObjectLayer.Result.NO_MONEY:
 		message.emit(tr(&"NOT_ENOUGH") % tr(&"CUR_LEAVES"))
 	elif result == ObjectLayer.Result.NO_ITEM or result == ObjectLayer.Result.BAG_FULL:
-		message.emit(_fail_text(result))
+		_fail(_fail_text(result))
 	elif result != ObjectLayer.Result.OK:
 		message.emit(tr(&"BUILD_UNDO_BLOCKED"))
 
 
 # --- helpers -------------------------------------------------------------------
+
+func _fail(text: String) -> void:
+	Audio.sfx(&"error")
+	message.emit(text)
+
 
 func _update_ghost(def: PlaceableData, cell: Vector2i, look: int, ignore_uid: int, show: bool) -> void:
 	var rot := _rotation_of(def, look)

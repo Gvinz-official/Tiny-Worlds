@@ -179,9 +179,11 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_setup_tutorial()
 	_setup_wardrobe()
 	_objects_view.set_night(_day_night.is_night())
+	_update_soundtrack()
 	Events.time_phase_changed.connect(func(_p: int) -> void:
 		_director.night = _day_night.is_night()
-		_objects_view.set_night(_day_night.is_night()))
+		_objects_view.set_night(_day_night.is_night())
+		_update_soundtrack())
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
 
@@ -238,6 +240,13 @@ func _setup_goals(is_new: bool) -> void:
 	_progress.refresh()
 	if not is_new:
 		_goals.hand_out_offline()
+
+
+## Day or night music and ambience (cross-faded by Audio).
+func _update_soundtrack() -> void:
+	var id: StringName = &"night" if _day_night.is_night() else &"day"
+	Audio.play_music(id)
+	Audio.play_ambience(id)
 
 
 ## The island spirit: first lessons, then creature hints.

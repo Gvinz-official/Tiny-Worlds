@@ -161,6 +161,7 @@ func buy(i: int) -> bool:
 	if not GameSession.buy_from_trader(line["item"], {line["currency"]: int(line["price"])}):
 		return false
 	line["count"] = int(line["count"]) - 1
+	Audio.sfx(&"coins")
 	return true
 
 
