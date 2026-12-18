@@ -14,6 +14,11 @@ var cycle: DayNightCycle
 var _accum := REFRESH_SECONDS
 
 
+func _ready() -> void:
+	# Keeps showing the time while a window pauses the island.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func _process(delta: float) -> void:
 	_accum += delta
 	if _accum < REFRESH_SECONDS or cycle == null:

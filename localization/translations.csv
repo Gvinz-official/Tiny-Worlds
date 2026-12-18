@@ -3,7 +3,6 @@ GAME_TITLE,Tiny Worlds,Tiny Worlds
 GAME_SUBTITLE,Маленький остров,Little Island
 BOOT_LANGUAGE_HINT,L — сменить язык,L — change language
 BOOT_BUILD_INFO,Версия %s,Version %s
-BOOT_PRESS_ANY_KEY,Нажми любую клавишу,Press any key
 HUD_DAY,День %d,Day %d
 HUD_MODE_WALK,Прогулка,Walking
 HUD_MODE_BUILD,Стройка,Building
@@ -429,3 +428,113 @@ SHOP_BOUGHT,Куплено: %s,Bought: %s
 SHOP_CANT,Не хватает денег или места в сумке,Not enough money or bag space
 SHOP_LEAVES_AT,Уйдёт завтра утром,Leaves tomorrow morning
 SHOP_RARE,редкость!,rare find!
+ITEM_HAT_STRAW,Соломенная шляпа,Straw hat
+ITEM_HAT_STRAW_DESC,Лёгкая шляпа для солнечных дней.,A light hat for sunny days.
+ITEM_HAT_BOW,Бантик,Hair bow
+ITEM_HAT_BOW_DESC,Нарядный розовый бант.,A pretty pink bow.
+ITEM_HAT_BEANIE,Шапочка,Beanie
+ITEM_HAT_BEANIE_DESC,Тёплая вязаная шапка с помпоном.,A warm knitted hat with a pompom.
+ITEM_HAT_FLOWER_CROWN,Венок,Flower crown
+ITEM_HAT_FLOWER_CROWN_DESC,Сплетён из цветов с лучших лугов.,Woven from flowers of the finest meadows.
+ITEM_HAT_WIZARD,Колпак мага,Wizard hat
+ITEM_HAT_WIZARD_DESC,"Говорят, в нём лучше видны звёзды.",They say stars look brighter in it.
+TRADER_TAILOR,Портниха,Tailor
+TRADER_TAILOR_GREET,"Какой славный остров! А наряд к нему подберём? Примерь, не стесняйся.",What a lovely island! Shall we find an outfit to match? Try something on.
+TRADER_TAILOR_HINT,"Заглядывает туда, где живут хотя бы три вида существ",Drops by where at least three kinds of creatures live
+ITEM_HAT_HINT,Надевается в гардеробе (Esc → Гардероб),Worn from the wardrobe (Esc → Wardrobe)
+EDITOR_TITLE_NEW,Новый остров: кто будет о нём заботиться?,A new island: who will look after it?
+EDITOR_TITLE_WARDROBE,Гардероб,Wardrobe
+EDITOR_START,Начать!,Start!
+EDITOR_DONE,Готово,Done
+EDITOR_CANCEL,Отмена,Cancel
+EDITOR_RANDOM,Случайно,Random
+EDITOR_GENDER,Пол,Body
+EDITOR_SKIN,Кожа,Skin
+EDITOR_HAIR_STYLE,Причёска,Hairstyle
+EDITOR_HAIR_COLOR,Цвет волос,Hair colour
+EDITOR_OUTFIT_STYLE,Наряд,Outfit
+EDITOR_OUTFIT_COLOR,Цвет наряда,Outfit colour
+EDITOR_HAT,Головной убор,Hat
+EDITOR_FEMALE,Женский,Female
+EDITOR_MALE,Мужской,Male
+EDITOR_NO_HAT,Нет,None
+EDITOR_NAME,Название острова:,Island name:
+EDITOR_NAME_DEFAULT,Мой островок,My little island
+HAIR_STYLE_SHORT,Короткая,Short
+HAIR_STYLE_SPIKY,Ёжик,Spiky
+HAIR_STYLE_BOB,Каре,Bob
+HAIR_STYLE_LONG,Длинные,Long
+HAIR_STYLE_PONYTAIL,Хвостик,Ponytail
+HAIR_STYLE_CURLY,Кудри,Curly
+OUTFIT_STYLE_TUNIC,Туника,Tunic
+OUTFIT_STYLE_DRESS,Платье,Dress
+OUTFIT_STYLE_OVERALLS,Комбинезон,Overalls
+OUTFIT_STYLE_HOODIE,Худи,Hoodie
+HAT_STRAW,Соломенная шляпа,Straw hat
+HAT_FLOWER_CROWN,Венок,Flower crown
+HAT_BEANIE,Шапочка,Beanie
+HAT_BOW,Бантик,Hair bow
+HAT_WIZARD,Колпак мага,Wizard hat
+HAT_DEV_CAP,Кепка разработчика,Developer cap
+PAUSE_WARDROBE,Гардероб,Wardrobe
+PAUSE_SETTINGS,Настройки,Settings
+SLOT_NAMED,%s (слот %d),%s (slot %d)
+SET_TITLE,Настройки,Settings
+SET_TAB_SCREEN,Экран,Screen
+SET_TAB_SOUND,Звук,Sound
+SET_TAB_GAME,Игра,Game
+SET_TAB_CONTROLS,Управление,Controls
+SET_WINDOW_MODE,Режим окна,Window mode
+SET_WINDOWED,Окно,Windowed
+SET_FULLSCREEN,Полный экран,Fullscreen
+SET_BORDERLESS,Окно без рамки,Borderless
+SET_SCALE,Масштаб окна,Window scale
+SET_VSYNC,Вертикальная синхронизация,V-Sync
+SET_FPS,Ограничение FPS,FPS limit
+SET_FPS_NONE,Без ограничения,Unlimited
+SET_VOLUME_MASTER,Общая громкость,Master volume
+SET_VOLUME_MUSIC,Музыка,Music
+SET_VOLUME_SFX,Звуки,Sound effects
+SET_VOLUME_AMBIENCE,Звуки природы,Ambience
+SET_LANGUAGE,Язык,Language
+SET_TEXT_SPEED,Скорость текста,Text speed
+SET_SHOW_HINTS,Подсказки,Hints
+SET_CONFIRM_DELETE,Спрашивать перед удалением редкого,Confirm removing rare things
+SET_PRESS_KEY,Нажмите клавишу (Esc — отмена),Press a key (Esc to cancel)
+SET_KEY_SWAPPED,Клавиши поменялись местами с «%s»,"Keys swapped with ""%s"""
+SET_RESET_KEYS,Вернуть клавиши по умолчанию,Reset keys to default
+ACTION_MOVE_UP,Вверх,Up
+ACTION_MOVE_DOWN,Вниз,Down
+ACTION_MOVE_LEFT,Влево,Left
+ACTION_MOVE_RIGHT,Вправо,Right
+ACTION_RUN,Бег,Run
+ACTION_INTERACT,Действие,Interact
+ACTION_TOGGLE_BUILD_MODE,Режим стройки,Build mode
+ACTION_INVENTORY,Сумка,Bag
+ACTION_ALBUM,Альбом,Album
+ACTION_QUESTS,Доска объявлений,Notice board
+ACTION_BUILD_ROTATE,Повернуть / вид,Rotate / look
+ACTION_BUILD_DELETE,Убрать объект,Remove object
+MENU_PLAY,Играть,Play
+MENU_SETTINGS,Настройки,Settings
+MENU_CREDITS,Титры,Credits
+MENU_SUPPORT,Поддержать проект,Support the project
+MENU_QUIT,Выход,Quit
+MENU_SUPPORT_SOON,Ссылка на поддержку появится в релизе. Спасибо!,The support link comes with the release. Thank you!
+CREDITS_TEXT,"Tiny Worlds: Маленький остров
+
+Автор: %s
+Код и пиксель-арт созданы вместе с Claude (Anthropic)
+
+Движок: Godot Engine (MIT)
+Шрифт: Fusion Pixel Font © TakWolf (SIL OFL 1.1)
+
+Спасибо, что заботишься об острове!","Tiny Worlds: Little Island
+
+Author: %s
+Code and pixel art made together with Claude (Anthropic)
+
+Engine: Godot Engine (MIT)
+Font: Fusion Pixel Font © TakWolf (SIL OFL 1.1)
+
+Thank you for looking after the island!"

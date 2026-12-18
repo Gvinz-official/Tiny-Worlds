@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="TraderData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/trader_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/trader_offer.gd" id="2_offer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/traders/tailor.png" id="3_tex"]
+
+[sub_resource type="Resource" id="offer_0"]
+script = ExtResource("2_offer")
+item = &"hat_straw"
+currency = &"leaves"
+price = 120
+count_min = 1
+count_max = 1
+chance = 1.0
+
+[sub_resource type="Resource" id="offer_1"]
+script = ExtResource("2_offer")
+item = &"hat_bow"
+currency = &"leaves"
+price = 150
+count_min = 1
+count_max = 1
+chance = 0.8
+
+[sub_resource type="Resource" id="offer_2"]
+script = ExtResource("2_offer")
+item = &"hat_beanie"
+currency = &"leaves"
+price = 180
+count_min = 1
+count_max = 1
+chance = 0.7
+
+[sub_resource type="Resource" id="offer_3"]
+script = ExtResource("2_offer")
+item = &"hat_flower_crown"
+currency = &"stardust"
+price = 15
+count_min = 1
+count_max = 1
+chance = 0.35
+
+[sub_resource type="Resource" id="offer_4"]
+script = ExtResource("2_offer")
+item = &"hat_wizard"
+currency = &"diamonds"
+price = 3
+count_min = 1
+count_max = 1
+chance = 0.15
+
+[resource]
+script = ExtResource("1_script")
+id = &"tailor"
+name_key = &"TRADER_TAILOR"
+greet_key = &"TRADER_TAILOR_GREET"
+hint_key = &"TRADER_TAILOR_HINT"
+texture = ExtResource("3_tex")
+min_level = 3
+requires = {"species": 3}
+offers = Array[ExtResource("2_offer")]([SubResource("offer_0"), SubResource("offer_1"), SubResource("offer_2"), SubResource("offer_3"), SubResource("offer_4")])

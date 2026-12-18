@@ -4,8 +4,10 @@ extends RefCounted
 ## Style ids must match the sheets made by tools/art/gen_character.py.
 
 const GENDERS: Array[String] = ["f", "m"]
-const HAIR_STYLES: Array[String] = ["short", "spiky", "bob", "long"]
-const OUTFIT_STYLES: Array[String] = ["tunic", "dress"]
+const HAIR_STYLES: Array[String] = ["short", "spiky", "bob", "long", "ponytail", "curly"]
+const OUTFIT_STYLES: Array[String] = ["tunic", "dress", "overalls", "hoodie"]
+## Hats are cosmetics: worn only once owned (see GameSession.owns_hat).
+const HATS: Array[String] = ["straw", "flower_crown", "beanie", "bow", "wizard", "dev_cap"]
 
 var gender := "f"
 var skin := "peach"
@@ -13,6 +15,8 @@ var hair_style := "long"
 var hair_color := "ginger"
 var outfit_style := "dress"
 var outfit_color := "rose"
+## "" = bare head.
+var hat := ""
 
 
 static func random(rng: RandomNumberGenerator) -> CharacterAppearance:
@@ -50,7 +54,7 @@ func to_dict() -> Dictionary:
 	return {
 		"gender": gender, "skin": skin,
 		"hair_style": hair_style, "hair_color": hair_color,
-		"outfit_style": outfit_style, "outfit_color": outfit_color,
+		"outfit_style": outfit_style, "outfit_color": outfit_color, "hat": hat,
 	}
 
 
@@ -64,7 +68,12 @@ static func from_dict(data: Dictionary) -> CharacterAppearance:
 	a.hair_color = _valid(data.get("hair_color"), ramp_names("hair"), a.hair_color)
 	a.outfit_style = _valid(data.get("outfit_style"), OUTFIT_STYLES, a.outfit_style)
 	a.outfit_color = _valid(data.get("outfit_color"), ramp_names("outfit"), a.outfit_color)
+	a.hat = _valid(data.get("hat"), HATS, "")
 	return a
+
+
+func duplicate_look() -> CharacterAppearance:
+	return from_dict(to_dict())
 
 
 static func _valid(value: Variant, allowed: Array[String], fallback: String) -> String:

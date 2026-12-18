@@ -14,6 +14,7 @@ Outputs (assets/sprites/characters/):
   body_f.png body_m.png                  skin layer (head, hands, face)
   outfit_<style>.png                     clothes
   hair_<style>_front.png / _back.png     hair in front of / behind the body
+  hat_<id>.png                           hats (fixed colours, drawn over the hair)
   shadow.png
 """
 
@@ -27,8 +28,9 @@ FW, FH = 24, 32
 COLS = 6
 ANIMS = [("idle", 4), ("walk", 6), ("run", 6), ("action", 4)]
 DIRS = ["down", "up", "side"]
-HAIR_STYLES = ["short", "spiky", "bob", "long"]
-OUTFIT_STYLES = ["tunic", "dress"]
+HAIR_STYLES = ["short", "spiky", "bob", "long", "ponytail", "curly"]
+OUTFIT_STYLES = ["tunic", "dress", "overalls", "hoodie"]
+HATS = ["straw", "flower_crown", "beanie", "bow", "wizard", "dev_cap"]
 
 HEAD_CX, HEAD_CY, HEAD_RX, HEAD_RY = 12.0, 12.5, 6.0, 5.5
 
@@ -171,7 +173,7 @@ def draw_outfit(direction: str, p: Pose, style: str) -> Canvas:
     top_y = 18 + dy
     # Legs and shoes (behind the torso).
     for x_top, x_bot, bottom, key in leg_columns(direction, p):
-        leg_key = "key_4" if style == "dress" else key
+        leg_key = "key_4" if style == "dress" else ("key_2" if style == "overalls" and key == "key_3" else key)
         draw_leg(c, x_top, x_bot, 25 + dy, bottom, leg_key)
         draw_shoe(c, x_bot, bottom, direction)
     if direction == "side":
@@ -190,6 +192,37 @@ def draw_outfit(direction: str, p: Pose, style: str) -> Canvas:
     if direction == "down":
         c.set(11, top_y, "key_3")       # small neckline
         c.set(12, top_y, "key_3")
+    if style == "overalls":
+        # A cream shirt with the coloured bib and straps over it.
+        for y in range(top_y, 22 + dy):
+            for x in range(x0, x1 + 1):
+                c.set(x, y, "cream" if x != x1 else "sand")
+        if direction == "down":
+            c.rect(x0 + 2, top_y + 2, x1 - x0 - 3, 2, "key_2")
+            c.set(x0 + 1, top_y, "key_3")
+            c.set(x1 - 1, top_y, "key_3")
+            c.set(x0 + 1, top_y + 1, "key_3")
+            c.set(x1 - 1, top_y + 1, "key_3")
+            c.set(x0 + 2, top_y + 3, "gold")
+            c.set(x1 - 2, top_y + 3, "gold")
+        elif direction == "up":
+            for i in range(4):
+                c.set(x0 + 1 + i, top_y + i, "key_3")
+                c.set(x1 - 1 - i, top_y + i, "key_3")
+        else:
+            c.rect(x0 + 1, top_y + 2, x1 - x0 - 1, 2, "key_2")
+            c.set(x0 + 2, top_y, "key_3")
+            c.set(x0 + 2, top_y + 1, "key_3")
+    if style == "hoodie":
+        if direction == "down":
+            c.rect(x0 + 2, 22 + dy, x1 - x0 - 3, 2, "key_3")     # front pocket
+            c.set(11, top_y + 1, "cream")                         # drawstrings
+            c.set(12, top_y + 2, "cream")
+        elif direction == "up":
+            c.rect(x0 + 1, top_y - 1, x1 - x0 - 1, 3, "key_3")   # the hood on the back
+            c.rect(x0 + 2, top_y - 1, x1 - x0 - 3, 1, "key_1")
+        else:
+            c.rect(x1 - 2, top_y - 1, 3, 3, "key_3")
     # Skirt for the dress.
     if style == "dress":
         for i, y in enumerate(range(24 + dy, 27 + dy)):
@@ -222,23 +255,27 @@ def hair_masks(style: str, direction: str, p: Pose) -> tuple[set, set]:
         for x in range(FW):
             if not in_ellipse(x, y, cx, cy, rx, ry):
                 continue
+            if style == "curly" and not in_ellipse(x, y, cx, cy - 0.5, rx + 0.4, ry + 0.4):
+                continue
             if direction == "up":
-                limit = cy + (3 if style in ("short", "spiky") else 4)
+                limit = cy + (3 if style in ("short", "spiky", "ponytail") else 4)
                 if y <= limit:
                     front.add((x, y))
             elif direction == "down":
                 if y <= cy - 2.5:
                     front.add((x, y))
-                elif y <= cy - 1.5 and (x % 3 != 0 or style == "bob"):
+                elif y <= cy - 1.5 and style != "curly" and (x % 3 != 0 or style == "bob"):
                     front.add((x, y))       # fringe (its outline sits above the eyes)
                 elif style in ("bob", "long") and y <= cy + 4 and (x <= cx - 4.5 or x >= cx + 3.5):
                     front.add((x, y))       # side locks
-                elif style in ("short", "spiky") and y <= cy + 1.5 and (x <= cx - 5 or x >= cx + 4):
+                elif style in ("short", "spiky", "ponytail") and y <= cy + 1.5 and (x <= cx - 5 or x >= cx + 4):
                     front.add((x, y))       # sideburns
+                elif style == "curly" and y <= cy + 3 and (x <= cx - 4.5 or x >= cx + 3.5):
+                    front.add((x, y))       # curls framing the face
             else:  # side, facing left
                 if y <= cy - 2.5:
                     front.add((x, y))
-                elif x >= cx - 0.5 and y <= cy + (3 if style in ("short", "spiky") else 4):
+                elif x >= cx - 0.5 and y <= cy + (3 if style in ("short", "spiky", "ponytail") else 4):
                     front.add((x, y))       # back of the head
                 elif x <= cx - 3.5 and y <= cy - 1.5:
                     front.add((x, y))       # fringe over the forehead
@@ -247,6 +284,26 @@ def hair_masks(style: str, direction: str, p: Pose) -> tuple[set, set]:
         for ox, h in tips:
             for k in range(1, h + 1):
                 front.add((round(cx + ox), top - k + 1))
+    if style == "curly":
+        # Extra puff around the crown.
+        for x in range(FW):
+            for y in range(FH):
+                if in_ellipse(x, y, cx, cy - 1.5, rx + 1.2, ry) and y <= cy - 2.5 and (x + y) % 2 == 0:
+                    front.add((x, y))
+    if style == "ponytail":
+        tail_top = int(cy) - 2
+        if direction == "up":
+            for y in range(tail_top, tail_top + 9):
+                w = 2 if y < tail_top + 6 else 1
+                for x in range(round(cx) - w + 1, round(cx) + w):
+                    front.add((x, y))
+        elif direction == "side":
+            for i, y in enumerate(range(tail_top, tail_top + 8)):
+                for x in range(round(cx + 5 + min(i, 2) - 1), round(cx + 6 + min(i, 2))):
+                    back.add((x, y))
+        else:
+            for y in range(tail_top + 1, tail_top + 7):
+                back.add((round(cx + 5), y))
     if style == "long":
         bottom = 23 + p.body_dy
         if direction == "down":
@@ -291,6 +348,61 @@ def paint_hair(pixels: set, direction: str, p: Pose, deep: bool) -> Canvas:
     return c
 
 
+def draw_hat(hat: str, direction: str, p: Pose) -> Canvas:
+    c = Canvas(FW, FH)
+    cx, cy = head_center(direction, p)
+    top = round(cy - HEAD_RY) - 1            # just above the hair
+    x = round(cx)
+    side = direction == "side"
+    if hat == "straw":
+        c.ellipse(cx, top + 4, 8.5 if not side else 7.5, 1.6, "sand")
+        c.rect(x - 4, top, 8, 4, "flower_yellow")
+        c.rect(x - 4, top + 3, 8, 1, "flower_red")
+        c.rect(x - 3, top, 3, 1, "white")
+    elif hat == "flower_crown":
+        colours = ["flower_pink", "flower_yellow", "white", "flower_violet", "flower_red"]
+        span = range(x - 6, x + 6) if not side else range(x - 5, x + 5)
+        for i, fx in enumerate(span):
+            y = top + 2 + (1 if i in (0, len(span) - 1) else 0)
+            c.set(fx, y + 1, "forest")
+            if i % 2 == 0:
+                c.set(fx, y, colours[(i // 2) % len(colours)])
+    elif hat == "beanie":
+        c.ellipse(cx, top + 2, 6.5, 4, "flower_red")
+        c.rect(x - 6, top + 3, 13, 2, "cream")
+        c.set(x, top - 2, "white")
+        c.set(x - 1, top - 1, "white")
+        c.set(x + 1, top - 1, "white")
+        if direction == "up":
+            c.rect(x - 6, top + 3, 13, 3, "cream")
+    elif hat == "bow":
+        bx = x + 4 if direction != "side" else x + 2
+        if direction == "up":
+            bx = x
+        for dx, dy in [(-2, 0), (-1, 0), (-2, 1), (-1, 1), (-2, -1), (1, 0), (2, 0), (1, 1), (2, 1), (1, -1), (2, -1)]:
+            c.set(bx + dx, top + 2 + dy, "flower_pink")
+        c.set(bx, top + 2, "flower_red")
+    elif hat == "wizard":
+        c.ellipse(cx, top + 4, 8, 1.5, "flower_violet")
+        for i in range(10):
+            w = max(0, 4 - i // 2)
+            lean = i // 4
+            c.rect(x - w + lean, top + 3 - i, 2 * w + 1, 1, "flower_violet")
+        c.set(x - 1, top + 1, "flower_yellow")
+        c.set(x + 2, top - 2, "flower_yellow")
+        c.set(x + 2, top - 6, "gold")
+    elif hat == "dev_cap":
+        c.ellipse(cx, top + 2.5, 6.4, 3.6, "flower_red")
+        if direction == "down":
+            c.rect(x - 5, top + 4, 11, 1, "ui_dark")    # bill seen from the front
+            c.rect(x - 1, top + 1, 3, 1, "white")       # the badge
+        elif direction == "side":
+            c.rect(x - 8, top + 4, 5, 1, "flower_red")  # bill pointing forward (left)
+        c.set(x, top - 1, "ui_dark")
+    c.outline("ui_dark")
+    return c
+
+
 # --- sheets -----------------------------------------------------------------
 
 def build_sheet(draw_frame) -> Canvas:
@@ -320,6 +432,19 @@ def main() -> None:
         back = build_sheet(lambda d, p, s=style: paint_hair(hair_masks(s, d, p)[1], d, p, True))
         print(front.save(f"{out}hair_{style}_front.png"))
         print(back.save(f"{out}hair_{style}_back.png"))
+    for hat in HATS:
+        print(build_sheet(lambda d, p, h=hat: draw_hat(h, d, p)).save(f"{out}hat_{hat}.png"))
+        if hat == "dev_cap":
+            continue                     # the secret dev_hat item has its own icon
+        # Bag icon: the hat seen from the front, centred in 16x16.
+        icon = Canvas(16, 16)
+        frame = draw_hat(hat, "down", Pose())
+        xs = [x for x in range(FW) for y in range(FH) if frame.get_alpha(x, y)]
+        ys = [y for x in range(FW) for y in range(FH) if frame.get_alpha(x, y)]
+        ox = (16 - (max(xs) - min(xs) + 1)) // 2 - min(xs)
+        oy = (16 - (max(ys) - min(ys) + 1)) // 2 - min(ys)
+        icon.blit(frame, ox, oy)
+        print(icon.save(f"assets/sprites/items/hat_{hat}.png"))
     print(shadow().save(f"{out}shadow.png"))
 
 

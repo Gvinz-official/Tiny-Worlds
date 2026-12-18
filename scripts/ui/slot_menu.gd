@@ -80,6 +80,9 @@ func refresh() -> void:
 ## Two-line description of a slot for its button.
 static func slot_text(slot: int, info: Dictionary) -> String:
 	var head := TranslationServer.translate(&"SLOT_NAME") % slot
+	var island_name := str((info.get("summary", {}) as Dictionary).get("name", "")) if info.get("summary") is Dictionary else ""
+	if not island_name.is_empty():
+		head = TranslationServer.translate(&"SLOT_NAMED") % [island_name, slot]
 	if info.is_empty():
 		return "%s — %s\n%s" % [head, TranslationServer.translate(&"SLOT_EMPTY"),
 			TranslationServer.translate(&"SLOT_NEW_GAME")]

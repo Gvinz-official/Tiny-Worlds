@@ -166,7 +166,7 @@ func _refresh_card() -> void:
 	_name.text = "%s ×%d" % [tr(item.name_key), int(s["count"])]
 	_rarity.text = tr(ItemData.RARITY_KEYS[item.rarity])
 	_rarity.add_theme_color_override(&"font_color", ItemData.rarity_color(item.rarity).darkened(0.35))
-	_desc.text = tr(item.desc_key) + ("\n" + tr(&"ITEM_PLACES_HINT") if item.places != &"" else "")
+	_desc.text = tr(item.desc_key) + ("\n" + tr(&"ITEM_PLACES_HINT") if item.places != &"" else "") + ("\n" + tr(&"ITEM_HAT_HINT") if item.hat != &"" else "")
 	_price.text = tr(&"BAG_PRICE") % item.sell_price if item.sell_price > 0 else tr(&"BAG_NO_SALE")
 
 

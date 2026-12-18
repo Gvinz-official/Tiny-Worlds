@@ -29,6 +29,8 @@ const RARITY_COLORS: Array[Color] = [
 ## Special objects: the placeable put down from the bag in build mode
 ## (its id). Empty for ordinary items.
 @export var places: StringName
+## Cosmetics: the hat this item lets the character wear (CharacterAppearance.HATS).
+@export var hat: StringName
 
 
 static func rarity_color(r: int) -> Color:

@@ -102,6 +102,7 @@ func test_habitat_zones() -> void:
 func test_spawn_discovery_and_leaving() -> void:
 	_director()
 	GameSession.achievements.check(func(_k: StringName) -> int: return 1000000)  # keep achievement rewards out
+	GameSession.rare_found[&"butterfly"] = true   # a rare roll (3%) would pay its own reward
 	_add(&"flowers", C)
 	_add(&"flowers", C + Vector2i(1, 0))
 	director.step()

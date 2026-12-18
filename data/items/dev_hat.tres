@@ -12,3 +12,4 @@ icon = ExtResource("2_icon")
 rarity = 5
 max_stack = 1
 sell_price = 0
+hat = &"dev_cap"

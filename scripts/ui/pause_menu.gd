@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Esc menu in the island: continue, save, save & exit to the title, save &
 ## quit the game. Pauses the world while open.
 
+signal wardrobe_requested()
+
 const TITLE_SCENE := "res://scenes/main/boot.tscn"
 
 @onready var _continue: Button = %Continue
@@ -10,6 +12,8 @@ const TITLE_SCENE := "res://scenes/main/boot.tscn"
 @onready var _to_title: Button = %ToTitle
 @onready var _quit: Button = %Quit
 @onready var _status: Label = %Status
+
+var settings := SettingsWindow.new()
 
 
 func _ready() -> void:
@@ -19,6 +23,27 @@ func _ready() -> void:
 	_save.pressed.connect(_on_save)
 	_to_title.pressed.connect(func() -> void: SaveManager.leave_to_title(TITLE_SCENE))
 	_quit.pressed.connect(SaveManager.quit_game)
+	# Wardrobe and settings sit after "Save".
+	var rows := _save.get_parent()
+	var wardrobe := Button.new()
+	wardrobe.text = &"PAUSE_WARDROBE"
+	wardrobe.pressed.connect(func() -> void:
+		close()
+		wardrobe_requested.emit())
+	rows.add_child(wardrobe)
+	rows.move_child(wardrobe, _save.get_index() + 1)
+	var settings_button := Button.new()
+	settings_button.text = &"PAUSE_SETTINGS"
+	settings_button.pressed.connect(func() -> void:
+		visible = false
+		settings.open())
+	rows.add_child(settings_button)
+	rows.move_child(settings_button, wardrobe.get_index() + 1)
+	add_child(settings)
+	settings.closed.connect(func() -> void:
+		visible = true
+		get_tree().paused = true
+		_continue.grab_focus())
 
 
 func open() -> void:

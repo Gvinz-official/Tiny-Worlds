@@ -27,6 +27,9 @@ var save_root := SAVE_ROOT
 var restored_backup := false
 
 var _pending: Dictionary = {}
+## Choices from the character editor for the next new island:
+## {"appearance": CharacterAppearance, "name": String}. Taken once.
+var new_island: Dictionary = {}
 var _autosave_left := AUTOSAVE_SECONDS
 
 
@@ -66,6 +69,10 @@ func slot_info(slot: int) -> Dictionary:
 	if not result.ok():
 		return {"damaged": true}
 	var summary: Variant = result.data.get("summary", {})
+	if summary is Dictionary and not (summary as Dictionary).has("name"):
+		var session: Variant = result.data.get("session", {})
+		if session is Dictionary and (session as Dictionary).get("island_name") is String:
+			(summary as Dictionary)["name"] = session["island_name"]
 	return {
 		"saved_at_unix": int(result.header.get("saved_at_unix", 0)),
 		"summary": summary if summary is Dictionary else {},

@@ -355,7 +355,7 @@ func _start_delete(uid: int) -> void:
 func _request_remove(uid: int) -> void:
 	var obj := layer.get_object(uid)
 	var def: PlaceableData = _def(obj.id) if obj else null
-	if def and def.needs_delete_confirm():
+	if def and def.needs_delete_confirm() and bool(Settings.get_value(&"confirm_delete")):
 		confirm_requested.emit(uid, tr(def.name_key))
 	else:
 		confirm_remove(uid)

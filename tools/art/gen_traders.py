@@ -89,7 +89,23 @@ def lantern(c: Canvas, top: int) -> None:
     c.set(19, top + 14, "ui_dark")
 
 
+def tape(c: Canvas, top: int) -> None:
+    for i in range(7):
+        c.set(8 + i, top + 12 + (i % 2), "flower_yellow")
+    c.set(15, top + 13, "flower_yellow")
+    c.set(15, top + 14, "flower_yellow")
+
+
+def scissors(c: Canvas, top: int) -> None:
+    c.set(18, top + 16, "stone")
+    c.set(19, top + 15, "stone")
+    c.set(19, top + 17, "stone")
+    c.set(17, top + 17, "flower_red")
+    c.set(17, top + 15, "flower_red")
+
+
 TRADERS = {
+    "tailor": (("f", "curly", "dress", "brown", "pink", "sky"), [tape, scissors]),
     "gardener": (("f", "bob", "dress", "golden", "chestnut", "leaf"), [straw_hat, basket]),
     "fisher": (("m", "short", "tunic", "tan", "black", "sunny"), [rain_hat, rod]),
     "collector": (("m", "long", "tunic", "porcelain", "silver", "lavender"), [hood, lantern]),

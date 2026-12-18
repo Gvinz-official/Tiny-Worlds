@@ -38,10 +38,27 @@ const _VOLUME_BUSES := {
 	&"volume_ambience": &"Ambience",
 }
 
+## Actions the player may put on another key (the first key of each; extra
+## keys such as the arrows stay). Moving keys also move the build camera.
+const REBINDABLE: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right",
+	&"run", &"interact", &"toggle_build_mode", &"inventory", &"album", &"quests",
+	&"build_rotate", &"build_delete"]
+const LINKED := {&"move_up": &"cam_up", &"move_down": &"cam_down",
+	&"move_left": &"cam_left", &"move_right": &"cam_right"}
+const KEYS_SECTION := "keys"
+
 var _values: Dictionary = DEFAULTS.duplicate()
+## action -> physical keycode chosen by the player (only changed ones).
+var _keys: Dictionary = {}
+## action -> physical keycode from the project (captured on start).
+var _default_keys: Dictionary = {}
+## action -> the player's key currently in the InputMap.
+var _in_map: Dictionary = {}
 
 
 func _ready() -> void:
+	for action in REBINDABLE:
+		_default_keys[action] = _first_key(action)
 	load_from(SETTINGS_PATH)
 	if String(_values[&"locale"]).is_empty():
 		_values[&"locale"] = detect_os_locale()
@@ -106,6 +123,7 @@ static func sanitize(key: StringName, value: Variant) -> Variant:
 ## Returns false if the file exists but could not be parsed.
 func load_from(path: String) -> bool:
 	_values = DEFAULTS.duplicate()
+	_keys = {}
 	if not FileAccess.file_exists(path):
 		return true
 	var cfg := ConfigFile.new()
@@ -116,6 +134,11 @@ func load_from(path: String) -> bool:
 	for key: StringName in DEFAULTS:
 		if cfg.has_section_key(SECTION, key):
 			_values[key] = sanitize(key, cfg.get_value(SECTION, key))
+	for action in REBINDABLE:
+		var code: Variant = cfg.get_value(KEYS_SECTION, action, 0)
+		if code is int and code > 0:
+			_keys[action] = code
+	_drop_duplicate_keys()
 	return true
 
 
@@ -123,6 +146,8 @@ func save_to(path: String = SETTINGS_PATH) -> bool:
 	var cfg := ConfigFile.new()
 	for key: StringName in _values:
 		cfg.set_value(SECTION, key, _values[key])
+	for action: StringName in _keys:
+		cfg.set_value(KEYS_SECTION, action, _keys[action])
 	var err := cfg.save(path)
 	if err != OK:
 		push_error("Settings: could not write %s (error %d)" % [path, err])
@@ -133,6 +158,85 @@ func save_to(path: String = SETTINGS_PATH) -> bool:
 func apply_all() -> void:
 	for key: StringName in _values:
 		_apply_key(key)
+	apply_keys()
+
+
+## The physical keycode [param action] is on now.
+func key_for(action: StringName) -> int:
+	return int(_keys.get(action, _default_keys.get(action, 0)))
+
+
+## Puts [param action] on [param keycode]. If another action had that key,
+## the two swap. Returns the action that moved, or &"" .
+func rebind(action: StringName, keycode: int) -> StringName:
+	if not REBINDABLE.has(action) or keycode <= 0:
+		return &""
+	var old := key_for(action)
+	var swapped: StringName = &""
+	for other in REBINDABLE:
+		if other != action and key_for(other) == keycode:
+			_set_key(other, old)
+			swapped = other
+	_set_key(action, keycode)
+	apply_keys()
+	return swapped
+
+
+func reset_keys() -> void:
+	_keys = {}
+	apply_keys()
+
+
+## Writes the chosen keys into the InputMap.
+func apply_keys() -> void:
+	for action in REBINDABLE:
+		_put_first_key(action, key_for(action))
+		if LINKED.has(action):
+			_put_first_key(LINKED[action], key_for(action))
+
+
+func _set_key(action: StringName, keycode: int) -> void:
+	if keycode == int(_default_keys.get(action, 0)):
+		_keys.erase(action)
+	else:
+		_keys[action] = keycode
+
+
+## Two actions on one key (a hand-edited file): the later one goes back to default.
+func _drop_duplicate_keys() -> void:
+	var used := {}
+	for action in REBINDABLE:
+		var code := key_for(action)
+		if used.has(code):
+			_keys.erase(action)
+		used[key_for(action)] = true
+
+
+static func _first_key(action: StringName) -> int:
+	if not InputMap.has_action(action):
+		return 0
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			return int((e as InputEventKey).physical_keycode)
+	return 0
+
+
+## Swaps the player's key of [param action] (the one put there last time,
+## at first the project's) for [param keycode]; other events stay.
+func _put_first_key(action: StringName, keycode: int) -> void:
+	if keycode <= 0 or not InputMap.has_action(action):
+		return
+	var current := int(_in_map.get(action, _first_key(action)))
+	if current == keycode:
+		return
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey and int((e as InputEventKey).physical_keycode) == current:
+			InputMap.action_erase_event(action, e)
+			break
+	_in_map[action] = keycode
+	var fresh := InputEventKey.new()
+	fresh.physical_keycode = keycode as Key
+	InputMap.action_add_event(action, fresh)
 
 
 static func detect_os_locale() -> String:

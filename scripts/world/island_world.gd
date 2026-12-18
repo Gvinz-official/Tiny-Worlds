@@ -61,6 +61,7 @@ var _harmony_hud := HarmonyHud.new()
 var _expander := PlotExpander.new()
 var _goals := GoalsDirector.new()
 var _traders := TraderDirector.new()
+var _wardrobe := CharacterEditor.new()
 
 
 func _ready() -> void:
@@ -103,13 +104,20 @@ func _exit_tree() -> void:
 
 
 func _start_new_game() -> void:
-	# The character editor arrives in milestone 12; until then, a random look.
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	_player.set_appearance(CharacterAppearance.random(rng))
+	# The look and name come from the character editor (random if skipped).
+	var setup := SaveManager.new_island
+	SaveManager.new_island = {}
+	var look: Variant = setup.get("appearance")
+	if not look is CharacterAppearance:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		look = CharacterAppearance.random(rng)
+	(look as CharacterAppearance).hat = ""
+	_player.set_appearance(look)
 	_player.place_at(_land_center())
 	_populate_obstacles(state.unlocked_plots())
 	GameSession.new_game()
+	GameSession.island_name = str(setup.get("name", ""))
 
 
 func _load_game(data: Dictionary) -> void:
@@ -164,6 +172,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_setup_progression()
 	_setup_goals(is_new)
 	_setup_traders(saved_traders)
+	_setup_wardrobe()
 	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
@@ -221,6 +230,17 @@ func _setup_goals(is_new: bool) -> void:
 	_progress.refresh()
 	if not is_new:
 		_goals.hand_out_offline()
+
+
+## Esc -> Wardrobe: change the look; hats from the bag.
+func _setup_wardrobe() -> void:
+	_wardrobe.name = &"Wardrobe"
+	_wardrobe.hat_allowed = GameSession.owns_hat
+	add_child(_wardrobe)
+	_pause_menu.wardrobe_requested.connect(func() -> void:
+		_wardrobe.open(CharacterEditor.Mode.WARDROBE, _player.appearance))
+	_wardrobe.finished.connect(func(look: CharacterAppearance, _n: String) -> void:
+		_player.set_appearance(look))
 
 
 ## Visiting traders: arrive on new days, stand by the notice board.
@@ -416,7 +436,7 @@ func set_mode(new_mode: Mode) -> void:
 	_catalog.visible = building
 	_expander.active = building
 	_hint.text = _placement.current_hint() if building else _prompt
-	_hint.visible = building or not _prompt.is_empty()
+	_hint.visible = (building and _hints_on()) or (not building and not _prompt.is_empty())
 	_update_mode_label()
 	Events.play_mode_changed.emit(mode)
 
@@ -532,6 +552,12 @@ func _on_save_failed(_slot: int, _error: int) -> void:
 func _on_hint_changed(text: String) -> void:
 	if mode == Mode.BUILD:
 		_hint.text = text
+		_hint.visible = _hints_on()
+
+
+## Build-mode control hints can be turned off in the settings.
+static func _hints_on() -> bool:
+	return bool(Settings.get_value(&"show_hints"))
 
 
 func _on_prompt_changed(text: String, source: StringName) -> void:

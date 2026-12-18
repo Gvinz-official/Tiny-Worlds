@@ -33,6 +33,7 @@ static func collect(state: IslandState, terrain: TerrainLayer, objects: ObjectLa
 			"plots": state.unlocked_plots().size(),
 			"playtime": playtime,
 			"leaves": int(extra.get("session", {}).get("wallet", {}).get("leaves", 0)),
+			"name": str(extra.get("session", {}).get("island_name", "")),
 		},
 	}
 	data.merge(extra)

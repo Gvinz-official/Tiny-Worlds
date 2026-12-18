@@ -23,6 +23,7 @@ var _hair_back: Sprite2D
 var _body: Sprite2D
 var _outfit: Sprite2D
 var _hair_front: Sprite2D
+var _hat: Sprite2D
 var _layers: Array[Sprite2D] = []
 
 
@@ -36,6 +37,8 @@ func _ready() -> void:
 	_body = _make_layer()
 	_outfit = _make_layer()
 	_hair_front = _make_layer()
+	_hat = _make_layer()
+	_hat.material = null       # hats keep their own colours
 
 
 ## Loads the sheets and colours for [param appearance].
@@ -45,6 +48,10 @@ func apply(appearance: CharacterAppearance) -> void:
 	var hair := appearance.ramp("hair")
 	_set_layer(_hair_back, "hair_%s_back.png" % appearance.hair_style, hair)
 	_set_layer(_hair_front, "hair_%s_front.png" % appearance.hair_style, hair)
+	if appearance.hat.is_empty():
+		_hat.texture = null
+	else:
+		_set_layer(_hat, "hat_%s.png" % appearance.hat, [])
 
 
 ## Shows frame [param frame] of [param anim] facing [param facing].
@@ -99,4 +106,5 @@ func _set_layer(layer: Sprite2D, file: String, ramp: Array) -> void:
 	var frame := layer.frame
 	layer.texture = tex
 	layer.frame = frame
-	(layer.material as ShaderMaterial).set_shader_parameter(&"ramp", PackedColorArray(ramp))
+	if layer.material:
+		(layer.material as ShaderMaterial).set_shader_parameter(&"ramp", PackedColorArray(ramp))

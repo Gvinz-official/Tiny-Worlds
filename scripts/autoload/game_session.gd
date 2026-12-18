@@ -60,6 +60,8 @@ var seen := 0.0
 var offline_pending := 0.0
 ## Traders who have visited this island at least once: StringName -> true.
 var traders_met: Dictionary = {}
+## The island's name from the character editor.
+var island_name := ""
 
 
 func _ready() -> void:
@@ -91,6 +93,7 @@ func new_game() -> void:
 	harmony_parts = {}
 	stats = {}
 	traders_met = {}
+	island_name = ""
 	achievements.earned.clear()
 	seen = now()
 	offline_pending = 0.0
@@ -139,6 +142,8 @@ func load_dict(data: Dictionary) -> void:
 			var v: Variant = st[k]
 			if k is String and (v is int or v is float):
 				stats[StringName(k)] = clampi(int(v), 0, 100000000)
+	var nm: Variant = data.get("island_name", "")
+	island_name = (nm as String).strip_edges().left(CharacterEditor.NAME_MAX) if nm is String else ""
 	traders_met = {}
 	var met: Variant = data.get("traders_met", [])
 	if met is Array:
@@ -173,7 +178,8 @@ func to_dict() -> Dictionary:
 		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level,
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
-		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met)}
+		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
+		"island_name": island_name}
 
 
 func _stats_out() -> Dictionary:
@@ -237,6 +243,14 @@ func meet_trader(id: StringName) -> void:
 	if not traders_met.has(id):
 		traders_met[id] = true
 		check_achievements()
+
+
+## Can the character wear [param hat] (an item granting it is in the bag)?
+func owns_hat(hat: String) -> bool:
+	for item in Database.all_items():
+		if String(item.hat) == hat and inventory.count(item.id) > 0:
+			return true
+	return false
 
 
 ## Buys [param count] x [param item] for [param price] ({currency: amount}).
