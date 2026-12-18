@@ -113,10 +113,81 @@ def dev_hat() -> Canvas:
     return c
 
 
+# --- lures: small jars / bundles that attract one more animal ------------------
+
+def _jar(c: Canvas, fill: str, shade: str) -> None:
+    c.rect(3, 4, 6, 7, "ui_light_cream")         # glass
+    c.rect(4, 5, 4, 5, fill)
+    c.rect(4, 8, 4, 2, shade)
+    c.set(4, 5, "white")
+    c.rect(3, 2, 6, 2, "dark_wood")              # cork / lid
+    c.hline(3, 8, 2, "wood")
+
+
+def lure_nectar() -> Canvas:
+    c = Canvas(12, 12)
+    _jar(c, "flower_yellow", "gold")
+    c.set(7, 6, "flower_pink")
+    c.set(10, 3, "flower_pink")
+    c.set(10, 5, "flower_pink")
+    c.set(11, 4, "flower_pink")
+    c.set(9, 4, "flower_pink")
+    c.set(10, 4, "flower_yellow")                # a little flower on the side
+    return c
+
+
+def lure_pond() -> Canvas:
+    c = Canvas(12, 12)
+    c.ellipse(6, 8, 5.2, 2.8, "dark_wood")       # wooden bowl
+    c.ellipse(6, 7, 4.4, 1.8, "water")
+    c.hline(3, 5, 7, "light_water")
+    c.rect(5, 2, 2, 2, "ui_secondary")           # a fly hovering over it
+    c.set(4, 1, "ui_light_cream")
+    c.set(7, 1, "ui_light_cream")
+    return c
+
+
+def lure_carrot() -> Canvas:
+    c = Canvas(12, 12)
+    for i in range(7):
+        w = max(1, 3 - i // 2)
+        c.rect(6 - w // 2 + (i // 3), 4 + i, w, 1, "wood")
+    c.set(5, 6, "sand")
+    c.set(6, 8, "dark_wood")
+    c.rect(4, 1, 2, 3, "forest")
+    c.rect(6, 0, 2, 4, "grass")
+    c.set(8, 2, "forest")
+    return c
+
+
+def lure_glow() -> Canvas:
+    c = Canvas(12, 12)
+    _jar(c, "soft_green", "light_green")
+    c.set(5, 6, "white")
+    c.set(6, 8, "flower_yellow")
+    c.set(10, 6, "flower_yellow")
+    c.set(1, 8, "flower_yellow")
+    return c
+
+
+def lure_nut() -> Canvas:
+    c = Canvas(12, 12)
+    for cx, cy in [(3.5, 7.5), (8.5, 7.5)]:
+        c.ellipse(cx, cy, 2.6, 3.0, "wood")
+        c.ellipse(cx + 0.6, cy + 0.6, 1.8, 2.2, "dark_wood")
+        c.ellipse(cx, cy - 0.4, 1.8, 2.0, "wood")
+        c.set(round(cx) - 1, round(cy) - 1, "sand")
+        c.rect(round(cx) - 2, round(cy) - 4, 4, 2, "forest")   # leafy husk
+        c.set(round(cx) - 1, round(cy) - 5, "grass")
+    return c
+
+
 ITEMS = {
     "berries": berries, "acorn": acorn, "pinecone": pinecone, "petals": petals,
     "wood": wood, "stone": stone, "fiber": fiber, "old_coin": old_coin,
     "amber": amber, "golden_acorn": lambda: acorn(True), "dev_hat": dev_hat,
+    "lure_nectar": lure_nectar, "lure_pond": lure_pond, "lure_carrot": lure_carrot,
+    "lure_glow": lure_glow, "lure_nut": lure_nut,
 }
 
 

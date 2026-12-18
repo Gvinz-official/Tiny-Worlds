@@ -190,9 +190,25 @@ SPECIES = {
 }
 
 
+# Rare colourings (palette swaps): golden bee, pink frog, ... One per species.
+RARE = {
+    "butterfly": {"flower_pink": "light_water", "flower_violet": "water"},
+    "bee": {"flower_yellow": "wood", "soil": "dark_wood"},
+    "firefly": {"flower_yellow": "light_water", "gold": "water"},
+    "frog": {"forest": "flower_red", "grass": "flower_pink", "light_green": "cream",
+             "deep_green": "soil"},
+    "rabbit": {"cream": "wood", "ui_light_cream": "sand", "white": "cream"},
+    "squirrel": {"dark_wood": "stone_dark", "wood": "stone", "sand": "ui_light_cream",
+                 "soil": "ui_secondary"},
+}
+
+
 def main() -> None:
     for sid, (w, h, fn) in SPECIES.items():
-        print(sheet(w, h, fn).save(f"assets/sprites/creatures/{sid}.png"))
+        base = sheet(w, h, fn)
+        print(base.save(f"assets/sprites/creatures/{sid}.png"))
+        if sid in RARE:
+            print(base.recolored(RARE[sid]).save(f"assets/sprites/creatures/{sid}_rare.png"))
 
 
 if __name__ == "__main__":

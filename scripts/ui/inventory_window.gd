@@ -1,7 +1,14 @@
 class_name InventoryWindow
 extends CanvasLayer
 ## The bag (I / Tab): slot grid, item card with selling, currency exchange and
-## bag upgrades. Pauses the island while open.
+## bag upgrades; a second tab lists animals waiting in the bag. Pauses the
+## island while open. Using a lure or letting an animal out happens where the
+## player stands: the window only asks the island to do it.
+
+signal use_requested(item_id: StringName)
+signal release_requested(species_id: StringName, rare: bool)
+
+enum Tab { ITEMS, CREATURES }
 
 const COLUMNS := 8
 
@@ -21,6 +28,11 @@ const COLUMNS := 8
 
 var _selected := -1
 var _buttons: Array[ItemSlotButton] = []
+var _tab: Tab = Tab.ITEMS
+var _tab_buttons: Array[Button] = []
+var _use: Button
+var _creatures: ScrollContainer
+var _creature_list: VBoxContainer
 
 
 func _ready() -> void:
@@ -33,12 +45,43 @@ func _ready() -> void:
 	_diamond.pressed.connect(_exchange.bind(&"diamonds"))
 	_stardust.pressed.connect(_exchange.bind(&"stardust"))
 	_close.pressed.connect(close)
+	_build_extras()
 	GameSession.inventory_changed.connect(_refresh)
+	GameSession.collection_changed.connect(_refresh)
 	GameSession.wallet_changed.connect(func(_c: StringName, _a: int, _d: int) -> void: _refresh_buttons())
 	Events.locale_changed.connect(func(_l: String) -> void: _refresh())
 
 
-func open() -> void:
+## Tabs, the "use here" button and the animals list (built in code).
+func _build_extras() -> void:
+	var header := _close.get_parent()
+	for t in [Tab.ITEMS, Tab.CREATURES]:
+		var b := Button.new()
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_set_tab.bind(t))
+		header.add_child(b)
+		header.move_child(b, _close.get_index())
+		_tab_buttons.append(b)
+	_use = Button.new()
+	_use.pressed.connect(_on_use)
+	var card := _sell_one.get_parent().get_parent()
+	card.add_child(_use)
+	card.move_child(_use, _sell_one.get_parent().get_index() + 1)
+	_creatures = ScrollContainer.new()
+	_creatures.custom_minimum_size = Vector2(380, 150)
+	_creatures.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_creature_list = VBoxContainer.new()
+	_creature_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_creature_list.add_theme_constant_override(&"separation", 2)
+	_creatures.add_child(_creature_list)
+	_grid.get_parent().get_parent().add_child(_creatures)
+	_grid.get_parent().get_parent().move_child(_creatures, _grid.get_parent().get_index() + 1)
+	_creatures.visible = false
+
+
+func open(tab: Tab = Tab.ITEMS) -> void:
+	_tab = tab
 	visible = true
 	get_tree().paused = true
 	_status.text = ""
@@ -69,9 +112,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _set_tab(t: Tab) -> void:
+	_tab = t
+	_status.text = ""
+	_refresh()
+
+
 func _refresh() -> void:
 	if not is_node_ready():
 		return
+	var titles := [&"BAG_TAB_ITEMS", &"BAG_TAB_CREATURES"]
+	for i in _tab_buttons.size():
+		_tab_buttons[i].text = tr(titles[i])
+		_tab_buttons[i].button_pressed = i == _tab
+	var items_tab := _tab == Tab.ITEMS
+	_grid.get_parent().visible = items_tab
+	_creatures.visible = not items_tab
+	if not items_tab:
+		_refresh_creatures()
 	var inv := GameSession.inventory
 	while _buttons.size() < inv.size():
 		var b := ItemSlotButton.new()
@@ -118,6 +176,8 @@ func _refresh_buttons() -> void:
 	var s: Variant = GameSession.inventory.slot(_selected) if _selected >= 0 else null
 	var item: ItemData = Database.item(s["id"]) if s != null else null
 	var can_sell := item != null and item.sell_price > 0
+	_use.visible = item != null and item.is_lure
+	_use.text = tr(&"BAG_USE_HERE")
 	_sell_one.disabled = not can_sell
 	_sell_all.disabled = not can_sell
 	var price := GameSession.inventory.next_upgrade_price()
@@ -156,6 +216,56 @@ func _sell(all: bool) -> void:
 	var earned := GameSession.sell_from_slot(_selected, int(s["count"]) if all else 1)
 	if earned > 0:
 		_status.text = tr(&"BAG_SOLD") % earned
+
+
+func _on_use() -> void:
+	var s: Variant = GameSession.inventory.slot(_selected) if _selected >= 0 else null
+	if s != null:
+		use_requested.emit(s["id"])
+
+
+## Shows a result line from the island (what happened / what is missing).
+func show_status(text: String) -> void:
+	_status.text = text
+
+
+func _refresh_creatures() -> void:
+	for child in _creature_list.get_children():
+		child.queue_free()
+	var any := false
+	for species in Database.all_creatures():
+		for rare in [false, true]:
+			var n := GameSession.boxed_count(species.id, rare)
+			if n <= 0:
+				continue
+			any = true
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override(&"separation", 6)
+			var icon := TextureRect.new()
+			icon.texture = species.icon(rare)
+			icon.custom_minimum_size = Vector2(18, 18)
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			row.add_child(icon)
+			var label := Label.new()
+			label.theme_type_variation = &"PanelLabel"
+			label.text = "%s ×%d" % [species.display_name(rare), n]
+			if rare:
+				label.add_theme_color_override(&"font_color", ItemData.rarity_color(ItemData.Rarity.RARE).darkened(0.35))
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(label)
+			var out := Button.new()
+			out.text = tr(&"BAG_RELEASE_HERE")
+			out.focus_mode = Control.FOCUS_NONE
+			out.pressed.connect(func() -> void: release_requested.emit(species.id, rare))
+			row.add_child(out)
+			_creature_list.add_child(row)
+	if not any:
+		var empty := Label.new()
+		empty.theme_type_variation = &"PanelLabel"
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty.custom_minimum_size = Vector2(300, 0)
+		empty.text = tr(&"BAG_NO_CREATURES")
+		_creature_list.add_child(empty)
 
 
 func _on_expand() -> void:

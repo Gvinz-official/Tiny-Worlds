@@ -51,6 +51,8 @@ var _time := 0.0
 var _prompt := ""
 var _prompts := {&"clear": "", &"harvest": ""}
 var _playtime := 0.0
+var _lures := LureKeeper.new()
+var _album := AlbumWindow.new()
 
 
 func _ready() -> void:
@@ -69,7 +71,7 @@ func _ready() -> void:
 	else:
 		_load_game(data)
 	_harvest.track_untracked()
-	_setup_ecology(IslandSave.array_of(data, "creatures"))
+	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
@@ -125,11 +127,12 @@ func collect_save_data() -> Dictionary:
 		"session": GameSession.to_dict(),
 		"harvest": _harvest.tracker.to_dict(_playtime),
 		"creatures": _director.to_array(),
+		"lures": _lures.to_array(),
 	})
 
 
 ## Influence map and animals. Runs after the island's objects are in place.
-func _setup_ecology(saved_creatures: Array) -> void:
+func _setup_ecology(saved_creatures: Array, saved_lures: Array) -> void:
 	eco = EcologyMap.new(Database.placeable)
 	eco.attach(objects, terrain)
 	_director.walkable = is_walkable
@@ -143,11 +146,80 @@ func _setup_ecology(saved_creatures: Array) -> void:
 	_director.load_array(saved_creatures)
 	_director.discovered.connect(func(s: CreatureData) -> void:
 		_toast.show_message(tr(&"DISCOVERY") % [tr(s.name_key), s.discover_reward]))
-	_director.creature_left.connect(func(s: CreatureData) -> void:
-		_toast.show_message(tr(&"CREATURE_LEFT") % tr(s.name_key)))
+	_director.creature_boxed.connect(func(s: CreatureData, rare: bool) -> void:
+		_toast.show_message(tr(&"CREATURE_BOXED") % s.display_name(rare)))
+	_director.rare_discovered.connect(func(s: CreatureData) -> void:
+		_toast.show_message(tr(&"RARE_DISCOVERY") % [s.display_name(true), s.rare_reward]))
+	_setup_collection(saved_lures)
 	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
+
+
+## Lures, the album and the bag's "use here" / "let out here" buttons.
+func _setup_collection(saved_lures: Array) -> void:
+	_lures.name = &"Lures"
+	_lures.director = _director
+	_lures.parent = _entities
+	add_child(_lures)
+	_lures.load_array(saved_lures)
+	_lures.lure_placed.connect(func(_s: CreatureData) -> void:
+		_toast.show_message(tr(&"LURE_PLACED")))
+	_lures.lure_arrived.connect(func(c: Creature) -> void:
+		_toast.show_message(tr(&"LURE_ARRIVED") % c.display_name()))
+	_lures.lure_returned.connect(func(item: StringName) -> void:
+		_toast.show_message(tr(&"LURE_RETURNED") % tr(Database.item(item).name_key)))
+	_lures.released.connect(func(c: Creature) -> void:
+		_toast.show_message(tr(&"RELEASED") % c.display_name()))
+	_album.name = &"Album"
+	_album.count_on_island = _director.count_of
+	add_child(_album)
+	_bag.use_requested.connect(_on_use_lure)
+	_bag.release_requested.connect(_on_release)
+
+
+## The tile the player faces: lures go there, animals come out there.
+func _action_tile() -> Vector2i:
+	return _tile_of(_player.front_point(10.0))
+
+
+func _on_use_lure(item_id: StringName) -> void:
+	_after_place(_lures.use_lure(item_id, _action_tile()))
+
+
+func _on_release(species_id: StringName, rare: bool) -> void:
+	_after_place(_lures.release(species_id, rare, _action_tile()))
+
+
+## OK: close the bag so the player sees it happen; else explain in the bag.
+func _after_place(r: Dictionary) -> void:
+	if r["place"] == CreatureDirector.Place.OK:
+		_bag.close()
+		return
+	_bag.show_status(place_text(r))
+
+
+## Why a lure / animal can't go here, in words.
+static func place_text(r: Dictionary) -> String:
+	var s: CreatureData = r.get("species")
+	match r["place"]:
+		LureKeeper.NOTHING:
+			return TranslationServer.translate(&"PLACE_NOTHING")
+		CreatureDirector.Place.FULL:
+			return TranslationServer.translate(&"PLACE_FULL") % _name_or_someone(s)
+		CreatureDirector.Place.NO_HOME:
+			var parts: PackedStringArray = []
+			for m: Dictionary in r["missing"]:
+				parts.append("%s %d/%d" % [TranslationServer.translate(AlbumWindow.tag_key(m["tag"])),
+					floori(float(m["have"])), ceili(float(m["need"]))])
+			return TranslationServer.translate(&"PLACE_MISSING") % ", ".join(parts)
+	return ""
+
+
+static func _name_or_someone(s: CreatureData) -> String:
+	if s and GameSession.is_discovered(s.id):
+		return s.display_name()
+	return TranslationServer.translate(&"SOMEONE")
 
 
 func play_clock() -> float:
@@ -194,6 +266,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"inventory"):
 		_bag.open()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"album"):
+		_album.open()
 		get_viewport().set_input_as_handled()
 	elif OS.is_debug_build() and event.is_action_pressed(&"debug_unlock_plot"):
 		_debug_unlock_random_plot()

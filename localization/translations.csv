@@ -162,7 +162,6 @@ CREATURE_SQUIRREL,Белка,Squirrel
 CREATURE_SQUIRREL_DESC,Носит жёлуди и прячет их на зиму.,Carries acorns and hides them for winter.
 CREATURE_SQUIRREL_HINT,"Густой лес, где растут дубы.",A thick wood where oaks grow.
 DISCOVERY,Открытие! %s (+%d звёздной пыли),Discovery! %s (+%d stardust)
-CREATURE_LEFT,"%s: условий больше нет, существо ушло","%s: the place no longer suits it, so it left"
 CREATURE_PET,Погладить,Pet
 CREATURE_FEED,Покормить (%s),Feed (%s)
 CREATURE_FRIENDSHIP,Дружба: %d,Friendship: %d
@@ -171,3 +170,65 @@ CREATURE_HAPPY,"%s: дружба растёт, +%d листочков","%s: frie
 CREATURE_PET_LATER,Уже поглажено — загляните позже,"Already petted, come back later"
 CREATURE_NO_FOOD,В сумке нет: %s,Not in the bag: %s
 CREATURE_CLOSE,Закрыть,Close
+CREATURE_BUTTERFLY_RARE,Лазурная бабочка,Azure butterfly
+CREATURE_BEE_RARE,Медовая пчела,Honey bee
+CREATURE_FROG_RARE,Розовая лягушка,Pink frog
+CREATURE_RABBIT_RARE,Шоколадный кролик,Chocolate rabbit
+CREATURE_FIREFLY_RARE,Голубой светлячок,Blue firefly
+CREATURE_SQUIRREL_RARE,Серебристая белка,Silver squirrel
+ITEM_LURE_NECTAR,Нектарная приманка,Nectar lure
+ITEM_LURE_NECTAR_DESC,Сладкий сироп. Зовёт бабочек и пчёл к цветам.,Sweet syrup. Calls butterflies and bees to flowers.
+ITEM_LURE_POND,Водная приманка,Pond lure
+ITEM_LURE_POND_DESC,Миска с водой и мошкой. Зовёт лягушек к пруду.,A bowl of water with a gnat. Calls frogs to a pond.
+ITEM_LURE_CARROT,Морковка,Carrot
+ITEM_LURE_CARROT_DESC,Хрустящая морковка. Зовёт кроликов на луг.,A crunchy carrot. Calls rabbits to a meadow.
+ITEM_LURE_GLOW,Светящийся мёд,Glow honey
+ITEM_LURE_GLOW_DESC,Мерцает в темноте. Зовёт светлячков к лесу у воды.,Shimmers in the dark. Calls fireflies to woods by water.
+ITEM_LURE_NUT,Лесные орехи,Hazelnuts
+ITEM_LURE_NUT_DESC,Белки не устоят. Кладите в дубовом лесу.,Squirrels can't resist. Put it in an oak wood.
+BAG_TAB_ITEMS,Предметы,Items
+BAG_TAB_CREATURES,Существа,Animals
+BAG_USE_HERE,Положить здесь,Put it here
+BAG_RELEASE_HERE,Выпустить здесь,Let out here
+BAG_NO_CREATURES,"Здесь ждут существа, у которых пропал дом. Пока никого нет.","Animals whose home disappeared wait here. Nobody yet."
+BAG_FULL,Сумка полна,The bag is full
+ALBUM_TITLE,Альбом · Существа,Album · Animals
+ALBUM_FOUND,Открыто: %d / %d,Found: %d / %d
+ALBUM_UNKNOWN,??? (ещё не встречен),??? (not met yet)
+ALBUM_HINT,Намёк: %s,Hint: %s
+ALBUM_RECIPE,Рядом нужно: %s. %s.,Needs nearby: %s. %s.
+ALBUM_WHEN_DAY,Активен днём,Active by day
+ALBUM_WHEN_NIGHT,Активен ночью,Active at night
+ALBUM_WHEN_ANY,Активен днём и ночью,Active day and night
+ALBUM_RARE_FOUND,Редкая окраска: %s — встречена!,Rare colouring: %s — met!
+ALBUM_RARE_UNSEEN,"Есть редкая окраска: шанс %d%%, с приманкой %d%%","Has a rare colouring: %d%% chance, %d%% with a lure"
+ALBUM_STATS,На острове: %d · В сумке: %d · Дружба: %d,On the island: %d · In the bag: %d · Friendship: %d
+ALBUM_BULB,Лампочка: показать условия (%d алмаз),Bulb: show the conditions (%d diamond)
+ALBUM_REVEALED,Лампочка зажглась: условия видны,The bulb lights up: conditions shown
+ALBUM_BUY_LURE,Купить «%s»: %d листочков (есть %d),"Buy ""%s"": %d leaves (have %d)"
+ALBUM_BOUGHT,«%s» в сумке,"""%s"" is in the bag"
+CREATURE_BOXED,"%s: дома больше нет, существо ждёт в сумке","%s: its home is gone, it waits in the bag"
+RARE_DISCOVERY,Редкая окраска! %s (+%d звёздной пыли),Rare colouring! %s (+%d stardust)
+LURE_PLACED,Приманка лежит. Скоро кто-нибудь придёт…,The lure is down. Someone will come soon…
+LURE_ARRIVED,На приманку пришла новая особь: %s,A newcomer followed the lure: %s
+LURE_RETURNED,"Место изменилось, «%s» вернулась в сумку","The place changed, so ""%s"" went back to the bag"
+RELEASED,%s снова на острове,%s is back on the island
+PLACE_NOTHING,Этого нет в сумке,That is not in the bag
+PLACE_FULL,"Здесь уже тесно: %s больше не поместится","It is crowded here: no room for another %s"
+PLACE_MISSING,"Здесь не подходит, не хватает: %s","Not here. Missing: %s"
+SOMEONE,кто-то,someone
+TAG_FOREST,лес,woods
+TAG_SHADE,тень,shade
+TAG_SEEDS,семена,seeds
+TAG_COVER,укрытие,cover
+TAG_FRUIT,плоды,fruit
+TAG_FLOWERS,цветы,flowers
+TAG_NECTAR,нектар,nectar
+TAG_MEADOW,луг,meadow
+TAG_STONE,камни,stones
+TAG_LILY,кувшинки,lilies
+TAG_HOME,дома людей,homes
+TAG_LIGHT,свет,light
+TAG_MOISTURE,сырость,moisture
+TAG_GARDEN,сад,garden
+TAG_WATER,вода,water

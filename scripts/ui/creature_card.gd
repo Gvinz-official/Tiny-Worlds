@@ -59,7 +59,7 @@ func pet() -> int:
 	GameSession.add_friendship(creature.data.id, 1)
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward)
 	creature.cheer()
-	message.emit(tr(&"CREATURE_HAPPY") % [tr(creature.data.name_key), creature.data.pet_reward])
+	message.emit(tr(&"CREATURE_HAPPY") % [creature.display_name(), creature.data.pet_reward])
 	_refresh()
 	return creature.data.pet_reward
 
@@ -76,7 +76,7 @@ func feed() -> bool:
 	GameSession.add_friendship(creature.data.id, FEED_FRIENDSHIP)
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward * 2)
 	creature.cheer()
-	message.emit(tr(&"CREATURE_HAPPY") % [tr(creature.data.name_key), creature.data.pet_reward * 2])
+	message.emit(tr(&"CREATURE_HAPPY") % [creature.display_name(), creature.data.pet_reward * 2])
 	_refresh()
 	return true
 
@@ -85,7 +85,11 @@ func _refresh() -> void:
 	if creature == null:
 		return
 	var d := creature.data
-	_name.text = tr(d.name_key)
+	_name.text = creature.display_name()
+	if creature.rare:
+		_name.add_theme_color_override(&"font_color", ItemData.rarity_color(ItemData.Rarity.RARE).darkened(0.35))
+	else:
+		_name.remove_theme_color_override(&"font_color")
 	_desc.text = tr(&"CREATURE_SLEEPING") if creature.state == Creature.State.SLEEP else tr(d.desc_key)
 	_friend.text = tr(&"CREATURE_FRIENDSHIP") % int(GameSession.friendship.get(d.id, 0))
 	var item := Database.item(d.favorite_food)

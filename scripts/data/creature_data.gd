@@ -39,6 +39,17 @@ const FRAMES := 4
 @export var pet_reward := 2
 ## Stardust for discovering the species.
 @export var discover_reward := 3
+## Lure item that calls one more of this species (item id).
+@export var lure: StringName
+## Rare colouring: own sheet (same layout), name and chance per arrival.
+@export var rare_texture: Texture2D
+@export var rare_name_key: StringName
+@export_range(0.0, 1.0, 0.001) var rare_chance := 0.03
+## Stardust for meeting the rare colouring for the first time.
+@export var rare_reward := 10
+
+## A lure multiplies the chance of the rare colouring.
+const LURE_RARE_MULTIPLIER := 4.0
 
 
 func is_active(night: bool) -> bool:
@@ -48,6 +59,21 @@ func is_active(night: bool) -> bool:
 		Activity.NIGHT:
 			return night
 	return true
+
+
+## First idle frame as a texture for the UI (album, bag, card).
+func icon(rare: bool = false) -> Texture2D:
+	var sheet := rare_texture if rare and rare_texture else texture
+	if sheet == null:
+		return null
+	var a := AtlasTexture.new()
+	a.atlas = sheet
+	a.region = Rect2(Vector2.ZERO, Vector2(frame_size))
+	return a
+
+
+func display_name(rare: bool = false) -> String:
+	return TranslationServer.translate(rare_name_key if rare and rare_name_key != &"" else name_key)
 
 
 func capacity(zone_tiles: int) -> int:
@@ -64,4 +90,6 @@ func validate() -> PackedStringArray:
 		problems.append("sheet must be %d x %d frames of %s" % [FRAMES, ROWS, frame_size])
 	if requires.is_empty():
 		problems.append("no habitat requirements")
+	if rare_texture and texture and rare_texture.get_size() != texture.get_size():
+		problems.append("rare sheet must match the normal sheet")
 	return problems

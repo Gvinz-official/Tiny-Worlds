@@ -87,6 +87,16 @@ class Canvas:
                 if a == 255 and (r, g, b) not in ALLOWED_RGB:
                     raise ValueError(f"off-palette colour {(r, g, b)} at {x},{y}")
 
+    def recolored(self, swaps: dict[str, str]) -> "Canvas":
+        """Copy with palette colours swapped (name -> name), e.g. rare variants."""
+        out = Canvas(self.width, self.height)
+        table = {rgba(a): rgba(b) for a, b in swaps.items()}
+        for y in range(self.height):
+            for x in range(self.width):
+                p = self.px[x, y]
+                out.px[x, y] = table.get(p, p)
+        return out
+
     def save(self, rel_path: str, scale: int = 1) -> Path:
         """Validate and save under the repo root. Upscales with nearest only."""
         self.validate_palette()

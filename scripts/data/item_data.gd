@@ -22,6 +22,10 @@ const RARITY_COLORS: Array[Color] = [
 @export_range(1, 99) var max_stack := 99
 ## Leaves paid when sold (0 = can't be sold).
 @export var sell_price := 1
+## Price in leaves where it can be bought (album lures; traders later). 0 = not sold.
+@export var buy_price := 0
+## Lures are put on the ground to call one more animal (see CreatureData.lure).
+@export var is_lure := false
 
 
 static func rarity_color(r: int) -> Color:

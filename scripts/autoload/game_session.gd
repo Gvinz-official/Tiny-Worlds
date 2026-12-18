@@ -9,8 +9,12 @@ signal inventory_changed()
 ## Rewards were granted: list of {"reward", "amount"} that went in, and
 ## {"reward", "amount", "leaves"} that didn't fit and were sold instead.
 signal rewards_granted(granted: Array, auto_sold: Array)
+## Album / creature box / revealed recipes changed.
+signal collection_changed()
 
 const START_LEAVES := 200
+## A bulb reveals one species' exact conditions in the album.
+const BULB_PRICE := {&"diamonds": 1}
 
 var wallet: Wallet
 var inventory: Inventory
@@ -18,6 +22,12 @@ var inventory: Inventory
 var discovered: Dictionary = {}
 ## Friendship points per species (id -> int).
 var friendship: Dictionary = {}
+## Rare colourings met at least once (species id -> true).
+var rare_found: Dictionary = {}
+## Species whose conditions were revealed with a bulb (id -> true).
+var revealed: Dictionary = {}
+## Animals waiting in the bag: species id -> [normal count, rare count].
+var boxed: Dictionary = {}
 
 
 func _ready() -> void:
@@ -30,6 +40,9 @@ func new_game() -> void:
 	w.add(&"leaves", START_LEAVES)
 	discovered = {}
 	friendship = {}
+	rare_found = {}
+	revealed = {}
+	boxed = {}
 	_set_state(w, Inventory.new(Database.item))
 
 
@@ -38,6 +51,18 @@ func load_dict(data: Dictionary) -> void:
 	var inv: Variant = data.get("inventory")
 	discovered = {}
 	friendship = {}
+	rare_found = _species_set(data.get("rare_found", []))
+	revealed = _species_set(data.get("revealed", []))
+	boxed = {}
+	var bx: Variant = data.get("boxed", {})
+	if bx is Dictionary:
+		for id: Variant in bx:
+			var v: Variant = bx[id]
+			if id is String and v is Array and v.size() == 2 and Database.creature(StringName(id)) != null:
+				var n := clampi(int(v[0]) if (v[0] is int or v[0] is float) else 0, 0, 999)
+				var r := clampi(int(v[1]) if (v[1] is int or v[1] is float) else 0, 0, 999)
+				if n + r > 0:
+					boxed[StringName(id)] = [n, r]
 	var disc: Variant = data.get("discovered", [])
 	if disc is Array:
 		for id: Variant in disc:
@@ -61,8 +86,12 @@ func to_dict() -> Dictionary:
 	var fr := {}
 	for id: StringName in friendship:
 		fr[String(id)] = friendship[id]
+	var bx := {}
+	for id: StringName in boxed:
+		bx[String(id)] = (boxed[id] as Array).duplicate()
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
-		"discovered": disc, "friendship": fr}
+		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
+		"revealed": _sorted_ids(revealed), "boxed": bx}
 
 
 func is_discovered(species_id: StringName) -> bool:
@@ -71,6 +100,68 @@ func is_discovered(species_id: StringName) -> bool:
 
 func discover(species_id: StringName) -> void:
 	discovered[species_id] = true
+
+
+## Whether the album may show this species' exact conditions.
+func knows_recipe(species_id: StringName) -> bool:
+	return discovered.has(species_id) or revealed.has(species_id)
+
+
+## Spends a bulb on [param species_id]. False if already known or no diamonds.
+func reveal(species_id: StringName) -> bool:
+	if knows_recipe(species_id) or not wallet.spend(BULB_PRICE):
+		return false
+	revealed[species_id] = true
+	collection_changed.emit()
+	return true
+
+
+## First meeting with a rare colouring? Marks it found and returns true once.
+func find_rare(species_id: StringName) -> bool:
+	if rare_found.has(species_id):
+		return false
+	rare_found[species_id] = true
+	collection_changed.emit()
+	return true
+
+
+## An animal whose home disappeared goes into the bag.
+func box(species_id: StringName, rare: bool) -> void:
+	var entry: Array = boxed.get(species_id, [0, 0])
+	entry[1 if rare else 0] = int(entry[1 if rare else 0]) + 1
+	boxed[species_id] = entry
+	collection_changed.emit()
+
+
+func boxed_count(species_id: StringName, rare: bool) -> int:
+	var entry: Array = boxed.get(species_id, [0, 0])
+	return int(entry[1 if rare else 0])
+
+
+## Takes one animal out of the bag. False if there is none of that kind.
+func unbox(species_id: StringName, rare: bool) -> bool:
+	if boxed_count(species_id, rare) <= 0:
+		return false
+	var entry: Array = boxed[species_id]
+	entry[1 if rare else 0] = int(entry[1 if rare else 0]) - 1
+	if int(entry[0]) + int(entry[1]) == 0:
+		boxed.erase(species_id)
+	collection_changed.emit()
+	return true
+
+
+## Buys [param count] of an item for leaves into the bag. False if it is not
+## for sale, too expensive or doesn't fit.
+func buy(item_id: StringName, count: int = 1) -> bool:
+	var item := Database.item(item_id)
+	if item == null or item.buy_price <= 0 or count <= 0:
+		return false
+	if inventory.space_for(item_id) < count:
+		return false
+	if not wallet.spend({&"leaves": item.buy_price * count}):
+		return false
+	inventory.add(item_id, count)
+	return true
 
 
 func add_friendship(species_id: StringName, points: int) -> int:
@@ -130,6 +221,23 @@ func buy_bag_upgrade() -> bool:
 	return inventory.expand()
 
 
+static func _species_set(value: Variant) -> Dictionary:
+	var result := {}
+	if value is Array:
+		for id: Variant in value:
+			if id is String and Database.creature(StringName(id)) != null:
+				result[StringName(id)] = true
+	return result
+
+
+static func _sorted_ids(id_set: Dictionary) -> Array:
+	var ids: Array = []
+	for id: StringName in id_set:
+		ids.append(String(id))
+	ids.sort()
+	return ids
+
+
 func _set_state(w: Wallet, inv: Inventory) -> void:
 	wallet = w
 	inventory = inv
@@ -138,3 +246,4 @@ func _set_state(w: Wallet, inv: Inventory) -> void:
 	for c in Wallet.CURRENCIES:
 		wallet_changed.emit(c, wallet.amount(c), 0)
 	inventory_changed.emit()
+	collection_changed.emit()

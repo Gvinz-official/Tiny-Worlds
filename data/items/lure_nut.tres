@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/lure_nut.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lure_nut"
+name_key = &"ITEM_LURE_NUT"
+desc_key = &"ITEM_LURE_NUT_DESC"
+icon = ExtResource("2_icon")
+rarity = 1
+max_stack = 99
+sell_price = 13
+buy_price = 40
+is_lure = true

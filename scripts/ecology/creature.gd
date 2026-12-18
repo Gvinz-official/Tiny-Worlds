@@ -23,6 +23,8 @@ const SETTLE_SPEED := 7.0
 const RISE_SPEED := 10.0
 
 var data: CreatureData
+## Rare colouring (own sheet, own name in the card and album).
+var rare := false
 ## (Vector2) -> bool for ground animals.
 var walkable: Callable
 ## () -> Vector2: a random point in this creature's zone.
@@ -53,8 +55,9 @@ var _rest_height := 0.0
 var _perched := false
 
 
-func setup(species: CreatureData, at: Vector2) -> void:
+func setup(species: CreatureData, at: Vector2, is_rare: bool = false) -> void:
 	data = species
+	rare = is_rare and species.rare_texture != null
 	position = at.round()
 	_exact = at
 
@@ -62,7 +65,7 @@ func setup(species: CreatureData, at: Vector2) -> void:
 func _ready() -> void:
 	_rng.randomize()
 	_sprite = Sprite2D.new()
-	_sprite.texture = data.texture
+	_sprite.texture = data.rare_texture if rare else data.texture
 	_sprite.hframes = CreatureData.FRAMES
 	_sprite.vframes = CreatureData.ROWS
 	_sprite.centered = false
@@ -72,7 +75,7 @@ func _ready() -> void:
 	if data.glows:
 		_light = PointLight2D.new()
 		_light.texture = _glow_texture()
-		_light.color = Palette.FLOWER_YELLOW
+		_light.color = Palette.LIGHT_WATER if rare else Palette.FLOWER_YELLOW
 		_light.energy = 0.9
 		_light.position = Vector2(0, _sprite.offset.y + data.frame_size.y * 0.6)
 		_sprite.add_child(_light)
@@ -297,4 +300,12 @@ static func _glow_texture() -> Texture2D:
 
 
 func to_dict() -> Dictionary:
-	return {"id": String(data.id), "x": position.x, "y": position.y}
+	var d := {"id": String(data.id), "x": position.x, "y": position.y}
+	if rare:
+		d["rare"] = true
+	return d
+
+
+## Display name: the rare colouring has its own.
+func display_name() -> String:
+	return data.display_name(rare)

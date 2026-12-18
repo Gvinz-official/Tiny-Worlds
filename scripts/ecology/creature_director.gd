@@ -5,10 +5,16 @@ extends Node
 ## animals standing outside every zone of their species leave; zones that
 ## have fewer animals than they attract on their own get a new one after a
 ## short, random wait (so the island "reacts" 5-20 s after a change).
-## The first animal of a species is a discovery (reward + toast).
+## The first animal of a species is a discovery (reward + toast); so is the
+## first meeting with its rare colouring. Animals whose home is gone go into
+## the bag (GameSession.box) instead of vanishing.
 
-signal creature_left(species: CreatureData)
+signal creature_boxed(species: CreatureData, rare: bool)
 signal discovered(species: CreatureData)
+signal rare_discovered(species: CreatureData)
+
+## Can an animal be called (lure) or let out (from the bag) at a tile?
+enum Place { OK, NO_HOME, FULL }
 
 const TICK := 1.0
 const MAX_CREATURES := 50
@@ -84,15 +90,21 @@ func _process(delta: float) -> void:
 
 ## One decision round (public for tests).
 func step() -> void:
-	if _dirty:
-		_dirty = false
-		for s in _species:
-			_habitats[s.id] = Habitat.find(s, eco, _land,
-				Callable() if s.movement == CreatureData.Movement.AIR else tile_free)
-	_send_away_homeless()
+	_refresh_habitats()
+	_box_homeless()
 	_check_roosts()
 	for s in _species:
 		_maybe_spawn(s)
+
+
+## Recomputes zones if the island changed since the last time.
+func _refresh_habitats() -> void:
+	if not _dirty:
+		return
+	_dirty = false
+	for s in _species:
+		_habitats[s.id] = Habitat.find(s, eco, _land,
+			Callable() if s.movement == CreatureData.Movement.AIR else tile_free)
 
 
 func habitat(species_id: StringName) -> Habitat:
@@ -131,15 +143,74 @@ func pick(world_pos: Vector2) -> Creature:
 	return best
 
 
-func _send_away_homeless() -> void:
-	var gone: Dictionary = {}
+func _box_homeless() -> void:
 	for c in creatures():
 		var h: Habitat = _habitats.get(c.data.id)
 		if h == null or _nearest_zone(h, _tile_of(c.position)) < 0:
 			c.leave()
-			gone[c.data.id] = c.data
-	for id: StringName in gone:
-		creature_left.emit(gone[id])
+			GameSession.box(c.data.id, c.rare)
+			creature_boxed.emit(c.data, c.rare)
+
+
+## Whether one more [param s] fits at [param tile]: its zone must be there
+## (or within a tile) with room below capacity, counting [param extra]
+## arrivals already on their way. Result: {"place": Place, "zone": int,
+## "missing": [{"tag", "have", "need"}]} (missing only for NO_HOME).
+func check_place(s: CreatureData, tile: Vector2i, extra: int = 0) -> Dictionary:
+	_refresh_habitats()
+	var h: Habitat = _habitats.get(s.id)
+	var zone := _nearest_zone(h, tile, 1) if h else -1
+	if zone < 0:
+		return {"place": Place.NO_HOME, "zone": -1, "missing": missing_at(s, tile)}
+	var cap := s.capacity((h.zones[zone] as Array).size())
+	if count_in_zone(s, zone) + extra >= cap:
+		return {"place": Place.FULL, "zone": zone, "missing": []}
+	return {"place": Place.OK, "zone": zone, "missing": []}
+
+
+## Tags whose strength at [param tile] is below what [param s] needs.
+func missing_at(s: CreatureData, tile: Vector2i) -> Array:
+	var result: Array = []
+	for tag: Variant in s.requires:
+		var need := float(s.requires[tag])
+		var have := eco.value(StringName(tag), tile)
+		if have < need - 0.001:
+			result.append({"tag": StringName(tag), "have": have, "need": need})
+	return result
+
+
+## Animals of [param s] living in zone [param zone].
+func count_in_zone(s: CreatureData, zone: int) -> int:
+	var h: Habitat = _habitats.get(s.id)
+	if h == null:
+		return 0
+	var n := 0
+	for c in creatures():
+		if c.data == s and _nearest_zone(h, _tile_of(c.position)) == zone:
+			n += 1
+	return n
+
+
+## A free tile of [param s]'s zone nearest to [param tile] (world px of a
+## spot to stand on), for lures and animals let out of the bag.
+func spot_near(s: CreatureData, tile: Vector2i) -> Vector2:
+	var h: Habitat = _habitats.get(s.id)
+	var zone := _nearest_zone(h, tile, 1) if h else -1
+	if zone < 0:
+		return Vector2(tile * IslandRenderer.TILE) + Vector2(8, 12)
+	var best: Vector2i = h.zones[zone][0]
+	for t: Vector2i in h.zones[zone]:
+		if (t - tile).length_squared() < (best - tile).length_squared():
+			best = t
+	return Vector2(best * IslandRenderer.TILE) + Vector2(8, 12)
+
+
+## Rolls the rare colouring for one arrival (lures raise the chance).
+func roll_rare(s: CreatureData, lured: bool) -> bool:
+	if s.rare_texture == null:
+		return false
+	var chance := s.rare_chance * (CreatureData.LURE_RARE_MULTIPLIER if lured else 1.0)
+	return _rng.randf() < chance
 
 
 func _maybe_spawn(s: CreatureData) -> void:
@@ -159,7 +230,7 @@ func _maybe_spawn(s: CreatureData) -> void:
 	_spawn_at[s.id] = -1.0
 	var tiles: Array = h.zones[zone]
 	var tile: Vector2i = tiles[_rng.randi() % tiles.size()]
-	spawn(s, Vector2(tile * IslandRenderer.TILE) + Vector2(8, 12))
+	spawn(s, Vector2(tile * IslandRenderer.TILE) + Vector2(8, 12), false, roll_rare(s, false))
 
 
 ## A zone that has fewer animals than it attracts naturally, or -1.
@@ -177,9 +248,9 @@ func _zone_needing(s: CreatureData, h: Habitat) -> int:
 
 
 ## Puts a creature at [param at] (world px). Discovery if it's the first.
-func spawn(s: CreatureData, at: Vector2, quiet: bool = false) -> Creature:
+func spawn(s: CreatureData, at: Vector2, quiet: bool = false, rare: bool = false) -> Creature:
 	var c := Creature.new()
-	c.setup(s, at)
+	c.setup(s, at, rare)
 	c.walkable = walkable
 	c.player = player
 	c.pick_target = _target_picker(c)
@@ -191,6 +262,9 @@ func spawn(s: CreatureData, at: Vector2, quiet: bool = false) -> Creature:
 		GameSession.wallet.add(&"stardust", s.discover_reward)
 		discovered.emit(s)
 		Events.creature_discovered.emit(s.id)
+	if not quiet and c.rare and GameSession.find_rare(s.id):
+		GameSession.wallet.add(&"stardust", s.rare_reward)
+		rare_discovered.emit(s)
 	return c
 
 
@@ -290,7 +364,7 @@ func load_array(data: Array) -> void:
 		var y: Variant = d.get("y")
 		if s == null or not (x is float or x is int) or not (y is float or y is int):
 			continue
-		spawn(s, Vector2(float(x), float(y)), true)
+		spawn(s, Vector2(float(x), float(y)), true, d.get("rare", false) == true)
 
 
 func _find(id: StringName) -> CreatureData:
