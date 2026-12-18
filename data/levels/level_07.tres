@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_script")
 level = 7
-harmony = 380
+harmony = 470
 max_objects = 220
 plot_tokens = 1
-leaves = 350
+leaves = 175
 stardust = 18
 diamonds = 0

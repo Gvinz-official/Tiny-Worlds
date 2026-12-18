@@ -10,5 +10,5 @@ name_key = &"BRUSH_POND_2"
 icon = ExtResource("2_icon")
 terrain_type = 1
 size = 2
-cost = 2
+cost = 4
 unlock_level = 2

@@ -10,5 +10,5 @@ name_key = &"BRUSH_PATH_DIRT"
 icon = ExtResource("2_icon")
 terrain_type = 2
 size = 1
-cost = 1
+cost = 2
 unlock_level = 1

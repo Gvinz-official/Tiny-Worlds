@@ -22,7 +22,7 @@ signal achievement_earned(a: AchievementData)
 
 const START_LEAVES := 200
 ## A bulb reveals one species' exact conditions in the album.
-const BULB_PRICE := {&"diamonds": 1}
+const BULB_PRICE := {&"diamonds": 2}
 ## Leaves for a plot bought without a token: base + step per plot bought.
 const PLOT_PRICE_BASE := 300
 const PLOT_PRICE_STEP := 200

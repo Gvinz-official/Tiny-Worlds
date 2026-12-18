@@ -10,6 +10,6 @@ desc_key = &"ACH_CLEARED_10_DESC"
 stat = &"cleared"
 goal = 10
 diamonds = 0
-stardust = 10
+stardust = 5
 secret = false
 order = 15

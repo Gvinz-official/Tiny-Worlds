@@ -165,8 +165,11 @@ func test_rare_colouring_chance_and_discovery() -> void:
 	assert_eq(c.display_name(), tr(butterfly.rare_name_key))
 
 
-func test_bulbs_cost_a_diamond_once() -> void:
-	assert_false(GameSession.reveal(&"frog"), "no diamonds")
+func test_bulbs_cost_diamonds_once() -> void:
+	var price := int(GameSession.BULB_PRICE[&"diamonds"])
+	assert_true(price >= 2, "hints are a real choice, not one per species for free")
+	GameSession.wallet.add(&"diamonds", price - 1)
+	assert_false(GameSession.reveal(&"frog"), "not enough diamonds")
 	GameSession.wallet.add(&"diamonds", 2)
 	assert_true(GameSession.reveal(&"frog"))
 	assert_true(GameSession.knows_recipe(&"frog"))
@@ -193,7 +196,7 @@ func test_collection_survives_save_and_load() -> void:
 	GameSession.box(&"frog", true)
 	GameSession.box(&"frog", false)
 	GameSession.box(&"frog", false)
-	GameSession.wallet.add(&"diamonds", 1)
+	GameSession.wallet.add(&"diamonds", int(GameSession.BULB_PRICE[&"diamonds"]))
 	GameSession.reveal(&"squirrel")
 	director.spawn(butterfly, Vector2(C * 16) + Vector2(8, 12), false, true)
 	GameSession.inventory.add(&"lure_nectar", 1)

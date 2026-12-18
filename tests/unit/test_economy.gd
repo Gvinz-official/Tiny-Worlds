@@ -21,7 +21,7 @@ func test_wallet_spend_and_convert() -> void:
 	assert_true(w.convert_down(&"diamonds"))
 	assert_eq(w.amount(&"stardust"), 25)
 	assert_true(w.convert_down(&"stardust", 2))
-	assert_eq(w.amount(&"leaves"), 60 + 100)
+	assert_eq(w.amount(&"leaves"), 60 + 2 * Wallet.LEAVES_PER_STARDUST)
 	assert_false(w.convert_down(&"leaves"), "no conversion up or sideways")
 	assert_false(w.convert_down(&"diamonds", 5), "not enough")
 	var back := Wallet.from_dict({"leaves": -5, "stardust": "x", "diamonds": 1.0})
@@ -94,29 +94,28 @@ func test_place_remove_undo_moves_money_exactly() -> void:
 	var layer := ObjectLayer.new(island, Database.placeable)
 	var history := CommandHistory.new()
 	var w := Wallet.new()
-	w.add(&"leaves", 50)
-	history.wallet = func() -> Wallet: return w
 	var oak := Database.placeable(&"oak")
+	var start := oak.cost + 30
+	w.add(&"leaves", start)
+	history.wallet = func() -> Wallet: return w
 	var place := CommandHistory.PlaceCommand.new(PlacedObject.create(layer.next_uid(), &"oak", CENTRE, 0, 0))
 	place.leaves = -oak.cost
 	assert_eq(history.run(place, layer), R.OK)
 	assert_eq(w.amount(&"leaves"), 30)
 	var remove := CommandHistory.RemoveCommand.new(layer.get_object(layer.uid_at(CENTRE)))
 	remove.leaves = oak.refund()
-	assert_eq(oak.refund(), 15, "75% of 20")
-	assert_eq(Database.placeable(&"bench").refund(), 9, "75% of 12 = 9")
-	assert_eq(Database.placeable(&"flowers").refund(), 3, "75% of 4 = 3")
-	assert_eq(Database.placeable(&"tall_grass").refund(), 2, "75% of 2 rounds up")
+	for def in Database.all_placeables():
+		assert_eq(def.refund(), ceili(def.cost * 0.75), "75%% of %s, rounded up" % def.id)
 	assert_eq(history.run(remove, layer), R.OK)
-	assert_eq(w.amount(&"leaves"), 45)
+	assert_eq(w.amount(&"leaves"), 30 + oak.refund())
 	assert_eq(history.undo(layer), R.OK)
 	assert_eq(w.amount(&"leaves"), 30, "undo remove takes the refund back")
 	assert_eq(history.undo(layer), R.OK)
-	assert_eq(w.amount(&"leaves"), 50, "undo place gives the price back")
-	w.spend({&"leaves": 45})
+	assert_eq(w.amount(&"leaves"), start, "undo place gives the price back")
+	w.spend({&"leaves": start - 5})
 	assert_eq(history.redo(layer), R.NO_MONEY, "can't redo a purchase without money")
 	var house := CommandHistory.PlaceCommand.new(PlacedObject.create(layer.next_uid(), &"house", CENTRE, 0, 0))
-	house.leaves = -120
+	house.leaves = -Database.placeable(&"house").cost
 	assert_eq(history.run(house, layer), R.NO_MONEY)
 	assert_eq(layer.count(), 0)
 

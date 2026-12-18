@@ -10,5 +10,5 @@ name_key = &"BRUSH_PATH_STONE"
 icon = ExtResource("2_icon")
 terrain_type = 3
 size = 1
-cost = 2
+cost = 3
 unlock_level = 3

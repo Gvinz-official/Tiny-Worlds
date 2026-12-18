@@ -202,7 +202,7 @@ ALBUM_WHEN_ANY,Активен днём и ночью,Active day and night
 ALBUM_RARE_FOUND,Редкая окраска: %s — встречена!,Rare colouring: %s — met!
 ALBUM_RARE_UNSEEN,"Есть редкая окраска: шанс %d%%, с приманкой %d%%","Has a rare colouring: %d%% chance, %d%% with a lure"
 ALBUM_STATS,На острове: %d · В сумке: %d · Дружба: %d,On the island: %d · In the bag: %d · Friendship: %d
-ALBUM_BULB,Лампочка: показать условия (%d алмаз),Bulb: show the conditions (%d diamond)
+ALBUM_BULB,Лампочка: показать условия (алмазы: %d),Bulb: show the conditions (diamonds: %d)
 ALBUM_REVEALED,Лампочка зажглась: условия видны,The bulb lights up: conditions shown
 ALBUM_BUY_LURE,Купить «%s»: %d листочков (есть %d),"Buy ""%s"": %d leaves (have %d)"
 ALBUM_BOUGHT,«%s» в сумке,"""%s"" is in the bag"

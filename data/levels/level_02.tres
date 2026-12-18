@@ -9,6 +9,6 @@ harmony = 30
 max_objects = 100
 plot_tokens = 1
 tool = &"axe"
-leaves = 100
+leaves = 50
 stardust = 5
 diamonds = 0

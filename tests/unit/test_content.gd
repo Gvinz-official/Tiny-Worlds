@@ -153,15 +153,19 @@ func test_legendaries_count_more_harmony_and_stat() -> void:
 
 
 func test_level_ten_is_reachable_with_the_roster() -> void:
-	# Every species once, every biome, one of each catalog object and every
-	# path kind: no rares and no repeats needed to reach the top level.
+	# Before level 10: every species that comes earlier, every biome and path,
+	# and three of each catalog object open by level 9 - no rares needed.
+	# (Level 10 asks for a decorated island, not just one of everything.)
 	var points := 0
 	for s in Database.all_creatures():
-		points += Harmony.LEGENDARY_POINTS if s.legendary else Harmony.SPECIES_POINTS
+		if s.min_level < 10:
+			points += Harmony.LEGENDARY_POINTS if s.legendary else Harmony.SPECIES_POINTS
 	points += Harmony.BIOME_ORDER.size() * Harmony.BIOME_POINTS
 	points += Harmony.PATH_TYPES.size() * Harmony.PATH_POINTS
+	var variety := 0.0
 	for def in Database.all_placeables():
-		if def.is_catalog_item():
-			points += floori(Harmony.variety_points(1))
-	assert_true(points >= Database.level(10).harmony + 50,
+		if def.is_catalog_item() and def.unlock_level < 10:
+			variety += Harmony.variety_points(3)
+	points += roundi(variety)
+	assert_true(points >= Database.level(10).harmony + 30,
 		"%d points possible, level 10 needs %d" % [points, Database.level(10).harmony])

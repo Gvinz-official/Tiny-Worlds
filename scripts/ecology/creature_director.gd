@@ -250,7 +250,10 @@ func roll_rare(s: CreatureData, lured: bool) -> bool:
 
 func _maybe_spawn(s: CreatureData) -> void:
 	var h: Habitat = _habitats.get(s.id)
-	if h == null or h.is_empty() or not s.is_active(night) or creatures().size() >= MAX_CREATURES:
+	# A full island still lets in a species it doesn't have yet: the cap keeps
+	# the crowd down, it must never block a discovery.
+	var full := creatures().size() >= MAX_CREATURES and count_of(s.id) > 0
+	if h == null or h.is_empty() or not s.is_active(night) or full:
 		_spawn_at[s.id] = -1.0
 		return
 	var zone := _zone_needing(s, h)

@@ -129,6 +129,20 @@ func test_spawn_wait_counts_down_in_real_time() -> void:
 	assert_true(director.count_of(&"butterfly") >= 1, "arrives within the wait window")
 
 
+func test_full_island_still_lets_new_species_in() -> void:
+	_director()
+	var butterfly := Database.creature(&"butterfly")
+	for i in CreatureDirector.MAX_CREATURES:
+		director.spawn(butterfly, Vector2(C * IslandRenderer.TILE), true)
+	_add(&"flowers", C)
+	_add(&"flowers", C + Vector2i(1, 0))
+	_add(&"flowers", C + Vector2i(0, 1))
+	_add(&"flowers", C + Vector2i(1, 1))
+	_force_spawns()
+	assert_eq(director.count_of(&"bee"), 1, "a new species comes even when the island is full")
+	assert_eq(director.count_of(&"butterfly"), CreatureDirector.MAX_CREATURES, "but no more of one it has")
+
+
 func test_frog_needs_water_and_cover() -> void:
 	_director()
 	for x in 3:

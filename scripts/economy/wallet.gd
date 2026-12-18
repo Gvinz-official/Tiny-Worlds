@@ -7,7 +7,7 @@ signal changed(currency: StringName, amount: int, delta: int)
 
 const CURRENCIES: Array[StringName] = [&"leaves", &"stardust", &"diamonds"]
 const STARDUST_PER_DIAMOND := 25
-const LEAVES_PER_STARDUST := 50
+const LEAVES_PER_STARDUST := 5
 const MAX_AMOUNT := 999_999_999
 
 var _amounts := {&"leaves": 0, &"stardust": 0, &"diamonds": 0}

@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_script")
 level = 3
-harmony = 80
+harmony = 90
 max_objects = 120
 plot_tokens = 1
 tool = &"pickaxe"
-leaves = 150
+leaves = 75
 stardust = 8
 diamonds = 0

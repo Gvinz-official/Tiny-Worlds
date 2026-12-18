@@ -152,18 +152,20 @@ func test_achievements_reward_once_and_survive_saving() -> void:
 	var diamonds := GameSession.wallet.amount(&"diamonds")
 	var earned: Array[StringName] = []
 	GameSession.achievement_earned.connect(func(a: AchievementData) -> void: earned.append(a.id))
-	GameSession.count(&"cleared", 50)
-	assert_true(earned.has(&"cleared_10") and earned.has(&"cleared_50"), "both steps at once")
-	assert_eq(GameSession.wallet.amount(&"diamonds"), diamonds + 1, "cleared_50 gives a diamond")
+	var top := Database.achievement(&"cleared_150")
+	GameSession.count(&"cleared", 150)
+	assert_true(earned.has(&"cleared_10") and earned.has(&"cleared_50") and earned.has(&"cleared_150"), "all steps at once")
+	assert_eq(GameSession.wallet.amount(&"diamonds"), diamonds + top.diamonds, "cleared_150 gives diamonds")
+	assert_true(top.diamonds > 0)
 	GameSession.count(&"cleared", 1)
-	assert_eq(GameSession.wallet.amount(&"diamonds"), diamonds + 1, "only once")
+	assert_eq(GameSession.wallet.amount(&"diamonds"), diamonds + top.diamonds, "only once")
 	var data := GameSession.to_dict()
 	GameSession.new_game()
-	assert_false(GameSession.achievements.is_earned(&"cleared_50"))
+	assert_false(GameSession.achievements.is_earned(&"cleared_150"))
 	GameSession.load_dict(data)
-	assert_true(GameSession.achievements.is_earned(&"cleared_50"))
-	assert_eq(GameSession.stat(&"cleared"), 51)
-	assert_eq(GameSession.wallet.amount(&"diamonds"), diamonds + 1, "loading grants nothing twice")
+	assert_true(GameSession.achievements.is_earned(&"cleared_150"))
+	assert_eq(GameSession.stat(&"cleared"), 151)
+	assert_eq(GameSession.wallet.amount(&"diamonds"), diamonds + top.diamonds, "loading grants nothing twice")
 
 
 func test_derived_stats_feed_achievements() -> void:

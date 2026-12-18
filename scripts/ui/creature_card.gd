@@ -6,7 +6,7 @@ extends PanelContainer
 
 signal message(text: String)
 
-const PET_COOLDOWN := 120.0
+const PET_COOLDOWN := 300.0
 const FEED_FRIENDSHIP := 3
 ## Petting a legendary very rarely leaves a star shard (a secret item).
 const STAR_SHARD_CHANCE := 0.004
