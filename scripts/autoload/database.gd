@@ -7,6 +7,7 @@ const OBSTACLES_DIR := "res://data/obstacles"
 const TERRAIN_DIR := "res://data/terrain"
 const ITEMS_DIR := "res://data/items"
 const CREATURES_DIR := "res://data/creatures"
+const LEVELS_DIR := "res://data/levels"
 ## Display order of the "Land" tab.
 const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"eraser"]
 
@@ -17,6 +18,7 @@ var _brushes: Array[TerrainBrushData] = []
 var _items: Dictionary = {}               # StringName -> ItemData
 var _creatures: Dictionary = {}           # StringName -> CreatureData
 var _creature_order: Array[CreatureData] = []
+var _levels: Array[LevelData] = []        # sorted by level, index = level - 1
 
 
 func _ready() -> void:
@@ -31,6 +33,14 @@ func reload() -> void:
 	_items.clear()
 	_creatures.clear()
 	_creature_order.clear()
+	_levels.clear()
+	for path in _resource_paths(LEVELS_DIR):
+		var l := load(path) as LevelData
+		if l == null or not l.validate().is_empty():
+			push_error("Database: %s is not a valid LevelData" % path)
+			continue
+		_levels.append(l)
+	_levels.sort_custom(func(a: LevelData, b: LevelData) -> bool: return a.level < b.level)
 	for path in _resource_paths(CREATURES_DIR):
 		var c := load(path) as CreatureData
 		if c == null or not c.validate().is_empty() or _creatures.has(c.id):
@@ -104,6 +114,20 @@ func all_items() -> Array[ItemData]:
 	for i: ItemData in _items.values():
 		result.append(i)
 	return result
+
+
+## Island levels in order (index 0 = level 1).
+func levels() -> Array[LevelData]:
+	return _levels.duplicate()
+
+
+## Data of island level [param n], or null past the last one.
+func level(n: int) -> LevelData:
+	return _levels[n - 1] if n >= 1 and n <= _levels.size() else null
+
+
+func max_level() -> int:
+	return _levels.size()
 
 
 func obstacles() -> Array[ObstacleData]:

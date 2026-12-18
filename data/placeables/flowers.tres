@@ -29,3 +29,4 @@ harvest = Array[ExtResource("9_drop")]([SubResource("harvest_0")])
 harvest_near_bonus = 1
 eco_tags = {"flowers": 1.0, "nectar": 1.0, "meadow": 0.5}
 eco_radius = 2
+unlock_level = 1

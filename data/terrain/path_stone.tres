@@ -11,3 +11,4 @@ icon = ExtResource("2_icon")
 terrain_type = 3
 size = 1
 cost = 2
+unlock_level = 3

@@ -15,6 +15,7 @@ var _category: StringName = PlaceableData.CATEGORIES[0]
 var _selected_id: StringName = &""
 var _tab_group := ButtonGroup.new()
 var _item_buttons: Dictionary = {}    # StringName -> Button
+var _shown_level := 0
 
 @onready var _tabs: HBoxContainer = %Tabs
 @onready var _items: HBoxContainer = %Items
@@ -32,6 +33,7 @@ func _ready() -> void:
 		tab.pressed.connect(_show_category.bind(cat))
 		_tabs.add_child(tab)
 	Events.locale_changed.connect(_on_locale_changed)
+	GameSession.progress_changed.connect(_on_progress_changed)
 	_show_category(_category)
 
 
@@ -50,8 +52,15 @@ func set_selected(def: Resource) -> void:
 		b.set_pressed_no_signal(id == _selected_id)
 
 
+func _on_progress_changed() -> void:
+	if GameSession.island_level != _shown_level:
+		_show_category(_category)
+	_update_counter()
+
+
 func _show_category(cat: StringName) -> void:
 	_category = cat
+	_shown_level = GameSession.island_level
 	for child in _items.get_children():
 		_items.remove_child(child)
 		child.queue_free()
@@ -76,6 +85,20 @@ func _add_item(def: Resource, icon: Texture2D, title: String, cost_text: String)
 	b.tooltip_text = title if cost_text.is_empty() else "%s\n%s" % [title, cost_text]
 	b.button_pressed = id == _selected_id
 	b.pressed.connect(_on_item_pressed.bind(def))
+	if not GameSession.is_unlocked(def):
+		# Locked: greyed, with the level that opens it in the corner.
+		var need := int(def.get(&"unlock_level"))
+		b.disabled = true
+		b.self_modulate = Color(1, 1, 1, 0.55)
+		b.add_theme_color_override(&"icon_disabled_color", Color(Palette.UI_DARK, 0.6))
+		b.tooltip_text = "%s\n%s" % [title, tr(&"BUILD_LOCKED") % need]
+		var lock := Label.new()
+		lock.text = str(need)
+		lock.theme_type_variation = &"PanelLabel"
+		lock.add_theme_color_override(&"font_color", Palette.UI_DARK)
+		lock.position = Vector2(ITEM_BUTTON_SIZE.x - 8, ITEM_BUTTON_SIZE.y - 14)
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(lock)
 	_items.add_child(b)
 	_item_buttons[id] = b
 

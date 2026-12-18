@@ -107,6 +107,11 @@ func _refresh_habitats() -> void:
 			Callable() if s.movement == CreatureData.Movement.AIR else tile_free)
 
 
+## Land tiles of the island (refreshed when it grows).
+func land() -> Array[Vector2i]:
+	return _land
+
+
 func habitat(species_id: StringName) -> Habitat:
 	return _habitats.get(species_id)
 

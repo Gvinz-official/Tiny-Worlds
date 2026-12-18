@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+level = 5
+harmony = 210
+max_objects = 160
+plot_tokens = 1
+leaves = 250
+stardust = 12
+diamonds = 1

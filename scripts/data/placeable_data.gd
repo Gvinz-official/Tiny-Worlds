@@ -41,6 +41,8 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 ## frame is then picked from which of the 4 neighbours match (see
 ## ObjectLayer.connection_mask), so it needs 16 frames and a 1x1 footprint.
 @export var connects := false
+## Island level that opens it in the catalog (milestone 9).
+@export_range(1, 10) var unlock_level := 1
 ## ItemData.Rarity. Epic and above ask before being removed.
 @export_range(0, 5) var rarity := 0
 

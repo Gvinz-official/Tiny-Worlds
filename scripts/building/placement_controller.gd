@@ -103,6 +103,8 @@ func cancel() -> void:
 
 ## Selects a PlaceableData, a TerrainBrushData, or nothing (null).
 func select(def: Resource) -> void:
+	if def and not GameSession.is_unlocked(def):
+		return
 	if _drag:
 		_cancel_drag()
 	_end_stroke()
@@ -120,6 +122,11 @@ func current_hint() -> String:
 
 func selected() -> Resource:
 	return _brush if _brush else _selected
+
+
+## Nothing in hand, nothing dragged, no object under the mouse.
+func is_idle() -> bool:
+	return _selected == null and _brush == null and _drag == null and _hover_uid == 0
 
 
 func _process(delta: float) -> void:

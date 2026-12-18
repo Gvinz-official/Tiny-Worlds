@@ -12,6 +12,8 @@ extends Resource
 @export_range(1, 5) var size := 1
 ## Price in leaves per painted tile (milestone 6).
 @export var cost := 0
+## Island level that opens this brush.
+@export_range(1, 10) var unlock_level := 1
 
 
 ## Cells covered when the brush is centred on [param cell].

@@ -56,3 +56,4 @@ rotations = 1
 blocks_movement = true
 cost = 0
 surface = &"ground"
+tool = &"pickaxe"

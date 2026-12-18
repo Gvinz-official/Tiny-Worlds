@@ -18,3 +18,4 @@ blocks_movement = true
 cost = 3
 eco_tags = {"garden": 0.5}
 eco_radius = 1
+unlock_level = 1

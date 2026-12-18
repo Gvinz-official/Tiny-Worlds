@@ -18,3 +18,4 @@ blocks_movement = true
 cost = 5
 eco_tags = {"stone": 1.0}
 eco_radius = 1
+unlock_level = 1

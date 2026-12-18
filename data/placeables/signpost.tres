@@ -18,3 +18,4 @@ blocks_movement = true
 cost = 6
 eco_tags = {"home": 0.3}
 eco_radius = 1
+unlock_level = 3

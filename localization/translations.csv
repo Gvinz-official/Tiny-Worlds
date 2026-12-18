@@ -232,3 +232,35 @@ TAG_LIGHT,свет,light
 TAG_MOISTURE,сырость,moisture
 TAG_GARDEN,сад,garden
 TAG_WATER,вода,water
+HUD_LEVEL,Ур. %d,Lv %d
+HARMONY_TITLE,Гармония,Harmony
+HARMONY_SPECIES,Виды существ: %d,Animal species: %d
+HARMONY_RARE,Редкие окраски: %d,Rare colourings: %d
+HARMONY_BIOMES,Биомы: %d (%s),Biomes: %d (%s)
+HARMONY_VARIETY,Разнообразие предметов: %d,Variety of objects: %d
+HARMONY_PATHS,Виды дорожек: %d,Kinds of paths: %d
+HARMONY_HINT,Новое ценится больше повторов.,New things count more than repeats.
+BIOME_WOODS,лес,woods
+BIOME_MEADOW,луг,meadow
+BIOME_GARDEN,цветник,flower garden
+BIOME_POND,пруд,pond
+BIOME_HAMLET,деревушка,hamlet
+LEVEL_UP_TITLE,Уровень острова %d!,Island level %d!
+LEVEL_UP_TOAST,Остров вырос до уровня %d!,The island reached level %d!
+LEVEL_UP_OPENED,Открыто в стройке: %s,New to build: %s
+LEVEL_UP_TOOL,Новый инструмент: %s,New tool: %s
+LEVEL_UP_PLOT,Участков можно открыть бесплатно: +%d,Free plots to open: +%d
+LEVEL_UP_LIMIT,Лимит объектов: %d,Object limit: %d
+LEVEL_UP_REWARD,Награда: %s,Reward: %s
+LEVEL_UP_OK,Отлично!,Great!
+LEVEL_UP_NEXT,Дальше,Next
+PLOT_OPEN,Открыть,Open
+PLOT_CANCEL,Не сейчас,Not now
+TOOL_AXE,топорик,axe
+TOOL_PICKAXE,кирка,pickaxe
+CLEAR_NEEDS_TOOL,"%s: нужен инструмент «%s» (уровень острова %d)","%s: needs the %s (island level %d)"
+BUILD_LOCKED,Откроется на уровне острова %d,Opens at island level %d
+PLOT_ASK_TOKEN,Открыть этот участок бесплатно? (бесплатных: %d),Open this plot for free? (free plots: %d)
+PLOT_ASK_LEAVES,Открыть этот участок за %d листочков?,Open this plot for %d leaves?
+PLOT_TOO_EXPENSIVE,Новый участок стоит %d листочков — пока не хватает,A new plot costs %d leaves: not enough yet
+PLOT_OPENED,"Новый участок открыт! Расчистите его, чтобы строить","A new plot is open! Clear it to build"

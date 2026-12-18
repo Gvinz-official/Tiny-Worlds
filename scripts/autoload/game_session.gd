@@ -11,10 +11,17 @@ signal inventory_changed()
 signal rewards_granted(granted: Array, auto_sold: Array)
 ## Album / creature box / revealed recipes changed.
 signal collection_changed()
+## Harmony, level or plot tokens changed.
+signal progress_changed()
+## The island reached [param level] (rewards already granted).
+signal level_reached(level: LevelData)
 
 const START_LEAVES := 200
 ## A bulb reveals one species' exact conditions in the album.
 const BULB_PRICE := {&"diamonds": 1}
+## Leaves for a plot bought without a token: base + step per plot bought.
+const PLOT_PRICE_BASE := 300
+const PLOT_PRICE_STEP := 200
 
 var wallet: Wallet
 var inventory: Inventory
@@ -28,6 +35,15 @@ var rare_found: Dictionary = {}
 var revealed: Dictionary = {}
 ## Animals waiting in the bag: species id -> [normal count, rare count].
 var boxed: Dictionary = {}
+## Island level reached (never goes down).
+var island_level := 1
+## Free plot unlocks earned with levels and not used yet.
+var plot_tokens := 0
+## Plots bought for leaves (raises the next price).
+var plots_bought := 0
+## Last computed Harmony and its breakdown (not saved: recomputed).
+var harmony := 0
+var harmony_parts: Dictionary = {}
 
 
 func _ready() -> void:
@@ -43,6 +59,11 @@ func new_game() -> void:
 	rare_found = {}
 	revealed = {}
 	boxed = {}
+	island_level = 1
+	plot_tokens = 0
+	plots_bought = 0
+	harmony = 0
+	harmony_parts = {}
 	_set_state(w, Inventory.new(Database.item))
 
 
@@ -51,6 +72,11 @@ func load_dict(data: Dictionary) -> void:
 	var inv: Variant = data.get("inventory")
 	discovered = {}
 	friendship = {}
+	island_level = clampi(_int_of(data.get("level"), 1), 1, maxi(1, Database.max_level()))
+	plot_tokens = clampi(_int_of(data.get("plot_tokens"), 0), 0, 99)
+	plots_bought = clampi(_int_of(data.get("plots_bought"), 0), 0, 99)
+	harmony = 0
+	harmony_parts = {}
 	rare_found = _species_set(data.get("rare_found", []))
 	revealed = _species_set(data.get("revealed", []))
 	boxed = {}
@@ -91,7 +117,8 @@ func to_dict() -> Dictionary:
 		bx[String(id)] = (boxed[id] as Array).duplicate()
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
 		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
-		"revealed": _sorted_ids(revealed), "boxed": bx}
+		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level,
+		"plot_tokens": plot_tokens, "plots_bought": plots_bought}
 
 
 func is_discovered(species_id: StringName) -> bool:
@@ -100,6 +127,85 @@ func is_discovered(species_id: StringName) -> bool:
 
 func discover(species_id: StringName) -> void:
 	discovered[species_id] = true
+
+
+# --- progression -------------------------------------------------------------
+
+func level_data() -> LevelData:
+	return Database.level(island_level)
+
+
+func max_objects() -> int:
+	var l := level_data()
+	return l.max_objects if l else ObjectLayer.DEFAULT_MAX_OBJECTS
+
+
+## Harmony needed for the next level, or -1 at the top.
+func next_level_harmony() -> int:
+	var next := Database.level(island_level + 1)
+	return next.harmony if next else -1
+
+
+## Whether a catalog object or brush (anything with unlock_level) is open.
+func is_unlocked(def: Resource) -> bool:
+	var need: Variant = def.get(&"unlock_level")
+	return need == null or int(need) <= island_level
+
+
+## Tools come with levels (axe, pickaxe).
+func has_tool(tool: StringName) -> bool:
+	if tool == &"":
+		return true
+	return level_of_tool(tool) <= island_level
+
+
+## Level that grants [param tool] (99 if none does).
+func level_of_tool(tool: StringName) -> int:
+	for l in Database.levels():
+		if l.tool == tool:
+			return l.level
+	return 99
+
+
+## New Harmony value: reaches every level it is enough for, granting their
+## rewards and plot tokens. Returns the levels reached (often empty).
+func apply_harmony(value: int, parts: Dictionary = {}) -> Array[LevelData]:
+	harmony = maxi(0, value)
+	harmony_parts = parts
+	var reached: Array[LevelData] = []
+	var next := Database.level(island_level + 1)
+	while next and harmony >= next.harmony:
+		island_level = next.level
+		plot_tokens += next.plot_tokens
+		grant(next.rewards())
+		reached.append(next)
+		next = Database.level(island_level + 1)
+	for l in reached:
+		level_reached.emit(l)
+	progress_changed.emit()
+	return reached
+
+
+func plot_price() -> int:
+	return PLOT_PRICE_BASE + PLOT_PRICE_STEP * plots_bought
+
+
+## Pays for one plot: a token if there is one, else leaves. Returns &"token",
+## &"leaves" or &"" (can't pay).
+func pay_for_plot() -> StringName:
+	if plot_tokens > 0:
+		plot_tokens -= 1
+		progress_changed.emit()
+		return &"token"
+	if wallet.spend({&"leaves": plot_price()}):
+		plots_bought += 1
+		progress_changed.emit()
+		return &"leaves"
+	return &""
+
+
+static func _int_of(v: Variant, fallback: int) -> int:
+	return int(v) if v is int or v is float else fallback
 
 
 ## Whether the album may show this species' exact conditions.
@@ -247,3 +353,4 @@ func _set_state(w: Wallet, inv: Inventory) -> void:
 		wallet_changed.emit(c, wallet.amount(c), 0)
 	inventory_changed.emit()
 	collection_changed.emit()
+	progress_changed.emit()

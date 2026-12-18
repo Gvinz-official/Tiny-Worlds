@@ -8,7 +8,9 @@ extends Node2D
 enum Mode { WALK, BUILD }
 
 const BOOT_SCENE := "res://scenes/main/boot.tscn"
-const CAMERA_MARGIN := 48.0
+## Room around the island for the camera: one plot, so the plots that can be
+## opened next are in view in build mode.
+const CAMERA_MARGIN := float(IslandState.PLOT_SIZE * IslandRenderer.TILE + 16)
 const FLOAT_ROCK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/sprites/world/float_rock_0.png"),
 	preload("res://assets/sprites/world/float_rock_1.png"),
@@ -53,6 +55,10 @@ var _prompts := {&"clear": "", &"harvest": ""}
 var _playtime := 0.0
 var _lures := LureKeeper.new()
 var _album := AlbumWindow.new()
+var _progress := ProgressionDirector.new()
+var _level_up := LevelUpWindow.new()
+var _harmony_hud := HarmonyHud.new()
+var _expander := PlotExpander.new()
 
 
 func _ready() -> void:
@@ -151,6 +157,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array) -> void:
 	_director.rare_discovered.connect(func(s: CreatureData) -> void:
 		_toast.show_message(tr(&"RARE_DISCOVERY") % [s.display_name(true), s.rare_reward]))
 	_setup_collection(saved_lures)
+	_setup_progression()
 	Events.time_phase_changed.connect(func(_p: int) -> void: _director.night = _day_night.is_night())
 	_card.clock = play_clock
 	_card.message.connect(_toast.show_message)
@@ -176,6 +183,57 @@ func _setup_collection(saved_lures: Array) -> void:
 	add_child(_album)
 	_bag.use_requested.connect(_on_use_lure)
 	_bag.release_requested.connect(_on_release)
+
+
+## Harmony, levels, the level-up window and opening new plots.
+func _setup_progression() -> void:
+	_harmony_hud.name = &"HarmonyHud"
+	_harmony_hud.position = Vector2(4, 24)
+	$HUD.add_child(_harmony_hud)
+	_level_up.name = &"LevelUp"
+	add_child(_level_up)
+	GameSession.level_reached.connect(_on_level_reached)
+	_progress.name = &"Progression"
+	add_child(_progress)
+	_progress.setup(objects, terrain, eco, _director)
+	_expander.name = &"PlotExpander"
+	_expander.state = state
+	_expander.can_act = func() -> bool: return mode == Mode.BUILD and _placement.is_idle()
+	_expander.unlock_requested.connect(_on_plot_requested)
+	add_child(_expander)
+	_expander.active = mode == Mode.BUILD
+
+
+func _on_level_reached(l: LevelData) -> void:
+	_toast.show_message(tr(&"LEVEL_UP_TOAST") % l.level)
+	_level_up.show_level(l)
+	_clearer.refresh_prompt()
+
+
+func _on_plot_requested(plot: Vector2i) -> void:
+	if GameSession.plot_tokens > 0:
+		_confirm.ask(tr(&"PLOT_ASK_TOKEN") % GameSession.plot_tokens, _buy_plot.bind(plot), &"PLOT_OPEN", &"PLOT_CANCEL")
+	elif GameSession.wallet.amount(&"leaves") >= GameSession.plot_price():
+		_confirm.ask(tr(&"PLOT_ASK_LEAVES") % GameSession.plot_price(), _buy_plot.bind(plot), &"PLOT_OPEN", &"PLOT_CANCEL")
+	else:
+		_toast.show_message(tr(&"PLOT_TOO_EXPENSIVE") % GameSession.plot_price())
+
+
+func _buy_plot(plot: Vector2i) -> void:
+	if not plot in state.expandable_plots() or GameSession.pay_for_plot() == &"":
+		return
+	open_plot(plot)
+	_toast.show_message(tr(&"PLOT_OPENED"))
+
+
+## Adds a plot to the island: land, obstacles on it, new space for animals.
+func open_plot(plot: Vector2i) -> void:
+	if not state.unlock_plot(plot):
+		return
+	rebuild()
+	_director.refresh_land()
+	_populate_obstacles([plot])
+	_progress.refresh()
 
 
 ## The tile the player faces: lures go there, animals come out there.
@@ -309,6 +367,7 @@ func set_mode(new_mode: Mode) -> void:
 	_clearer.active = not building
 	_harvest.active = not building
 	_catalog.visible = building
+	_expander.active = building
 	_hint.text = _placement.current_hint() if building else _prompt
 	_hint.visible = building or not _prompt.is_empty()
 	_update_mode_label()
@@ -398,11 +457,7 @@ func _debug_unlock_random_plot() -> void:
 	var options := state.expandable_plots()
 	if options.is_empty():
 		return
-	var plot := options[randi() % options.size()]
-	state.unlock_plot(plot)
-	rebuild()
-	_director.refresh_land()
-	_populate_obstacles([plot])
+	open_plot(options[randi() % options.size()])
 
 
 func _on_rewards_dropped(rewards: Array, _at: Vector2) -> void:

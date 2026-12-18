@@ -69,7 +69,7 @@ func find_target() -> int:
 func _work(delta: float) -> void:
 	var obj := layer.get_object(_target)
 	var def := _def_of(obj)
-	if def == null:
+	if def == null or not GameSession.has_tool(def.tool):
 		_stop()
 		return
 	if not player.working:
@@ -97,6 +97,17 @@ func _finish(obj: PlacedObject, def: ObstacleData) -> void:
 	DropPopup.spawn(self, rewards, centre)
 
 
+static func tool_key(tool: StringName) -> StringName:
+	return StringName("TOOL_" + String(tool).to_upper())
+
+
+## Re-reads the prompt (after the island level changed: a tool may be new).
+func refresh_prompt() -> void:
+	var uid := _target
+	_target = -1
+	_set_target(uid)
+
+
 func _stop() -> void:
 	_progress = 0.0
 	_chip_time = 0.0
@@ -112,7 +123,10 @@ func _set_target(uid: int) -> void:
 	var text := ""
 	if uid != 0:
 		var def := _def_of(layer.get_object(uid))
-		if def:
+		if def and not GameSession.has_tool(def.tool):
+			text = tr(&"CLEAR_NEEDS_TOOL") % [tr(def.name_key), tr(tool_key(def.tool)),
+				GameSession.level_of_tool(def.tool)]
+		elif def:
 			text = tr(&"CLEAR_PROMPT") % tr(def.name_key)
 	if text != _prompt:
 		_prompt = text

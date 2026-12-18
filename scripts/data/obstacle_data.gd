@@ -9,6 +9,9 @@ extends PlaceableData
 @export var drops: Array[DropEntry] = []
 ## Relative weight when the spawner picks an obstacle.
 @export var spawn_weight := 1.0
+## Tool needed to clear it (&"axe", &"pickaxe"), granted by an island
+## level; empty = bare hands.
+@export var tool: StringName
 
 
 ## Rolls the drop table: Array of {"reward": StringName, "amount": int}.
