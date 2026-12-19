@@ -11,6 +11,7 @@ extends CanvasLayer
 const COLUMNS := 4
 const CELL := Vector2(44, 40)
 const CARD_WIDTH := 220.0
+const GRID_HEIGHT := 236.0
 const SILHOUETTE := Color("#283B42")
 
 ## (species id) -> int: how many live on the island right now.
@@ -115,15 +116,19 @@ func _build() -> void:
 		tb.toggle_mode = true
 		tb.focus_mode = Control.FOCUS_NONE
 		tb.pressed.connect(_set_tab.bind(t))
+		UiSkin.tab(tb, ["paw", "fish", "sparkle", "letter"][t])
 		header.add_child(tb)
 		_tab_buttons.append(tb)
 	_found_label = _label(&"")
-	header.add_child(_found_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
 	var close_button := Button.new()
 	close_button.text = &"BAG_CLOSE"
 	close_button.pressed.connect(close)
 	header.add_child(close_button)
 
+	rows.add_child(_found_label)     # "found N / M" under the tabs
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 8)
 	rows.add_child(body)
@@ -132,7 +137,12 @@ func _build() -> void:
 	_grid.columns = COLUMNS
 	_grid.add_theme_constant_override(&"h_separation", 2)
 	_grid.add_theme_constant_override(&"v_separation", 2)
-	body.add_child(_grid)
+	# 31 species no longer fit on screen: the grid scrolls.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(COLUMNS * (CELL.x + 2) + 8, GRID_HEIGHT)
+	scroll.add_child(_grid)
+	body.add_child(scroll)
 	var species := Database.all_creatures()
 	for i in species.size():
 		var cell := Button.new()

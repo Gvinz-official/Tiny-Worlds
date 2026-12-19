@@ -171,7 +171,7 @@ func _tab(key: StringName, quests_tab: bool) -> Button:
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(show_tab.bind(quests_tab))
-	return b
+	return UiSkin.tab(b, "scroll" if quests_tab else "trophy")
 
 
 func _build_card(i: int) -> Dictionary:

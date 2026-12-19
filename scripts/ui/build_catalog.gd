@@ -33,6 +33,8 @@ func _ready() -> void:
 		tab.text = "CAT_" + String(cat).to_upper()
 		tab.button_pressed = cat == _category
 		tab.pressed.connect(_show_category.bind(cat))
+		UiSkin.tab(tab, {&"nature": "tree", &"flowers": "flower", &"decor": "lantern",
+			&"buildings": "house", &"special": "star", TERRAIN_TAB: "shovel"}.get(cat, "star"))
 		_tabs.add_child(tab)
 	Events.locale_changed.connect(_on_locale_changed)
 	GameSession.progress_changed.connect(_on_progress_changed)

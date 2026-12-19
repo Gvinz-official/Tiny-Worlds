@@ -134,6 +134,7 @@ func _rebuild() -> void:
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(show_tab.bind(t))
+		UiSkin.tab(b, {&"screen": "screen", &"sound": "sound", &"game": "gear", &"controls": "key"}[t])
 		header.add_child(b)
 		_tab_buttons[t] = b
 	var spacer := Control.new()

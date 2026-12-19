@@ -31,9 +31,9 @@ func set_selected(value: bool) -> void:
 
 func _draw() -> void:
 	if item:
-		var frame := Rect2(Vector2(1, 1), size - Vector2(2, 2))
-		if item.rarity > ItemData.Rarity.COMMON:
-			draw_rect(frame, ItemData.rarity_color(item.rarity), false, 1.0)
+		var box := UiSkin.rarity_box(item.rarity)
+		if box:
+			draw_style_box(box, Rect2(Vector2.ZERO, size))
 		if count > 1:
 			var font := get_theme_default_font()
 			var text := str(count)

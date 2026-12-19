@@ -62,6 +62,7 @@ func _build_extras() -> void:
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_set_tab.bind(t))
+		UiSkin.tab(b, "bag" if t == Tab.ITEMS else "paw")
 		header.add_child(b)
 		header.move_child(b, _close.get_index())
 		_tab_buttons.append(b)
