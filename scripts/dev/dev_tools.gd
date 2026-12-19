@@ -20,7 +20,6 @@ func _ready() -> void:
 	layer = 18
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(436, 30)    # under the clock, right side
 	_panel.visible = false
 	add_child(_panel)
 	var box := VBoxContainer.new()
@@ -30,27 +29,35 @@ func _ready() -> void:
 	title.theme_type_variation = &"PanelLabel"
 	title.text = "Режим разработчика (F12)"
 	box.add_child(title)
-	_button(box, "+1000 листочков", func() -> void: GameSession.wallet.add(&"leaves", 1000))
-	_button(box, "+100 звёздной пыли", func() -> void: GameSession.wallet.add(&"stardust", 100))
-	_button(box, "+10 алмазов", func() -> void: GameSession.wallet.add(&"diamonds", 10))
-	_button(box, "Уровень острова +1", level_up)
-	_button(box, "Открыть все участки", open_all_plots)
-	_speed = _button(box, "", cycle_speed)
-	_button(box, "День ↔ ночь", toggle_night)
+	# Species picker first, then the buttons in two columns so the whole list
+	# fits on the 640×360 screen (one column ran off the bottom).
 	var row := HBoxContainer.new()
 	box.add_child(row)
-	_button(row, "<", func() -> void: _pick_species(-1))
+	_button(row, "<", func() -> void: _pick_species(-1)).size_flags_horizontal = Control.SIZE_FILL
 	_species_label = Label.new()
 	_species_label.theme_type_variation = &"PanelLabel"
 	_species_label.custom_minimum_size = Vector2(90, 0)
+	_species_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_species_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(_species_label)
-	_button(row, ">", func() -> void: _pick_species(1))
-	_button(box, "Призвать существо", summon)
-	_button(box, "Позвать торговца", call_trader)
-	_button(box, "Следующая погода", next_weather)
-	_season_btn = _button(box, "", next_season)
-	_button(box, "Небесный сюрприз", func() -> void: world._life.shooting_star() if world._day_night.is_night() else world._life.bird_flock())
+	_button(row, ">", func() -> void: _pick_species(1)).size_flags_horizontal = Control.SIZE_FILL
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override(&"h_separation", 2)
+	grid.add_theme_constant_override(&"v_separation", 2)
+	box.add_child(grid)
+	_button(grid, "Призвать существо", summon)
+	_button(grid, "Позвать торговца", call_trader)
+	_button(grid, "+1000 листочков", func() -> void: GameSession.wallet.add(&"leaves", 1000))
+	_button(grid, "+100 звёздной пыли", func() -> void: GameSession.wallet.add(&"stardust", 100))
+	_button(grid, "+10 алмазов", func() -> void: GameSession.wallet.add(&"diamonds", 10))
+	_button(grid, "Уровень острова +1", level_up)
+	_button(grid, "Открыть все участки", open_all_plots)
+	_speed = _button(grid, "", cycle_speed)
+	_button(grid, "День ↔ ночь", toggle_night)
+	_button(grid, "Следующая погода", next_weather)
+	_season_btn = _button(grid, "", next_season)
+	_button(grid, "Небесный сюрприз", func() -> void: world._life.shooting_star() if world._day_night.is_night() else world._life.bird_flock())
 	_refresh_season()
 	_pick_species(0)
 	_refresh_speed()
@@ -60,12 +67,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo and key.physical_keycode == TOGGLE_KEY:
 		_panel.visible = not _panel.visible
+		if _panel.visible:
+			_place()
 		get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
 	if _panel.visible:
 		_refresh_speed()        # F3 changes the speed too
+
+
+## Right edge, under the clock; the panel is never taller than the screen.
+func _place() -> void:
+	_panel.reset_size()
+	var screen := get_viewport().get_visible_rect().size
+	_panel.position = Vector2(screen.x - _panel.size.x - 4, 30)
 
 
 func is_open() -> bool:
@@ -155,6 +171,7 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
