@@ -5,6 +5,7 @@ const W := TerrainLayer.Type.WATER
 const DIRT := TerrainLayer.Type.PATH_DIRT
 const NONE := TerrainLayer.Type.NONE
 const CENTRE := Vector2i(28, 28)
+const GroundPaletteRef := preload("res://scripts/art/ground_palette.gd")
 
 var island: IslandState
 var layer: ObjectLayer
@@ -103,15 +104,17 @@ func test_renderer_draws_pond_and_skips_empty_chunks() -> void:
 			terrain.paint(CENTRE + Vector2i(x, y), W)
 	var image := renderer.render_chunk(terrain, TerrainRenderer.chunk_of(CENTRE), land)
 	assert_true(image != null)
-	# Middle of the pond is deep water; the bank above it is soil.
-	var local := (CENTRE + Vector2i(1, 1)) * TerrainRenderer.TILE + Vector2i(8, 8) \
-		- TerrainRenderer.chunk_of(CENTRE) * TerrainRenderer.CHUNK_PX
+	# Middle of the pond is open water (no foam or bank).
+	assert_eq(image.get_size(), Vector2i(TerrainRenderer.CHUNK_TX, TerrainRenderer.CHUNK_TX))
+	var local := ((CENTRE + Vector2i(1, 1)) * TerrainRenderer.TILE + Vector2i(8, 8) \
+		- TerrainRenderer.chunk_of(CENTRE) * TerrainRenderer.CHUNK_PX) * ArtScale.DENSITY
 	var mid := image.get_pixelv(local)
-	assert_true(mid.is_equal_approx(Palette.DEEP_WATER) or mid.is_equal_approx(Palette.LIGHT_WATER), str(mid))
+	assert_true(mid.is_equal_approx(Palette.WATER) or mid.is_equal_approx(GroundPaletteRef.WATER_MID), str(mid))
 	var allowed: Array[Color] = []
-	for c: Variant in Palette.new().get_script().get_script_constant_map().values():
-		if c is Color:
-			allowed.append(c)
+	for script: GDScript in [Palette.new().get_script(), GroundPaletteRef]:
+		for c: Variant in script.get_script_constant_map().values():
+			if c is Color:
+				allowed.append(c)
 	for y in image.get_height():
 		for x in image.get_width():
 			var px := image.get_pixel(x, y)
@@ -128,12 +131,12 @@ func test_different_paths_join_without_gaps() -> void:
 	terrain.paint(cell + Vector2i.RIGHT, TerrainLayer.Type.PATH_STONE)
 	terrain.paint(cell + Vector2i(2, 0), TerrainLayer.Type.PATH_WOOD)
 	var image := renderer.render_chunk(terrain, TerrainRenderer.chunk_of(cell), land)
-	var chunk_px := TerrainRenderer.chunk_of(cell) * TerrainRenderer.CHUNK_PX
-	var tile := TerrainRenderer.TILE
+	var chunk_px := TerrainRenderer.chunk_of(cell) * TerrainRenderer.CHUNK_TX
+	var tile := TerrainRenderer.TILE_TX
 	# Along the middle of the road, from the dirt centre to the plank centre,
-	# every pixel is painted (no grass showing through at the joins).
-	var y := cell.y * tile + 8 - chunk_px.y
-	var x0 := cell.x * tile + 8 - chunk_px.x
+	# every texel is painted (no grass showing through at the joins).
+	var y := cell.y * tile + tile / 2 - chunk_px.y
+	var x0 := cell.x * tile + tile / 2 - chunk_px.x
 	for x in range(x0, x0 + 2 * tile + 1):
 		assert_true(image.get_pixel(x, y).a > 0.0, "gap at x=%d" % x)
 	# Dirt and stone mix in a dithered band; stone and planks do not.

@@ -8,19 +8,23 @@ import gen_icons
 import gen_items
 import gen_objects
 import gen_objects2
+import gen_object_icons
 import gen_obstacles
 import gen_palette_gd
 import gen_sky
 import gen_spirit
 import gen_traders
+import normals
 
-GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_objects2, gen_obstacles, gen_icons, gen_items, gen_creatures, gen_creatures2, gen_traders, gen_spirit]
+GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_objects2, gen_obstacles, gen_object_icons, gen_icons, gen_items, gen_creatures, gen_creatures2, gen_traders, gen_spirit]
 
 
 def main() -> None:
     for gen in GENERATORS:
         print(f"== {gen.__name__}")
         gen.main()
+    print("== normals")
+    normals.main()
 
 
 if __name__ == "__main__":

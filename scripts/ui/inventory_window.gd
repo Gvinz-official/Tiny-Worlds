@@ -246,7 +246,8 @@ func _refresh_creatures() -> void:
 			var icon := TextureRect.new()
 			icon.texture = species.icon(rare)
 			icon.custom_minimum_size = Vector2(18, 18)
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			row.add_child(icon)
 			var label := Label.new()
 			label.theme_type_variation = &"PanelLabel"

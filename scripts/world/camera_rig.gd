@@ -4,9 +4,17 @@ extends Camera2D
 ## - following a target (walk mode): smooth follow, snapped to whole world
 ##   pixels so the pixel-snapped player never jitters against the world;
 ## - free (build mode): WASD/arrows pan, middle mouse drags.
-## The wheel zooms toward the cursor in both. Integer zoom keeps pixels crisp.
+## The wheel zooms toward the cursor in both.
+##
+## The window shows the UI at an integer multiple of 640x360; world art has
+## 2 texels per world unit. [method base_zoom] picks the camera zoom that puts
+## each texel on a whole number of screen pixels (2 px on a 1920x1080 screen,
+## 30x17 tiles in view), so the art stays crisp at every window size.
 
-const ZOOM_LEVELS: Array[int] = [1, 2, 3]
+## Zoom steps. 1.0 shows 30x17 tiles on a 1920x1080 screen (2 screen px per
+## texel), 1.5 shows 20x11 (3 px per texel). Each step is rounded to whole
+## screen pixels per texel for the actual window, so pixels stay crisp.
+const ZOOM_LEVELS: Array[float] = [1.0, 1.5, 2.0, 3.0]
 
 ## Pan speed in screen pixels per second (same feel at every zoom).
 @export var pan_speed := 240.0
@@ -26,6 +34,19 @@ var _dragging := false
 func _ready() -> void:
 	_target = position
 	_apply_zoom()
+	get_tree().root.size_changed.connect(_apply_zoom)
+
+
+## Screen pixels per UI pixel (the integer stretch of the 640x360 base).
+static func ui_scale(window_size: Vector2i) -> int:
+	return maxi(1, mini(window_size.x / Settings.BASE_SIZE.x, window_size.y / Settings.BASE_SIZE.y))
+
+
+## Camera zoom (world units -> UI pixels) for a zoom step and window size.
+static func zoom_for(level: float, window_size: Vector2i) -> float:
+	var s := ui_scale(window_size)
+	var texel_px := maxi(1, roundi(s * 2.0 / 3.0 * level))
+	return float(ArtScale.DENSITY * texel_px) / s
 
 
 func _process(delta: float) -> void:
@@ -37,9 +58,9 @@ func _process(delta: float) -> void:
 		return
 	var dir := Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down")
 	if dir != Vector2.ZERO:
-		_target += dir * pan_speed * delta / zoom_level()
+		_target += dir * pan_speed * delta / zoom.x
 	_target = _clamp(_target)
-	var z := float(zoom_level())
+	var z := zoom.x * CameraRig.ui_scale(get_window().size)
 	position = (_target * z).round() / z
 
 
@@ -54,17 +75,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dragging = false
 	elif _dragging and follow_target == null and event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		_target -= motion.relative / zoom_level()
+		_target -= motion.relative / zoom.x
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
-func zoom_level() -> int:
+func zoom_level() -> float:
 	return ZOOM_LEVELS[_zoom_index]
 
 
-func set_zoom_level(level: int) -> void:
+func set_zoom_level(level: float) -> void:
 	var i := ZOOM_LEVELS.find(level)
 	if i >= 0:
 		_zoom_index = i
@@ -88,16 +109,16 @@ func _zoom_toward_mouse(step: int) -> void:
 	if new_index == _zoom_index:
 		return
 	var mouse_world := get_global_mouse_position()
-	var old_zoom := float(zoom_level())
+	var old_zoom := zoom.x
 	_zoom_index = new_index
 	_apply_zoom()
 	# Keep the point under the cursor fixed on screen.
-	_target = mouse_world - (mouse_world - _target) * old_zoom / float(zoom_level())
+	_target = mouse_world - (mouse_world - _target) * old_zoom / zoom.x
 	_target = _clamp(_target)
 
 
 func _apply_zoom() -> void:
-	var z := float(zoom_level())
+	var z := CameraRig.zoom_for(zoom_level(), get_window().size if is_inside_tree() else Settings.BASE_SIZE * 3)
 	zoom = Vector2(z, z)
 
 

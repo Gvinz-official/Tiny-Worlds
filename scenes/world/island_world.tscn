@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/island_world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/world/camera_rig.gd" id="2_camera"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_box.tscn" id="19_confirm"]
 [ext_resource type="Script" path="res://scripts/ecology/creature_director.gd" id="20_director"]
 [ext_resource type="Script" path="res://scripts/ui/creature_card.gd" id="21_card"]
+[ext_resource type="Script" path="res://scripts/world/world_lighting.gd" id="22_lighting"]
 
 [node name="IslandWorld" type="Node2D"]
 script = ExtResource("1_world")
@@ -312,3 +313,6 @@ unique_name_in_owner = true
 
 [node name="ConfirmBox" parent="." instance=ExtResource("19_confirm")]
 unique_name_in_owner = true
+
+[node name="Lighting" type="Node2D" parent="."]
+script = ExtResource("22_lighting")

@@ -146,7 +146,7 @@ func _draw() -> void:
 	var size := def.footprint_for(0) * IslandRenderer.TILE
 	draw_rect(Rect2(Vector2(obj.cell * IslandRenderer.TILE), Vector2(size)), Color(Palette.UI_LIGHT_CREAM, 0.7), false, 1.0)
 	if _progress > 0.0:
-		var top := ObjectsView.anchor_of(def, obj.cell, 0) - Vector2(BAR_SIZE.x * 0.5, def.frame_size().y + 4)
+		var top := ObjectsView.anchor_of(def, obj.cell, 0) - Vector2(BAR_SIZE.x * 0.5, ArtScale.world(def.frame_size().y) + 4)
 		var bar := Rect2(top.round(), BAR_SIZE)
 		draw_rect(bar.grow(1.0), Palette.UI_DARK)
 		draw_rect(bar, Palette.UI_SECONDARY)

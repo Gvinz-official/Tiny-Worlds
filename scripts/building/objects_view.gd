@@ -4,6 +4,21 @@ extends RefCounted
 ## Sprites live under a y-sorted parent so characters walk behind/in front.
 
 const TILE := IslandRenderer.TILE
+## Objects lower than this (world units) lie flat and cast no shadow.
+const SHADOW_MIN_HEIGHT := 6
+## Warm lamp light (yellow light on green grass would turn green).
+const LAMP_COLOR := Color(1.0, 0.78, 0.45)
+
+static var _halo_material: CanvasItemMaterial
+
+
+## Additive, unshaded: halos glow on top of the night.
+static func halo_material() -> CanvasItemMaterial:
+	if _halo_material == null:
+		_halo_material = CanvasItemMaterial.new()
+		_halo_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_halo_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _halo_material
 
 var _layer: ObjectLayer
 var _parent: Node2D
@@ -33,7 +48,9 @@ func sprite_of(uid: int) -> Sprite2D:
 func set_night(night: bool) -> void:
 	_night = night
 	for uid: int in _lights:
-		(_lights[uid] as PointLight2D).enabled = night
+		var light := _lights[uid] as PointLight2D
+		light.enabled = night
+		light.visible = night
 
 
 func set_hidden(uid: int, hidden: bool) -> void:
@@ -50,7 +67,7 @@ func pick(world_pos: Vector2) -> int:
 		var s: Sprite2D = _sprites[uid]
 		if not s.visible:
 			continue
-		if s.get_rect().has_point(world_pos - s.position) and s.position.y > best_y:
+		if s.get_rect().has_point((world_pos - s.position) / s.scale) and s.position.y > best_y:
 			best = uid
 			best_y = s.position.y
 	return best
@@ -59,7 +76,7 @@ func pick(world_pos: Vector2) -> int:
 ## Positions/configures [param sprite] to show [param def] at a footprint.
 ## [param mask] is the neighbour mask of connecting objects (fences).
 static func configure(sprite: Sprite2D, def: PlaceableData, cell: Vector2i, rotation: int, variant: int, mask: int = 0) -> void:
-	sprite.texture = def.texture
+	ArtScale.apply(sprite, def.texture)
 	sprite.hframes = def.frames
 	sprite.frame = clampi(mask, 0, def.frames - 1) if def.connects else def.frame_for(rotation, variant)
 	sprite.centered = false
@@ -82,17 +99,27 @@ func _on_added(obj: PlacedObject) -> void:
 	configure(sprite, def, obj.cell, obj.rotation, obj.variant, _mask_of(def, obj.cell))
 	_parent.add_child(sprite)
 	_sprites[obj.uid] = sprite
+	if def.visible_height() >= SHADOW_MIN_HEIGHT:
+		SunShadow.attach(sprite)
 	var glow := float(def.eco_tags.get("light", 0.0))
 	if glow > 0.0:
 		var light := PointLight2D.new()
 		light.texture = Creature._glow_texture()
-		light.color = Palette.FLOWER_YELLOW
-		light.texture_scale = 1.2 + glow * 0.8
+		light.color = LAMP_COLOR
+		light.texture_scale = (1.2 + glow * 0.8) * ArtScale.DENSITY
 		light.energy = 0.9
 		light.enabled = _night
+		light.visible = _night
 		var frame := def.frame_size()
 		light.position = Vector2(0, -frame.y * 0.7)
 		sprite.add_child(light)
+		# A soft additive halo on the lamp itself reads as bloom.
+		var halo := Sprite2D.new()
+		halo.texture = Creature._glow_texture()
+		halo.material = halo_material()
+		halo.modulate = Color(LAMP_COLOR, 0.55)
+		halo.scale = Vector2.ONE * (0.35 + glow * 0.15) * ArtScale.DENSITY
+		light.add_child(halo)
 		_lights[obj.uid] = light
 	if def.connects:
 		_cells[obj.uid] = obj.cell

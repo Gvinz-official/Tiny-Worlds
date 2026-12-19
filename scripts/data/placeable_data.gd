@@ -58,7 +58,7 @@ func frame_size() -> Vector2i:
 	return Vector2i(floori(texture.get_width() / float(frames)), texture.get_height())
 
 
-## Height in px of the drawn part of the first frame above the anchor
+## Height in world units of the drawn part of the first frame above the anchor
 ## (frames have empty space on top). Cached per resource.
 func visible_height() -> int:
 	if _visible_height < 0:
@@ -67,7 +67,7 @@ func visible_height() -> int:
 			var used := texture.get_image().get_region(Rect2i(Vector2i.ZERO, frame_size())).get_used_rect()
 			if used.size.y > 0:
 				_visible_height = frame_size().y - used.position.y
-	return _visible_height
+	return ceili(_visible_height / float(ArtScale.DENSITY))
 
 
 ## Leaves returned on removal: 75% of the price, rounded up.

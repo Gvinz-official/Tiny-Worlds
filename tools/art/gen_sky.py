@@ -3,6 +3,7 @@
 Outputs:
   assets/sprites/fx/cloud_0..2.png        soft drifting clouds (no outline)
   assets/sprites/world/float_rock_0..1.png tiny floating rocks near the island
+                                          (2 texels per world unit, shown at scale 0.5)
   assets/sprites/ui/icon_sun.png / icon_moon.png  11x11 outlined clock icons
 """
 
@@ -10,7 +11,16 @@ from __future__ import annotations
 
 import random
 
+import palette
 from canvas import Canvas
+
+# Rock shades for the floating islets (same as GroundPalette in the game).
+palette.register({
+    "hd_ground_rock_light": "#8A6E66",
+    "hd_ground_rock_mid": "#6B5052",
+    "hd_ground_rock_deep": "#33252F",
+    "hd_ground_rock_outline": "#291E27",
+})
 
 
 def cloud(w: int, h: int, seed: int) -> Canvas:
@@ -43,20 +53,76 @@ def cloud(w: int, h: int, seed: int) -> Canvas:
 
 
 def float_rock(seed: int, size: int) -> Canvas:
+    """A tiny floating islet at 2 texels per world unit (shown at scale 0.5):
+    grass cap with a lit rim and a little overhang, a strip of soil, then a
+    tapering rock body with lit left facets and shaded right ones."""
     rng = random.Random(seed)
-    c = Canvas(size + 2, size + 4)
-    cx = (size + 2) / 2
-    # Grass cap, soil body tapering down.
-    c.ellipse(cx, 3, size / 2, 1.8, "grass")
-    for y in range(4, size + 3):
-        t = (y - 4) / max(1, size - 1)
-        half = (size / 2) * (1 - t) ** 0.8
-        for x in range(round(cx - half), round(cx + half)):
-            c.set(x, y, "soil_dark" if x >= cx or t > 0.6 else "soil")
-    c.set(round(cx - 1), 2, "light_green")
-    if rng.random() < 0.7:
-        c.set(round(cx + 1), 2, "flower_pink")
-    c.outline("ui_dark")
+    w, h = (size + 2) * 2, (size + 4) * 2
+    c = Canvas(w, h)
+    cx = w / 2
+    top = 3
+    cap_rx = size - 0.2
+    # Rock body (drawn first, the cap covers its top).
+    body_top = top + 4
+    body_h = h - body_top - 2
+    for y in range(body_top, h - 1):
+        t = min(1.0, (y - body_top) / max(1, body_h - 1))
+        half = cap_rx * (1 - t) ** 0.85
+        jag = rng.choice((0, 0, 0.5, -0.5))
+        for x in range(round(cx - half + jag), round(cx + half + jag)):
+            side = (x + 0.5 - cx) / max(1.0, half)          # -1 left .. 1 right
+            if y < body_top + 3:
+                col = "soil" if side < 0.35 else "soil_dark"
+            elif side < -0.45:
+                col = "hd_ground_rock_light"
+            elif side < 0.3:
+                col = "hd_ground_rock_mid"
+            else:
+                col = "soil_deep"
+            if t > 0.7 and col != "soil_deep":
+                col = "hd_ground_rock_mid" if side < -0.3 else "soil_deep"
+            c.set(x, y, col)
+    # Facet cracks: short dark diagonals.
+    for _ in range(size // 4):
+        x = round(cx + rng.uniform(-size * 0.5, size * 0.3))
+        y = rng.randint(body_top + 4, body_top + max(5, body_h // 2))
+        for k in range(rng.randint(2, 3)):
+            if c.get_alpha(x + k, y + k):
+                c.set(x + k, y + k, "hd_ground_rock_deep")
+    # Soil seam with a pebble and a root.
+    px = round(cx - size * 0.3)
+    c.set(px, body_top + 1, "stone")
+    c.set(px + 1, body_top + 1, "stone_dark")
+    rx = round(cx + rng.uniform(-2, 3))
+    for k in range(rng.randint(2, 3)):
+        if c.get_alpha(rx, body_top + 2 + k):
+            c.set(rx, body_top + 2 + k, "dark_wood")
+    # Grass cap: dark underside, body, lit top-left rim.
+    c.ellipse(cx, top + 2.4, cap_rx, 2.6, "deep_green")
+    c.ellipse(cx, top + 1.6, cap_rx, 2.4, "grass")
+    c.ellipse(cx - 1, top + 0.8, cap_rx * 0.7, 1.2, "light_green")
+    # Overhang tongues below the cap.
+    for x in range(round(cx - cap_rx) + 1, round(cx + cap_rx) - 1):
+        if rng.random() < 0.45:
+            y = top + 4
+            while c.is_color(x, y, "deep_green") or c.is_color(x, y, "grass"):
+                y += 1
+            if c.get_alpha(x, y):
+                c.set(x, y, "forest")
+    # A tuft and maybe a flower.
+    c.set(round(cx - 2), top - 1, "light_green")
+    c.set(round(cx - 3), top, "grass")
+    if rng.random() < 0.8:
+        fx = round(cx + 2)
+        c.set(fx, top - 1, "flower_pink")
+        c.set(fx + 1, top - 1, "flower_pink")
+        c.set(fx, top, "forest")
+    c.outline("hd_ground_rock_outline")
+    # Greener outline around the grass cap.
+    for y in range(0, top + 4):
+        for x in range(w):
+            if c.is_color(x, y, "hd_ground_rock_outline"):
+                c.set(x, y, "darkest_green")
     return c
 
 

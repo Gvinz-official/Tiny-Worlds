@@ -11,13 +11,13 @@ const SHADER := preload("res://assets/shaders/palette_swap.gdshader")
 const SHADOW_TEXTURE := preload("res://assets/sprites/characters/shadow.png")
 
 ## Must match the generator's sheet layout.
-const FRAME_SIZE := Vector2i(24, 32)
+const FRAME_SIZE := Vector2i(48, 64)
 const COLUMNS := 6
 const DIR_ROWS := 3   # down, up, side
 const ANIM_INDEX := {&"idle": 0, &"walk": 1, &"run": 2, &"action": 3}
 const FRAME_COUNTS := {&"idle": 4, &"walk": 6, &"run": 6, &"action": 4}
 ## Feet point inside a frame (bottom edge of the shoes).
-const FEET := Vector2(12, 31)
+const FEET := Vector2(24, 62)
 
 var _hair_back: Sprite2D
 var _body: Sprite2D
@@ -29,7 +29,7 @@ var _layers: Array[Sprite2D] = []
 
 func _ready() -> void:
 	var shadow := Sprite2D.new()
-	shadow.texture = SHADOW_TEXTURE
+	ArtScale.apply(shadow, SHADOW_TEXTURE)
 	shadow.position = Vector2(0, -1)
 	shadow.modulate = Color(1, 1, 1, 0.3)
 	add_child(shadow)
@@ -38,6 +38,7 @@ func _ready() -> void:
 	_outfit = _make_layer()
 	_hair_front = _make_layer()
 	_hat = _make_layer()
+	SunShadow.attach(_body, self)
 	_hat.material = null       # hats keep their own colours
 
 
@@ -86,6 +87,7 @@ static func frame_count(anim: StringName) -> int:
 
 func _make_layer() -> Sprite2D:
 	var s := Sprite2D.new()
+	s.scale = ArtScale.SPRITE_SCALE
 	s.centered = false
 	s.offset = -FEET
 	s.hframes = COLUMNS
@@ -104,7 +106,7 @@ func _set_layer(layer: Sprite2D, file: String, ramp: Array) -> void:
 		push_error("CharacterVisual: missing sheet %s" % file)
 		return
 	var frame := layer.frame
-	layer.texture = tex
+	layer.texture = ArtScale.lit(tex)
 	layer.frame = frame
 	if layer.material:
 		(layer.material as ShaderMaterial).set_shader_parameter(&"ramp", PackedColorArray(ramp))

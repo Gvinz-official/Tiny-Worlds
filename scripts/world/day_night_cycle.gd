@@ -53,6 +53,8 @@ const DEBUG_SPEEDS: Array[float] = [1.0, 10.0, 60.0]
 var day := 1
 var time_seconds := 90.0
 var time_scale := 1.0
+## Multiplies the world tint; WorldLighting lowers it by day so the sun has room.
+var ambient_scale := 1.0
 var _phase: Phase = Phase.MORNING
 
 
@@ -149,6 +151,7 @@ static func sample_color(keys: Array, t: float) -> Color:
 
 func _apply_colors() -> void:
 	if tint_target:
-		tint_target.color = sample_color(TINT_KEYS, time_seconds)
+		var tint := sample_color(TINT_KEYS, time_seconds)
+		tint_target.color = Color(tint.r * ambient_scale, tint.g * ambient_scale, tint.b * ambient_scale, tint.a)
 	if sky_target:
 		sky_target.self_modulate = sample_color(SKY_KEYS, time_seconds)

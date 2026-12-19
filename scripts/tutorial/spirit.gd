@@ -30,7 +30,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	z_index = 20
-	_sprite.texture = TEXTURE
+	ArtScale.apply(_sprite, TEXTURE)
 	_sprite.hframes = FRAMES
 	add_child(_sprite)
 	_light.texture = Creature._glow_texture()

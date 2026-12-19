@@ -90,4 +90,15 @@ def rgba(name: str, alpha: int = 255) -> tuple[int, int, int, int]:
     return (r, g, b, alpha)
 
 
-ALLOWED_RGB: frozenset[tuple[int, int, int]] = frozenset(rgba(n)[:3] for n in PALETTE)
+ALLOWED_RGB: set[tuple[int, int, int]] = {rgba(n)[:3] for n in PALETTE}
+
+
+def register(colors: dict[str, str]) -> None:
+    """Add named shades for the HD (32 px) art. A generator calls this at
+    import time for the extra tones its detail needs; names must be new or
+    keep their value, so two generators never disagree about a colour."""
+    for name, value in colors.items():
+        if name in PALETTE and PALETTE[name].upper() != value.upper():
+            raise ValueError(f"palette colour {name} already means {PALETTE[name]}")
+        PALETTE[name] = value
+        ALLOWED_RGB.add(rgba(name)[:3])

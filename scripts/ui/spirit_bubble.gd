@@ -35,7 +35,7 @@ func _ready() -> void:
 	_atlas.atlas = Spirit.TEXTURE
 	_atlas.region = Rect2(0, 0, Spirit.TEXTURE.get_width() / float(Spirit.FRAMES), Spirit.TEXTURE.get_height())
 	_portrait.texture = _atlas
-	_portrait.custom_minimum_size = _atlas.region.size * 2.0
+	_portrait.custom_minimum_size = _atlas.region.size * 2.0 / ArtScale.DENSITY
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

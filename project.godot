@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Tiny Worlds: Little Island"
-config/version="1.0.0-rc1"
+config/version="1.1.0-rc1"
 run/main_scene="res://scenes/main/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.156863, 0.231373, 0.258824, 1)
@@ -41,7 +41,7 @@ window/size/viewport_width=640
 window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 window/stretch/scale_mode="integer"
 
 [gui]

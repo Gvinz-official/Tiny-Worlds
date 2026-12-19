@@ -68,18 +68,20 @@ func setup(species: CreatureData, at: Vector2, is_rare: bool = false) -> void:
 func _ready() -> void:
 	_rng.randomize()
 	_sprite = Sprite2D.new()
-	_sprite.texture = data.rare_texture if rare else data.texture
+	ArtScale.apply(_sprite, data.rare_texture if rare else data.texture)
 	_sprite.hframes = CreatureData.FRAMES
 	_sprite.vframes = CreatureData.ROWS
 	_sprite.centered = false
 	_sprite.offset = Vector2(-data.frame_size.x * 0.5, -data.frame_size.y)
 	_height = _flight_height() if _flies() else 0.0
 	add_child(_sprite)
+	SunShadow.attach(_sprite, self)
 	if data.glows:
 		_light = PointLight2D.new()
 		_light.texture = _glow_texture()
 		_light.color = Palette.LIGHT_WATER if rare else Palette.FLOWER_YELLOW
 		_light.energy = 0.9
+		_light.texture_scale = ArtScale.DENSITY
 		_light.position = Vector2(0, _sprite.offset.y + data.frame_size.y * 0.6)
 		_sprite.add_child(_light)
 	modulate.a = 0.0
@@ -198,7 +200,7 @@ func take_product() -> StringName:
 
 ## Point to click on and to anchor popups (the body, not the feet).
 func body_center() -> Vector2:
-	return position + Vector2(0, _sprite.offset.y - _height + data.frame_size.y * 0.5) if _sprite else position
+	return position + Vector2(0, ArtScale.world(_sprite.offset.y + data.frame_size.y * 0.5) - _height) if _sprite else position
 
 
 func _enter(new_state: State) -> void:

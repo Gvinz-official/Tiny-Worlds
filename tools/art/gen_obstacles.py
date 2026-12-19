@@ -1,149 +1,153 @@
-"""Obstacles to clear (milestone 4), the water lily, and their icons.
+"""Obstacles to clear and the water lily (HD, 32 texels per tile).
 
-Obstacles: stump, boulder (2x2), thicket, crate, log (2x1).
-Outputs assets/sprites/objects/<id>.png strips and assets/sprites/icons/<id>.png.
+Obstacles: stump, boulder (2x2), thicket, crate, log (2x1), two variants
+each; lily pads in three variants. Outputs assets/sprites/objects/<id>.png
+strips at the same size and frame grid as before. Drawn with
+hd_objects_kit / hd_objects_parts; catalog icons are left as they are.
 """
 
 from __future__ import annotations
 
 import random
 
-from canvas import Canvas, REPO_ROOT
-from gen_objects import blob_canopy, make_icon, strip
+from gen_objects import finish, stone_mass
+from hd_objects_kit import KEEP, Sprite, save_strip
+from hd_objects_parts import berry_cluster, crack, moss
+from gen_objects2 import mushroom
 
 
-def stump(variant: int) -> Canvas:
-    c = Canvas(16, 20)
-    # Roots spreading on the ground.
-    for x, y in [(2, 18), (3, 17), (13, 18), (12, 17), (5, 19), (11, 19)]:
-        c.set(x, y, "dark_wood")
-    c.rect(4, 10, 8, 9, "dark_wood")
-    c.rect(4, 10, 2, 9, "wood")
-    for y in range(11, 18, 3):                     # bark grooves
-        c.set(8, y, "soil")
-        c.set(10, y + 1, "soil")
-    # Cut top with growth rings.
-    c.ellipse(8, 10, 4.5, 2.6, "sand")
-    c.ellipse(8, 10, 3.0, 1.6, "cream")
-    c.ellipse(8, 10, 1.6, 0.9, "sand")
-    c.set(8, 10, "wood")
-    if variant == 1:                               # mushrooms on the side
-        c.rect(11, 14, 3, 1, "flower_red")
-        c.set(12, 13, "flower_red")
-        c.set(12, 14, "white")
-        c.set(12, 15, "cream")
-        c.set(3, 16, "flower_red")
-        c.set(3, 17, "cream")
-    else:                                          # a moss patch
-        c.rect(5, 15, 2, 2, "forest")
-        c.set(5, 15, "grass")
-    c.outline("ui_dark")
-    return c
+def rings(s: Sprite, cx: float, cy: float, rx: float, ry: float) -> None:
+    """Cut wood face: bark rim, growth rings, a darker heart."""
+    s.ellipse(cx, cy, rx, ry, "bark", 2)
+    s.ellipse(cx, cy, rx - 1, ry - 0.8, "cutwood", 1)
+    for k, t in ((0.7, 2), (0.45, 1), (0.22, 3)):
+        s.ellipse(cx + 0.3, cy + 0.2, (rx - 1) * k + 0.4, (ry - 0.8) * k + 0.3, "cutwood", t)
+        if k > 0.3:
+            s.ellipse(cx + 0.3, cy + 0.2, (rx - 1) * k - 0.6, (ry - 0.8) * k - 0.5, "cutwood", 1)
+    s.line(cx + 1, cy, cx + rx - 2, cy + ry * 0.5, "cutwood", 3)   # drying crack
 
 
-def boulder(variant: int) -> Canvas:
-    c = Canvas(32, 30)
-    blobs = [(16, 19, 13, 9), (10, 21, 7, 6), (22, 21, 8, 6)] if variant == 0 else \
-        [(15, 18, 12, 10), (24, 22, 6, 5)]
-    for cx, cy, rx, ry in blobs:
-        c.ellipse(cx, cy, rx, ry, "stone_dark")
-    for cx, cy, rx, ry in blobs:
-        c.ellipse(cx - 1, cy - 1.5, rx - 1.5, ry - 1.8, "stone")
-    rng = random.Random(40 + variant)
-    for _ in range(9):                             # cracks and pits
-        x, y = rng.randint(6, 26), rng.randint(14, 26)
-        if c.is_color(x, y, "stone"):
-            c.set(x, y, "stone_dark")
-    c.set(9, 13, "white")
-    c.set(10, 12, "white")
-    c.set(11, 12, "ui_cream")
-    if variant == 1:                               # mossy cap
-        c.ellipse(14, 10.5, 7, 2.4, "forest")
-        c.ellipse(13, 10, 5, 1.6, "grass")
-        c.set(11, 9, "light_green")
-        c.set(19, 12, "forest")
-        c.set(20, 13, "forest")
-    c.outline("ui_dark")
-    return c
+def stump(variant: int) -> Sprite:
+    s = Sprite(32, 40)
+    for d in (-1, 1):                                 # roots spreading on the ground
+        s.poly([(16 + d * 5, 28), (16 + d * 14, 38), (16 + d * 4, 38)], "bark", 2 if d < 0 else 3)
+    s.cyl_v(8, 20, 16, 18, "bark")
+    s.bark_lines(8, 23, 16, 14, 5 + variant)
+    s.hline(4, 27, 38, "bark", 4)
+    rings(s, 16, 20, 8.5, 4.6)
+    if variant == 1:                                  # mushrooms on the side
+        mushroom(s, 23, 27, 3.6, 4, "red", "petal_white")
+        mushroom(s, 6, 33, 2.6, 3, "red", None)
+    else:                                             # a moss patch
+        moss(s, 12, 31, 3.5, 2.5, "bark", 4)
+    return finish(s)
 
 
-def thicket(variant: int) -> Canvas:
-    c = Canvas(16, 20)
-    blobs = [(8, 12, 6.5), (4, 15, 4), (12, 15, 4), (8, 8, 4.5)]
-    blob_canopy(c, blobs, seed=60 + variant, dark="darkest_green", base="deep_green",
-                light="forest", speck="grass")
+def boulder(variant: int) -> Sprite:
+    s = Sprite(64, 60)
+    shapes = [(32, 38, 26, 18), (20, 43, 14, 12), (45, 43, 16, 12)] if variant == 0 else \
+        [(30, 36, 24, 20), (49, 45, 12, 10)]
+    stone_mass(s, shapes, seed=40 + variant, facets=6)
+    for x in range(64):                               # contact shade
+        for y in range(59, 50, -1):
+            if s.opaque(x, y):
+                s.put(x, y, "stone", 4)
+                break
+    crack(s, 34, 30, [(3, 5), (-2, 5), (2, 4)])
+    crack(s, 16, 40, [(4, 3), (2, 4)])
+    if variant == 1:                                  # mossy cap
+        moss(s, 27, 22, 13, 4.5, "stone", 7)
+        moss(s, 40, 28, 4, 2, "stone", 8)
+    return finish(s)
+
+
+def thicket(variant: int) -> Sprite:
+    s = Sprite(32, 40)
     rng = random.Random(70 + variant)
-    for _ in range(7):                             # thorny twigs poking out
-        x, y = rng.randint(2, 13), rng.randint(5, 17)
-        if c.get_alpha(x, y):
-            c.set(x, y, "dark_wood")
-    if variant == 1:                               # wild berries
-        for x, y in [(5, 11), (10, 9), (11, 14)]:
-            c.set(x, y, "flower_violet")
-    c.outline("ui_dark")
-    return c
+    for _ in range(6):                                # thorny twigs poking out behind
+        x0, y0 = rng.randint(6, 26), rng.randint(14, 30)
+        x1, y1 = x0 + rng.choice((-1, 1)) * rng.randint(7, 10), y0 - rng.randint(4, 9)
+        s.line(x0, y0, x1, y1, "darkwood", 2)
+        s.put(x1, y1 - 1, "darkwood", 1)
+    clumps = [(16, 17, 8), (9, 26, 8), (23, 26, 8), (16, 30, 9)]
+    s.canopy(clumps, "thorn", seed=60 + variant, micro=2.2)
+    for x, y in [(7, 20), (24, 18), (14, 33), (26, 31), (18, 12)]:   # thorns on the front
+        if s.opaque(x, y):
+            s.put(x, y, "darkwood", 1, KEEP)
+            s.put(x + 1, y + 1, "darkwood", 3, KEEP)
+    if variant == 1:                                  # wild berries
+        for x, y in [(9, 22), (19, 18), (21, 29), (11, 31)]:
+            berry_cluster(s, x, y, "violet")
+    return finish(s)
 
 
-def crate(variant: int) -> Canvas:
-    c = Canvas(16, 18)
-    c.rect(2, 5, 12, 12, "dark_wood")
-    c.rect(3, 6, 10, 10, "wood")
-    for y in (9, 13):                              # plank seams
-        c.hline(3, 12, y, "dark_wood")
-    c.rect(2, 5, 12, 2, "dark_wood")               # lid edge
-    c.hline(3, 12, 5, "sand")
-    for x in (3, 12):                              # corner posts
-        c.rect(x, 6, 1, 10, "dark_wood")
-    for x, y in [(4, 7), (11, 7), (4, 15), (11, 15)]:
-        c.set(x, y, "soil_dark")                   # nails
-    if variant == 1:                               # broken corner + moss
-        for x, y in [(11, 10), (12, 10), (12, 11), (11, 11), (12, 12)]:
-            c.set(x, y, "soil_dark")
-        c.rect(3, 15, 4, 2, "forest")
-        c.set(4, 15, "grass")
-    c.outline("ui_dark")
-    return c
+def crate(variant: int) -> Sprite:
+    s = Sprite(32, 36)
+    s.rect(4, 8, 24, 5, "plank", 1)                   # lid
+    s.hline(4, 27, 8, "plank", 0)
+    s.hline(4, 27, 12, "plank", 3)
+    s.planks_h(4, 13, 24, 21, "plank", board=7, seed=4 + variant)
+    s.vline(27, 13, 33, "plank", 4)
+    for x in (4, 25):                                 # corner posts
+        s.rect(x, 13, 3, 21, "darkwood", 2)
+        s.vline(x, 13, 33, "darkwood", 1)
+    s.line(7, 31, 24, 15, "darkwood", 2)              # diagonal brace
+    s.line(7, 32, 24, 16, "darkwood", 3)
+    for x, y in [(5, 16), (26, 16), (5, 31), (26, 31)]:
+        s.nail(x, y)
+    s.hline(4, 27, 34, "plank", 4)
+    if variant == 1:                                  # broken corner + moss
+        for y in range(19, 26):
+            for x in range(21, 25 - (y - 19) // 2):
+                s.put(x, y, "darkwood", 5 if y > 20 else 4)
+        s.rect(20, 18, 4, 1, "plank", 0)
+        moss(s, 9, 32, 5, 2, "plank", 2)
+    return finish(s, clean=False)
 
 
-def log(variant: int) -> Canvas:
-    c = Canvas(32, 16)
-    c.rect(4, 6, 24, 8, "dark_wood")
-    c.rect(4, 6, 24, 3, "wood")
-    for x in range(6, 26, 4):                      # bark lines
-        c.set(x, 10, "soil")
-        c.set(x + 1, 11, "soil")
-    # Cut end with rings (right side).
-    c.ellipse(27, 10, 2.6, 4.0, "sand")
-    c.ellipse(27, 10, 1.5, 2.4, "cream")
-    c.set(27, 10, "wood")
-    if variant == 1:                               # moss and a sprout
-        c.rect(9, 6, 7, 1, "grass")
-        c.rect(10, 5, 4, 1, "forest")
-        c.set(18, 4, "grass")
-        c.set(18, 5, "forest")
-        c.set(19, 3, "light_green")
-    c.outline("ui_dark")
-    return c
+def log(variant: int) -> Sprite:
+    s = Sprite(64, 32)
+    s.cyl_h(8, 12, 48, 16, "bark")
+    s.hline(8, 55, 27, "bark", 4)
+    rng = random.Random(9 + variant)
+    for x in range(10, 52, 5):                        # bark lines along the log
+        y = rng.randint(14, 22)
+        ln = rng.randint(4, 7)
+        s.hline(x, x + ln, y, "bark", 4)
+        s.hline(x + 1, x + ln - 1, y - 1, "bark", 1 if y < 19 else 2)
+    s.knot(24, 20)
+    s.ellipse(8.5, 20, 3, 8, "bark", 4)               # far end
+    rings(s, 55, 20, 5.2, 8.2)                        # cut end with rings (right side)
+    if variant == 1:                                  # moss and a sprout
+        moss(s, 25, 12, 9, 2.2, "bark", 3)
+        s.vline(36, 6, 11, "stem", 2)
+        s.rect(37, 5, 3, 2, "leaf", 1)
+        s.rect(33, 7, 3, 2, "leaf", 2)
+    return finish(s)
 
 
-def lily(variant: int) -> Canvas:
-    c = Canvas(16, 16)
-    pads = [[(8, 10, 5, 3.2)], [(7, 10, 5, 3.2)], [(6, 9, 4, 2.6), (11, 12, 3.6, 2.4)]][variant]
+def lily(variant: int) -> Sprite:
+    s = Sprite(32, 32)
+    pads = [[(16, 20, 10, 6.4)], [(14, 20, 10, 6.4)], [(12, 18, 8, 5.2), (22, 24, 7.2, 4.8)]][variant]
     for cx, cy, rx, ry in pads:
-        c.ellipse(cx, cy + 0.6, rx, ry, "deep_green")
-        c.ellipse(cx, cy, rx, ry - 0.4, "forest")
-        c.ellipse(cx - 1, cy - 0.6, rx * 0.5, ry * 0.4, "grass")
+        s.ellipse(cx, cy + 1, rx, ry, "leaf", 4)                   # pad edge
+        for x, y, dx, dy in s.ellipse_px(cx, cy, rx, ry - 0.6):
+            t = 2 if dx * 0.6 + dy * 0.8 > -0.2 else 1
+            if dx * 0.6 + dy * 0.8 < -0.7:
+                t = 0
+            s.put(x, y, "leaf", t)
+        for k in range(1, 4):                                       # veins
+            s.line(cx, cy, cx - rx * 0.7 + k * rx * 0.25, cy - ry * 0.8, "leaf", 3)
         # The notch: a wedge cut from the centre to the right edge.
-        for x in range(round(cx), round(cx + rx) + 1):
-            for y in (round(cy), round(cy) - 1 if x > cx + 2 else round(cy)):
-                c.img.putpixel((x, y), (0, 0, 0, 0))
-    if variant == 1:                               # pink blossom
-        c.ellipse(7, 7.5, 2.4, 1.8, "flower_pink")
-        c.set(6, 6, "white")
-        c.set(8, 6, "white")
-        c.set(7, 7, "flower_yellow")
-    c.outline("darkest_green")
-    return c
+        for x in range(round(cx), round(cx + rx) + 2):
+            spread = (x - cx) * 0.35
+            for y in range(round(cy - spread), round(cy + spread) + 1):
+                s.erase(x, y)
+    if variant == 1:                                               # pink blossom
+        for dx, dy, t in ((-3, -1, 1), (3, -1, 2), (0, -4, 0), (-2, 2, 2), (2, 2, 3)):
+            s.ellipse(14 + dx, 15 + dy, 2.6, 2, "blossom", t)
+        s.rect(13, 14, 2, 2, "yellow", 1, KEEP)
+    return finish(s)
 
 
 OBJECTS = {
@@ -158,10 +162,7 @@ OBJECTS = {
 
 def main() -> None:
     for oid, (fn, count) in OBJECTS.items():
-        frames = [fn(i) for i in range(count)]
-        print(strip(frames).save(f"assets/sprites/objects/{oid}.png"))
-        icon_path = REPO_ROOT / f"assets/sprites/icons/{oid}.png"
-        make_icon(frames[0]).save(icon_path)
+        save_strip(oid, [fn(i) for i in range(count)])
 
 
 if __name__ == "__main__":

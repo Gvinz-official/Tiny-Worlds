@@ -86,7 +86,7 @@ func _ready() -> void:
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
-	_camera.set_zoom_level(2)
+	_camera.set_zoom_level(1.5)
 	Events.locale_changed.connect(_on_locale_changed)
 	SaveManager.provider = collect_save_data
 	SaveManager.saved.connect(_on_saved)
@@ -508,12 +508,13 @@ static func _tile_of(p: Vector2) -> Vector2i:
 func rebuild() -> void:
 	var result := _renderer.render(state)
 	_island_sprite.texture = ImageTexture.create_from_image(result.image)
+	_island_sprite.scale = ArtScale.SPRITE_SCALE
 	_island_sprite.position = Vector2(result.origin)
 	# Let the camera reach a bit past the coast, and down to the underside.
 	var bounds := _land_pixel_rect().grow(CAMERA_MARGIN)
-	bounds.end.y = maxf(bounds.end.y, result.origin.y + result.image.get_height() * 0.8)
+	bounds.end.y = maxf(bounds.end.y, result.origin.y + result.world_size().y * 0.8)
 	_camera.set_bounds(bounds)
-	_place_float_rocks(Rect2(Vector2(result.origin), Vector2(result.image.get_size())))
+	_place_float_rocks(Rect2(Vector2(result.origin), result.world_size()))
 	if terrain:
 		_terrain_view.redraw_all()
 	Events.island_shape_changed.emit()
@@ -546,7 +547,7 @@ func _place_float_rocks(island_px: Rect2) -> void:
 		if island_px.grow(10.0).has_point(p):
 			continue
 		var rock := Sprite2D.new()
-		rock.texture = FLOAT_ROCK_TEXTURES[rng.randi() % FLOAT_ROCK_TEXTURES.size()]
+		ArtScale.apply(rock, FLOAT_ROCK_TEXTURES[rng.randi() % FLOAT_ROCK_TEXTURES.size()])
 		rock.position = p.round()
 		_float_rocks.add_child(rock)
 		_rock_base.append(rock.position)

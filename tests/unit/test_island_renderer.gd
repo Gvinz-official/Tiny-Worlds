@@ -4,11 +4,12 @@ var _palette := {}
 
 
 func before_each() -> void:
-	var script := load("res://scripts/art/palette.gd") as GDScript
-	for value: Variant in script.get_script_constant_map().values():
-		if value is Color:
-			var col: Color = value
-			_palette[col.to_rgba32()] = true
+	for path in ["res://scripts/art/palette.gd", "res://scripts/art/ground_palette.gd"]:
+		var script := load(path) as GDScript
+		for value: Variant in script.get_script_constant_map().values():
+			if value is Color:
+				var col: Color = value
+				_palette[col.to_rgba32()] = true
 
 
 func test_render_kinds_match_island_shape() -> void:
@@ -23,6 +24,11 @@ func test_render_kinds_match_island_shape() -> void:
 	var k := renderer.kind_at(below)
 	assert_true(k == IslandRenderer.Kind.CLIFF or k == IslandRenderer.Kind.UNDER, "got kind %d" % k)
 	assert_eq(result.origin, Vector2i(16, 16) * IslandRenderer.TILE - Vector2i(2, 2))
+	# The image holds DENSITY texels per world unit and covers the land rect.
+	var land_px := state.land_rect().size * IslandRenderer.TILE
+	assert_eq(result.image.get_width(), (land_px.x + 4) * ArtScale.DENSITY)
+	assert_eq(result.world_size().x, float(land_px.x + 4))
+	assert_eq(renderer.kind_at_texel(centre * ArtScale.DENSITY), IslandRenderer.Kind.LAND)
 
 
 func test_output_is_palette_locked_and_crisp() -> void:
