@@ -56,6 +56,10 @@ const FRAMES := 4
 @export var legendary := false
 ## What each individual makes now and then (item id; empty = nothing) and
 ## how many seconds of play that takes. Collected from its card.
+## Placeable id of the home it moves into ("" = none): a housed animal
+## makes its product faster, its zone holds more, and the home sometimes
+## has a morning gift.
+@export var home: StringName
 @export var product: StringName
 @export var product_seconds := 240.0
 

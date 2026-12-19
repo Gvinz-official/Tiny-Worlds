@@ -32,3 +32,4 @@ rare_reward = 10
 product = &"glow_pollen"
 product_seconds = 420.0
 album_order = 7
+home = &"insect_hotel"

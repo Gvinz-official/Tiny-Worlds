@@ -334,6 +334,12 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - `TreasureLoot.roll(rng, level)` — чистая функция добычи сундука.
 - `TreasureHunt` (узел сцены острова): таймер бутылки, выбор клетки у края (`edge_cells`) и клетки крестика (`free_cells`: суша, без воды и объектов, проходимо, не у игрока), удержание E для раскопки, спрайты в слое `Entities` (крестик с `z_index = -1`, под ногами). Сохраняется как `"treasure"`: бутылка, крестик, таймер. Статистика `treasures`.
 
+## 8.10. Дружба и домики
+- `GameSession`: `FRIEND_STEPS`, `FRIEND_REWARDS`, `friend_level()`, `add_friendship()` выдаёт подарки за каждый пройденный уровень и шлёт `friend_level_up`. Статистики `friends_3`, `best_friends`.
+- `Creature.nickname` (сохраняется как `"name"`, чистится `clean_name`), `Creature.housed`.
+- `CreatureData.home` — id объекта-домика. `CreatureDirector`: `home_near`, `residents_of`, `zone_capacity` (+`HOME_EXTRA`), ускорение продукции `HOME_PRODUCT`.
+- `HomeGifts` (узел сцены острова): `roll_morning()` на смене фазы на утро, `take(uid)`, сохраняется как `"home_gifts"`.
+
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
 как ключи вида `ITEM_OAK_NAME`. Шрифт пиксельный с кириллицей (лицензия OFL/CC0).

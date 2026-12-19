@@ -19,6 +19,8 @@ signal level_reached(level: LevelData)
 signal stats_changed(key: StringName)
 ## An achievement was earned (its rewards are already granted).
 signal achievement_earned(a: AchievementData)
+## A species reached a new friendship level (2..5); its gift was granted.
+signal friend_level_up(species_id: StringName, level: int, rewards: Array)
 
 const START_LEAVES := 200
 ## A bulb reveals one species' exact conditions in the album.
@@ -487,8 +489,53 @@ func buy(item_id: StringName, count: int = 1) -> bool:
 	return true
 
 
+## Friendship points needed for levels 1..5.
+const FRIEND_STEPS := [0, 5, 15, 30, 55]
+## Gifts for reaching each level (granted once per species).
+const FRIEND_REWARDS := {
+	2: [{"reward": &"leaves", "amount": 25}],
+	3: [{"reward": &"stardust", "amount": 8}],
+	4: [{"reward": &"leaves", "amount": 60}, {"reward": &"old_coin", "amount": 1}],
+	5: [{"reward": &"diamonds", "amount": 1}, {"reward": &"stardust", "amount": 15}],
+}
+const NAME_LEVEL := 3
+const MAX_FRIEND_LEVEL := 5
+
+
+## Level 1..5 for [param points].
+static func friend_level_of(points: int) -> int:
+	var lvl := 1
+	for i in FRIEND_STEPS.size():
+		if points >= int(FRIEND_STEPS[i]):
+			lvl = i + 1
+	return lvl
+
+
+func friend_level(species_id: StringName) -> int:
+	return friend_level_of(int(friendship.get(species_id, 0)))
+
+
+## Points still needed for the next level (0 at the top).
+func friend_points_to_next(species_id: StringName) -> int:
+	var lvl := friend_level(species_id)
+	if lvl >= MAX_FRIEND_LEVEL:
+		return 0
+	return int(FRIEND_STEPS[lvl]) - int(friendship.get(species_id, 0))
+
+
+## Adds points; every level crossed grants its gift and is announced.
 func add_friendship(species_id: StringName, points: int) -> int:
+	var before := friend_level(species_id)
 	friendship[species_id] = int(friendship.get(species_id, 0)) + points
+	var after := friend_level(species_id)
+	for lvl in range(before + 1, after + 1):
+		var rewards: Array = FRIEND_REWARDS.get(lvl, [])
+		grant(rewards)
+		if lvl == NAME_LEVEL:
+			count(&"friends_3")
+		if lvl == MAX_FRIEND_LEVEL:
+			count(&"best_friends")
+		friend_level_up.emit(species_id, lvl, rewards)
 	return friendship[species_id]
 
 

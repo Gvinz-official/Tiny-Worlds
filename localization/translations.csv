@@ -202,7 +202,6 @@ ALBUM_WHEN_NIGHT,Активен ночью,Active at night
 ALBUM_WHEN_ANY,Активен днём и ночью,Active day and night
 ALBUM_RARE_FOUND,Редкая окраска: %s — встречена!,Rare colouring: %s — met!
 ALBUM_RARE_UNSEEN,"Есть редкая окраска: шанс %d%%, с приманкой %d%%","Has a rare colouring: %d%% chance, %d%% with a lure"
-ALBUM_STATS,На острове: %d · В сумке: %d · Дружба: %d,On the island: %d · In the bag: %d · Friendship: %d
 ALBUM_BULB,Лампочка: показать условия (алмазы: %d),Bulb: show the conditions (diamonds: %d)
 ALBUM_REVEALED,Лампочка зажглась: условия видны,The bulb lights up: conditions shown
 ALBUM_BUY_LURE,Купить «%s»: %d листочков (есть %d),"Buy ""%s"": %d leaves (have %d)"
@@ -743,3 +742,27 @@ ACH_TREASURE_1_DESC,Выкопать первый клад,Dig up your first tre
 ACH_TREASURE_10,Охотник за кладами,Treasure Hunter
 ACH_TREASURE_10_DESC,Выкопать 10 кладов,Dig up 10 treasures
 FISH_BONUS,Сундучок со дна!,A little chest from the bottom!
+ALBUM_STATS,На острове: %d · В сумке: %d,On the island: %d · In the bag: %d
+FRIEND_LEVEL,Дружба: ур. %d (ещё %d до следующего),Friendship: lv. %d (%d to the next)
+FRIEND_BEST,Дружба: лучшие друзья!,Friendship: best friends!
+FRIEND_LEVEL_UP,%s: дружба ур. %d!,%s: friendship lv. %d!
+FRIEND_CAN_NAME,%s теперь можно дать имя.,You can now name your %s.
+CREATURE_NAME_HINT,Дать имя…,Give a name…
+CREATURE_NAMED,Теперь его зовут %s,Its name is now %s
+ACH_FRIEND_3,Свои звери,Familiar Faces
+ACH_FRIEND_3_DESC,Подружиться с 3 видами до ур. 3,Reach friendship lv. 3 with 3 species
+ACH_BEST_FRIEND,Лучший друг,Best Friend
+ACH_BEST_FRIEND_DESC,Довести дружбу с видом до ур. 5,Reach friendship lv. 5 with a species
+ACH_BEST_FRIEND_5,Душа острова,Heart of the Island
+ACH_BEST_FRIEND_5_DESC,Стать лучшими друзьями с 5 видами,Become best friends with 5 species
+OBJ_INSECT_HOTEL,Домик для насекомых,Insect hotel
+OBJ_NEST_BOX,Дуплянка,Nest box
+OBJ_BURROW,Нора,Burrow
+OBJ_POND_HOUSE,Домик у пруда,Pond house
+HOME_GIFT_PROMPT,[%s] Забрать подарок,[%s] Take the gift
+HOME_GIFT_TAKEN,Подарок от жильца: %s,A gift from its resident: %s
+HOME_GIFTS_MORNING,У домиков лежат подарки!,There are gifts by the homes!
+CREATURE_HOUSED,Живёт в домике: продукция быстрее,Lives in a home: makes its product faster
+CREATURE_HOME_WANTED,Был бы рад домику: %s,Would love a home: %s
+ACH_HOME_GIFTS_10,Добрые соседи,Good Neighbours
+ACH_HOME_GIFTS_10_DESC,Получить 10 подарков от жильцов домиков,Get 10 gifts from home residents

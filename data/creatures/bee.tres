@@ -32,3 +32,4 @@ rare_reward = 10
 product = &"honey"
 product_seconds = 300.0
 album_order = 2
+home = &"insect_hotel"

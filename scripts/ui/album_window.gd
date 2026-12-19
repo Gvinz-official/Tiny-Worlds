@@ -337,7 +337,7 @@ func _show_card(s: CreatureData) -> void:
 	if known:
 		var on_island := int(count_on_island.call(s.id)) if count_on_island.is_valid() else 0
 		var boxed := GameSession.boxed_count(s.id, false) + GameSession.boxed_count(s.id, true)
-		_stats.text = tr(&"ALBUM_STATS") % [on_island, boxed, int(GameSession.friendship.get(s.id, 0))]
+		_stats.text = tr(&"ALBUM_STATS") % [on_island, boxed] + "\n" + CreatureCard.friendship_text(s.id)
 	else:
 		_stats.text = ""
 	for l in [_rare, _recipe, _stats]:

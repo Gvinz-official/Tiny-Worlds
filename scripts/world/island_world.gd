@@ -51,8 +51,9 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
-var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"treasure": "", &"fish": ""}
+var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"treasure": "", &"gift": "", &"fish": ""}
 var _treasure := TreasureHunt.new()
+var _gifts := HomeGifts.new()
 var _fishing := FishingController.new()
 var _playtime := 0.0
 var _lures := LureKeeper.new()
@@ -87,6 +88,7 @@ func _ready() -> void:
 	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new,
 		IslandSave.dict_of(data, "traders"))
 	_treasure.load_dict(IslandSave.dict_of(data, "treasure"))
+	_gifts.load_array(IslandSave.array_of(data, "home_gifts"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
@@ -152,6 +154,7 @@ func collect_save_data() -> Dictionary:
 		"lures": _lures.to_array(),
 		"traders": _traders.to_dict(),
 		"treasure": _treasure.to_dict(),
+		"home_gifts": _gifts.to_array(),
 	})
 
 
@@ -173,10 +176,12 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_director.setup(eco, state, Database.all_creatures(), _entities)
 	_director.night = _day_night.is_night()
 	_director.load_array(saved_creatures)
+	_setup_gifts()
 	_director.discovered.connect(func(s: CreatureData) -> void:
 		_toast.show_message(tr(&"DISCOVERY") % [tr(s.name_key), s.discover_reward]))
 	_director.creature_boxed.connect(func(s: CreatureData, rare: bool) -> void:
 		_toast.show_message(tr(&"CREATURE_BOXED") % s.display_name(rare)))
+	GameSession.friend_level_up.connect(_on_friend_level_up)
 	_director.rare_discovered.connect(func(s: CreatureData) -> void:
 		_toast.show_message(tr(&"RARE_DISCOVERY") % [s.display_name(true), s.rare_reward]))
 	_setup_collection(saved_lures)
@@ -474,6 +479,7 @@ func set_mode(new_mode: Mode) -> void:
 	_harvest.active = not building
 	_fishing.active = not building
 	_treasure.active = not building
+	_gifts.active = not building
 	_goals.walking = not building
 	_traders.walking = not building
 	_catalog.visible = building
@@ -607,7 +613,7 @@ static func _hints_on() -> bool:
 func _on_prompt_changed(text: String, source: StringName) -> void:
 	_prompts[source] = text
 	text = ""
-	for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure", &"fish"]:   # first one wins
+	for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure", &"gift", &"fish"]:   # first one wins
 		if not String(_prompts[key]).is_empty():
 			text = _prompts[key]
 			break
@@ -666,7 +672,7 @@ func _setup_fishing() -> void:
 	_fishing.level = func() -> int: return GameSession.island_level
 	# Other walk actions near the water keep the E key.
 	_fishing.blocked = func() -> bool:
-		for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure"]:
+		for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure", &"gift"]:
 			if not String(_prompts[key]).is_empty():
 				return true
 		return false
@@ -699,3 +705,33 @@ func _setup_treasure() -> void:
 	_clearer.get_parent().add_child(_treasure)
 	_treasure.prompt_changed.connect(_on_prompt_changed.bind(&"treasure"))
 	_treasure.message.connect(_toast.show_message)
+
+
+func _on_friend_level_up(species_id: StringName, level: int, _rewards: Array) -> void:
+	var s := Database.creature(species_id)
+	var name := tr(s.name_key) if s else String(species_id)
+	var text := tr(&"FRIEND_LEVEL_UP") % [name, level]
+	if level == GameSession.NAME_LEVEL:
+		text += " " + tr(&"FRIEND_CAN_NAME") % name
+	_toast.show_message(text)
+	Audio.sfx(&"level_up", 1.3, -4.0)
+
+
+## Morning gifts by creature homes (see HomeGifts).
+func _setup_gifts() -> void:
+	_gifts.name = &"HomeGifts"
+	_gifts.objects = objects
+	_gifts.director = _director
+	_gifts.player = _player
+	_gifts.def_lookup = Database.placeable
+	_gifts.blocked = func() -> bool:
+		for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure"]:
+			if not String(_prompts[key]).is_empty():
+				return true
+		return false
+	_clearer.get_parent().add_child(_gifts)
+	_gifts.prompt_changed.connect(_on_prompt_changed.bind(&"gift"))
+	_gifts.message.connect(_toast.show_message)
+	Events.time_phase_changed.connect(func(p: int) -> void:
+		if p == DayNightCycle.Phase.MORNING:
+			_gifts.roll_morning())

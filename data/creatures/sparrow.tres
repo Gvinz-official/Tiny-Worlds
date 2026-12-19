@@ -34,3 +34,4 @@ legendary = false
 product = &"feather"
 product_seconds = 360.0
 album_order = 11
+home = &"nest_box"

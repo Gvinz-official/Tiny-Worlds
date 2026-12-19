@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievement_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"friend_3"
+name_key = &"ACH_FRIEND_3"
+desc_key = &"ACH_FRIEND_3_DESC"
+stat = &"friends_3"
+goal = 3
+diamonds = 1
+stardust = 10
+secret = false
+order = 69

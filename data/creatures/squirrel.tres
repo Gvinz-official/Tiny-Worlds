@@ -32,3 +32,4 @@ rare_reward = 10
 product = &"acorn"
 product_seconds = 360.0
 album_order = 5
+home = &"nest_box"

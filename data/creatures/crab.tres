@@ -34,3 +34,4 @@ legendary = false
 product = &"shell"
 product_seconds = 300.0
 album_order = 17
+home = &"pond_house"

@@ -32,3 +32,4 @@ rare_reward = 10
 product = &""
 product_seconds = 240.0
 album_order = 4
+home = &"burrow"

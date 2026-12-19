@@ -17,6 +17,11 @@ signal rare_discovered(species: CreatureData)
 enum Place { OK, NO_HOME, FULL }
 
 const TICK := 1.0
+## Homes: how far (tiles) they reach, how much faster a housed animal makes
+## its product and how many more animals a zone with a home holds.
+const HOME_RADIUS := 5
+const HOME_PRODUCT := 1.5
+const HOME_EXTRA := 2
 const MAX_CREATURES := 50
 const SPAWN_DELAY := Vector2(5.0, 15.0)
 ## How far (tiles) a flier looks for a flower or bush to sleep on.
@@ -98,7 +103,8 @@ func step() -> void:
 	_box_homeless()
 	_check_roosts()
 	for c in creatures():
-		c.grow_product(TICK)
+		c.housed = c.data.home != &"" and home_near(c.data.home, _tile_of(c.position)) != null
+		c.grow_product(TICK * (HOME_PRODUCT if c.housed else 1.0))
 	for s in _species:
 		_maybe_spawn(s)
 
@@ -194,7 +200,7 @@ func check_place(s: CreatureData, tile: Vector2i, extra: int = 0) -> Dictionary:
 	var zone := _nearest_zone(h, tile, 1) if h else -1
 	if zone < 0:
 		return {"place": Place.NO_HOME, "zone": -1, "missing": missing_at(s, tile)}
-	var cap := s.capacity((h.zones[zone] as Array).size())
+	var cap := zone_capacity(s, h, zone)
 	if count_in_zone(s, zone) + extra >= cap:
 		return {"place": Place.FULL, "zone": zone, "missing": []}
 	return {"place": Place.OK, "zone": zone, "missing": []}
@@ -279,10 +285,55 @@ func _zone_needing(s: CreatureData, h: Habitat) -> int:
 			var z := _nearest_zone(h, _tile_of(c.position))
 			counts[z] = int(counts.get(z, 0)) + 1
 	for z in h.zones.size():
-		var want := mini(s.natural_per_zone, s.capacity((h.zones[z] as Array).size()))
+		var housed := 1 if _zone_has_home(s, h.zones[z]) else 0
+		var want := mini(s.natural_per_zone + housed, zone_capacity(s, h, z))
 		if int(counts.get(z, 0)) < want:
 			return z
 	return -1
+
+
+## The nearest home of kind [param home_id] within HOME_RADIUS of [param tile].
+func home_near(home_id: StringName, tile: Vector2i) -> PlacedObject:
+	if objects == null or home_id == &"":
+		return null
+	var best: PlacedObject = null
+	var best_d := HOME_RADIUS + 1
+	for o in objects.objects():
+		if o.id != home_id:
+			continue
+		var d := maxi(absi(o.cell.x - tile.x), absi(o.cell.y - tile.y))
+		if d < best_d:
+			best_d = d
+			best = o
+	return best
+
+
+## Animals of the species housed by the home [param home] (within reach).
+func residents_of(home: PlacedObject) -> Array[Creature]:
+	var out: Array[Creature] = []
+	for c in creatures():
+		if c.data.home == home.id:
+			var t := _tile_of(c.position)
+			if maxi(absi(home.cell.x - t.x), absi(home.cell.y - t.y)) <= HOME_RADIUS:
+				out.append(c)
+	return out
+
+
+func zone_capacity(s: CreatureData, h: Habitat, zone: int) -> int:
+	var tiles: Array = h.zones[zone]
+	return s.capacity(tiles.size()) + (HOME_EXTRA if _zone_has_home(s, tiles) else 0)
+
+
+func _zone_has_home(s: CreatureData, tiles: Array) -> bool:
+	if s.home == &"" or objects == null:
+		return false
+	for o in objects.objects():
+		if o.id != s.home:
+			continue
+		for t: Vector2i in tiles:
+			if maxi(absi(o.cell.x - t.x), absi(o.cell.y - t.y)) <= HOME_RADIUS:
+				return true
+	return false
 
 
 ## Puts a creature at [param at] (world px). Discovery if it's the first.
@@ -403,6 +454,9 @@ func load_array(data: Array) -> void:
 		if s == null or not (x is float or x is int) or not (y is float or y is int):
 			continue
 		var c := spawn(s, Vector2(float(x), float(y)), true, d.get("rare", false) == true)
+		var nick: Variant = d.get("name")
+		if nick is String:
+			c.nickname = Creature.clean_name(nick)
 		var p: Variant = d.get("product")
 		if (p is float or p is int) and s.product != &"":
 			c.product_left = clampf(float(p), 0.0, s.product_seconds)

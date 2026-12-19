@@ -26,6 +26,10 @@ const RISE_SPEED := 10.0
 var data: CreatureData
 ## Rare colouring (own sheet, own name in the card and album).
 var rare := false
+## A name the player gave this very animal ("" = none).
+var nickname := ""
+## True while a home of its kind stands nearby (set by the director).
+var housed := false
 ## (Vector2) -> bool for ground animals.
 var walkable: Callable
 ## () -> Vector2: a random point in this creature's zone.
@@ -343,11 +347,26 @@ func to_dict() -> Dictionary:
 	var d := {"id": String(data.id), "x": position.x, "y": position.y}
 	if rare:
 		d["rare"] = true
+	if nickname != "":
+		d["name"] = nickname
 	if data.product != &"":
 		d["product"] = snappedf(product_left, 0.1)
 	return d
 
 
-## Display name: the rare colouring has its own.
+## Display name: the player's name for it, else the species (the rare
+## colouring has its own).
 func display_name() -> String:
-	return data.display_name(rare)
+	return nickname if nickname != "" else data.display_name(rare)
+
+
+const NAME_MAX := 14
+
+
+## Cleans up a typed name: trimmed, no control characters, short.
+static func clean_name(text: String) -> String:
+	var out := ""
+	for ch in text.strip_edges():
+		if ch.unicode_at(0) >= 32:
+			out += ch
+	return out.substr(0, NAME_MAX).strip_edges()
