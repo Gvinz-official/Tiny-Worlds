@@ -6,7 +6,7 @@ extends Control
 
 const WORLD_SCENE := "res://scenes/world/island_world.tscn"
 ## The author's DonationAlerts page. Empty = not set up yet (the button says so).
-const DONATE_URL := ""
+const DONATE_URL := "https://www.donationalerts.com/r/gvinz"
 const AUTHOR := "Gvinz"
 
 ## Quick clicks on the version label that open the hidden developer field.

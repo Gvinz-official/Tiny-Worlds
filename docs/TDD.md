@@ -267,7 +267,7 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - Главное меню (`scenes/main/boot.tscn`, `boot.gd`): Играть → выбор слота;
   пустой слот → `CharacterEditor` (NEW) → `SaveManager.new_island`
   ({appearance, name}) → остров. Настройки, титры (`CreditsWindow`),
-  «Поддержать проект» (`DONATE_URL` в `boot.gd`, пока пусто), выход.
+  «Поддержать проект» (`DONATE_URL` в `boot.gd`: страница DonationAlerts автора, открывается в браузере), выход.
 - `CharacterEditor`: пол, кожа, 6 причёсок, цвет волос, 4 наряда, цвет
   наряда, головной убор, имя острова, «Случайно». WARDROBE-режим из меню
   паузы: только внешность, шляпы — те, что лежат в сумке
