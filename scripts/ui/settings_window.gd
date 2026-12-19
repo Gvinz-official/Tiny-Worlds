@@ -20,6 +20,7 @@ var _rows: VBoxContainer
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	layer = 19
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -124,7 +125,8 @@ func _rebuild() -> void:
 	header.add_theme_constant_override(&"separation", 4)
 	rows.add_child(header)
 	var title := _label(tr(&"SET_TITLE"))
-	title.add_theme_color_override(&"font_color", Palette.GOLD.darkened(0.35))
+	title.theme_type_variation = &"TitleLabel"
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	header.add_child(title)
 	for t in TABS:
 		var b := Button.new()

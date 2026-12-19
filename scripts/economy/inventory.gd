@@ -102,6 +102,38 @@ func remove(id: StringName, amount: int) -> bool:
 	return true
 
 
+## Merges stacks and orders the bag: rarest first, then by id. Empty
+## slots end up at the back. Counts never change, only where things sit.
+func sort() -> void:
+	var totals: Dictionary = {}
+	for s: Variant in _slots:
+		if s != null:
+			totals[s["id"]] = int(totals.get(s["id"], 0)) + int(s["count"])
+	var ids: Array = totals.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool:
+		var da := _def(a)
+		var db := _def(b)
+		var ra := da.rarity if da else 0
+		var rb := db.rarity if db else 0
+		if ra != rb:
+			return ra > rb
+		return String(a) < String(b))
+	var before := _slots.duplicate(true)
+	for i in _slots.size():
+		_slots[i] = null
+	var at := 0
+	for id: StringName in ids:
+		var left := int(totals[id])
+		var stack := _def(id).max_stack if _def(id) else left
+		while left > 0 and at < _slots.size():
+			var put := mini(left, stack)
+			_slots[at] = {"id": id, "count": put}
+			left -= put
+			at += 1
+	if _slots != before:
+		changed.emit()
+
+
 ## Takes [param amount] from slot [param i] only.
 func remove_from_slot(i: int, amount: int) -> bool:
 	var s: Variant = _slots[i]

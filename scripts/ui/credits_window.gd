@@ -6,6 +6,7 @@ var _text: Label
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	layer = 19
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false

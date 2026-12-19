@@ -40,6 +40,7 @@ BUILD_UNDO_EMPTY,Нечего отменять,Nothing to undo
 BUILD_REDO_EMPTY,Нечего повторять,Nothing to redo
 BUILD_UNDO_BLOCKED,Нельзя отменить: место занято,Can't undo: the spot is taken
 BUILD_COST,Цена: %d,Cost: %d
+BUILD_LEVEL_SHORT,Ур.,Lv
 HUD_OBJECTS,Объекты: %d / %d,Objects: %d / %d
 OBJ_STUMP,Пень,Stump
 OBJ_BOULDER,Валун,Boulder
@@ -685,3 +686,4 @@ ACH_LEGENDARY_3,Остров легенд,Island of legends
 ACH_LEGENDARY_3_DESC,Встретить всех легендарных существ (%d),Meet all legendary creatures (%d)
 ACH_SECRET_STAR,Звёздная пыль на ладони,Stardust in hand
 ACH_SECRET_STAR_DESC,Найти осколок звезды,Find a star shard
+BAG_SORT,Сортировать,Sort

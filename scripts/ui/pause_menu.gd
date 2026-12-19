@@ -17,6 +17,7 @@ var settings := SettingsWindow.new()
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_continue.pressed.connect(close)

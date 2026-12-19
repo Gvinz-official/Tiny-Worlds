@@ -31,11 +31,13 @@ var _buttons: Array[ItemSlotButton] = []
 var _tab: Tab = Tab.ITEMS
 var _tab_buttons: Array[Button] = []
 var _use: Button
+var _sort: Button
 var _creatures: ScrollContainer
 var _creature_list: VBoxContainer
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_grid.columns = COLUMNS
@@ -78,6 +80,11 @@ func _build_extras() -> void:
 	_grid.get_parent().get_parent().add_child(_creatures)
 	_grid.get_parent().get_parent().move_child(_creatures, _grid.get_parent().get_index() + 1)
 	_creatures.visible = false
+	_sort = Button.new()
+	_sort.focus_mode = Control.FOCUS_NONE
+	_sort.pressed.connect(_on_sort)
+	_expand.get_parent().add_child(_sort)
+	_expand.get_parent().move_child(_sort, 0)
 
 
 func open(tab: Tab = Tab.ITEMS) -> void:
@@ -127,6 +134,8 @@ func _refresh() -> void:
 		_tab_buttons[i].text = tr(titles[i])
 		_tab_buttons[i].button_pressed = i == _tab
 	var items_tab := _tab == Tab.ITEMS
+	_sort.text = tr(&"BAG_SORT")
+	_sort.visible = items_tab
 	_grid.get_parent().visible = items_tab
 	_creatures.visible = not items_tab
 	if not items_tab:
@@ -278,3 +287,9 @@ func _on_expand() -> void:
 
 func _exchange(from: StringName) -> void:
 	GameSession.wallet.convert_down(from, 1)
+
+
+func _on_sort() -> void:
+	_selected = -1
+	GameSession.inventory.sort()
+	_refresh()

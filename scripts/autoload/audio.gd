@@ -46,11 +46,19 @@ func _ready() -> void:
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
-		(node as BaseButton).pressed.connect(sfx.bind(&"ui_click"))
+		var b := node as BaseButton
+		var click := sfx.bind(&"ui_click")
+		if b.pressed.is_connected(click):
+			return   # re-added to the tree: already wired
+		b.pressed.connect(click)
+		# A barely-there tick on hover (higher and much quieter than a click).
+		b.mouse_entered.connect(func() -> void:
+			if not b.disabled:
+				sfx(&"ui_click", 1.7, -16.0))
 
 
 ## One short effect. Unknown ids are a programming error (warning once).
-func sfx(id: StringName, pitch := 1.0) -> void:
+func sfx(id: StringName, pitch := 1.0, volume_db := 0.0) -> void:
 	if not SFX.has(id):
 		push_warning("Audio: unknown sound '%s'" % id)
 		return
@@ -61,7 +69,7 @@ func sfx(id: StringName, pitch := 1.0) -> void:
 	_next = (_next + 1) % _pool.size()
 	p.stream = stream
 	p.pitch_scale = pitch * _rng.randf_range(1.0 - PITCH_JITTER, 1.0 + PITCH_JITTER)
-	p.volume_db = 0.0
+	p.volume_db = volume_db
 	p.play()
 
 

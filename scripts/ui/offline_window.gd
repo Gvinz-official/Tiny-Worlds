@@ -11,6 +11,7 @@ var _ok: Button
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	layer = 16
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -61,8 +62,9 @@ func _build() -> void:
 	rows.add_theme_constant_override(&"separation", 5)
 	panel.add_child(rows)
 	var title := _label(&"OFFLINE_TITLE")
+	title.theme_type_variation = &"TitleLabel"
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override(&"font_color", Palette.GOLD.darkened(0.35))
 	rows.add_child(title)
 	_away = _label(&"")
 	rows.add_child(_away)

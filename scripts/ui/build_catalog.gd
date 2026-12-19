@@ -1,20 +1,22 @@
 class_name BuildCatalog
 extends PanelContainer
-## Bottom build panel: category tabs, item buttons and the object counter.
-## Items are PlaceableData, or TerrainBrushData in the "Land" tab.
+## Bottom build panel: category tabs, item cards (icon + price) and the
+## object counter. Items are PlaceableData, or TerrainBrushData in the
+## "Land" tab. Keys 1-9 pick the cards of the open tab.
 
 signal item_chosen(def: Resource)
 
 const TERRAIN_TAB := &"terrain"
 
-const ITEM_BUTTON_SIZE := Vector2(26, 26)
+const HOTKEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 
 var layer: ObjectLayer: set = set_layer
 
 var _category: StringName = PlaceableData.CATEGORIES[0]
 var _selected_id: StringName = &""
 var _tab_group := ButtonGroup.new()
-var _item_buttons: Dictionary = {}    # StringName -> Button
+var _item_buttons: Dictionary = {}    # StringName -> CatalogCard
+var _cards: Array[CatalogCard] = []
 var _shown_level := 0
 
 @onready var _tabs: HBoxContainer = %Tabs
@@ -37,6 +39,7 @@ func _ready() -> void:
 	GameSession.inventory_changed.connect(func() -> void:
 		if _category == &"special":
 			_show_category(_category))
+	GameSession.wallet_changed.connect(_refresh_affordable.unbind(3))
 	_show_category(_category)
 
 
@@ -68,6 +71,7 @@ func _show_category(cat: StringName) -> void:
 		_items.remove_child(child)
 		child.queue_free()
 	_item_buttons.clear()
+	_cards.clear()
 	if cat == TERRAIN_TAB:
 		for brush in Database.terrain_brushes():
 			_add_item(brush, brush.icon, tr(brush.name_key),
@@ -78,7 +82,7 @@ func _show_category(cat: StringName) -> void:
 			var n := GameSession.inventory.count(def.id)
 			if n > 0:
 				_add_item(def, def.icon, tr(def.name_key), tr(&"BUILD_IN_BAG") % n)
-				_add_count(_item_buttons[_id_of(def)], n)
+				(_item_buttons[_id_of(def)] as CatalogCard).in_bag = n
 		if _items.get_child_count() == 0:
 			var empty := Label.new()
 			empty.theme_type_variation = &"PanelLabel"
@@ -87,45 +91,48 @@ func _show_category(cat: StringName) -> void:
 	else:
 		for def in Database.placeables_in(cat):
 			_add_item(def, def.icon, tr(def.name_key), tr(&"BUILD_COST") % def.cost)
+	_refresh_affordable()
 
 
-func _add_item(def: Resource, icon: Texture2D, title: String, cost_text: String) -> void:
+func _add_item(def: Resource, _icon: Texture2D, title: String, cost_text: String) -> void:
 	var id := _id_of(def)
-	var b := Button.new()
-	b.toggle_mode = true
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = ITEM_BUTTON_SIZE
-	b.icon = icon
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var b := CatalogCard.new()
+	b.def = def
+	b.price = int(def.get(&"cost"))
 	b.tooltip_text = title if cost_text.is_empty() else "%s\n%s" % [title, cost_text]
 	b.button_pressed = id == _selected_id
 	b.pressed.connect(_on_item_pressed.bind(def))
 	if not GameSession.is_unlocked(def):
-		# Locked: greyed, with the level that opens it in the corner.
 		var need := int(def.get(&"unlock_level"))
 		b.disabled = true
-		b.self_modulate = Color(1, 1, 1, 0.55)
-		b.add_theme_color_override(&"icon_disabled_color", Color(Palette.UI_DARK, 0.6))
+		b.lock_level = need
 		b.tooltip_text = "%s\n%s" % [title, tr(&"BUILD_LOCKED") % need]
-		var lock := Label.new()
-		lock.text = str(need)
-		lock.theme_type_variation = &"PanelLabel"
-		lock.add_theme_color_override(&"font_color", Palette.UI_DARK)
-		lock.position = Vector2(ITEM_BUTTON_SIZE.x - 8, ITEM_BUTTON_SIZE.y - 14)
-		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(lock)
+	else:
+		_cards.append(b)
+		if _cards.size() <= HOTKEYS.size():
+			b.hotkey = _cards.size()
 	_items.add_child(b)
 	_item_buttons[id] = b
 
 
-func _add_count(b: Button, n: int) -> void:
-	var count := Label.new()
-	count.text = str(n)
-	count.theme_type_variation = &"PanelLabel"
-	count.add_theme_color_override(&"font_color", Palette.UI_DARK)
-	count.position = Vector2(ITEM_BUTTON_SIZE.x - 8, ITEM_BUTTON_SIZE.y - 14)
-	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(count)
+## Prices you can't pay right now turn red (re-checked when leaves change).
+func _refresh_affordable() -> void:
+	var leaves := GameSession.wallet.amount(&"leaves") if GameSession.wallet else 0
+	for c in _cards:
+		c.affordable = c.price <= leaves
+		c.queue_redraw()
+
+
+## Keys 1-9 pick the matching card of the open tab (only while visible).
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or not is_visible_in_tree():
+		return
+	var i := HOTKEYS.find(k.physical_keycode)
+	if i < 0 or i >= _cards.size():
+		return
+	_on_item_pressed(_cards[i].def)
+	get_viewport().set_input_as_handled()
 
 
 func _on_item_pressed(def: Resource) -> void:

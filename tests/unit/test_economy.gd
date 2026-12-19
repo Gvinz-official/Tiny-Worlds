@@ -43,6 +43,26 @@ func test_inventory_stacks_overflow_and_remove() -> void:
 	assert_eq(inv.add(&"no_such_item", 3), 3)
 
 
+func test_inventory_sort_merges_and_orders_by_rarity() -> void:
+	var inv := Inventory.new(Database.item, 6)
+	inv.add(&"wood", 3)
+	inv.add(&"berries", 2)
+	inv.remove_from_slot(0, 3)        # leave a gap in front
+	inv.add(&"stone", 2)              # fills the gap
+	inv.add(&"amber", 1)
+	inv.remove_from_slot(1, 2)        # a gap in the middle (berries gone)
+	inv.add(&"berries", 2)
+	inv.add(&"wood", 4)
+	inv.sort()
+	assert_eq(inv.count(&"wood"), 4, "sorting never changes counts")
+	assert_eq(inv.count(&"stone"), 2)
+	assert_eq(inv.count(&"amber"), 1)
+	assert_eq(inv.count(&"berries"), 2)
+	assert_eq(StringName(inv.slot(0)["id"]), &"amber", "rarest first")
+	assert_eq(inv.used_slots(), 4, "gaps closed")
+	assert_eq(inv.slot(5), null, "empty slots at the back")
+
+
 func test_inventory_save_roundtrip_and_upgrades() -> void:
 	var inv := Inventory.new(Database.item)
 	inv.add(&"acorn", 7)

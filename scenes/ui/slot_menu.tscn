@@ -37,7 +37,7 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Center/Panel/Rows"]
 layout_mode = 2
-theme_type_variation = &"PanelLabel"
+theme_type_variation = &"TitleLabel"
 text = "SLOT_TITLE"
 horizontal_alignment = 1
 

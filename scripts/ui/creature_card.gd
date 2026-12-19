@@ -25,6 +25,7 @@ var _collect := Button.new()
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	visible = false
 	_pet.pressed.connect(pet)
 	_feed.pressed.connect(feed)

@@ -17,6 +17,7 @@ var _status: Label
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	layer = 15
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -68,8 +69,8 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 	box.add_child(header)
 	_title = _label("")
+	_title.theme_type_variation = &"TitleLabel"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.add_theme_color_override(&"font_color", Palette.GOLD.darkened(0.35))
 	header.add_child(_title)
 	var close_button := Button.new()
 	close_button.text = &"BAG_CLOSE"

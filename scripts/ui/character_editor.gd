@@ -144,8 +144,8 @@ func _build() -> void:
 	rows.add_theme_constant_override(&"separation", 4)
 	panel.add_child(rows)
 	_title = _label("")
+	_title.theme_type_variation = &"TitleLabel"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_color_override(&"font_color", Palette.GOLD.darkened(0.35))
 	rows.add_child(_title)
 
 	var body := HBoxContainer.new()

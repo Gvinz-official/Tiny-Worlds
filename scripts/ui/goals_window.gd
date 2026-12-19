@@ -22,6 +22,7 @@ var _showing_quests := true
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	layer = 15
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -125,7 +126,8 @@ func _build() -> void:
 	header.add_theme_constant_override(&"separation", 4)
 	rows.add_child(header)
 	var title := _label(&"GOALS_TITLE")
-	title.add_theme_color_override(&"font_color", Palette.GOLD.darkened(0.35))
+	title.theme_type_variation = &"TitleLabel"
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	header.add_child(title)
 	_tab_quests = _tab(&"GOALS_TAB_QUESTS", true)
 	header.add_child(_tab_quests)

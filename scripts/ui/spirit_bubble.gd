@@ -29,6 +29,8 @@ func _ready() -> void:
 	custom_minimum_size.x = WIDTH
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	# Step aside while any window is open (also while the tree is paused).
+	get_tree().process_frame.connect(_sync_cover)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 5)
 	add_child(row)
@@ -137,3 +139,15 @@ func _on_skip() -> void:
 		return
 	_sure_left = SURE_SECONDS
 	_skip.text = tr(&"TUT_SKIP_SURE")
+
+
+## Fades the bubble out while a window (bag, album, pause...) is open.
+func _sync_cover() -> void:
+	var covered := false
+	for w: Node in get_tree().get_nodes_in_group(&"ui_window"):
+		if UiFx.is_open(w):
+			covered = true
+			break
+	var target := 0.0 if covered else 1.0
+	modulate.a = move_toward(modulate.a, target, 0.15)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP

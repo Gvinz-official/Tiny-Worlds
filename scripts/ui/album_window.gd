@@ -32,6 +32,7 @@ var _selected := 0
 
 
 func _ready() -> void:
+	add_to_group(&"ui_window")
 	layer = 15
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -90,6 +91,8 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 	rows.add_child(header)
 	var title := _label(&"ALBUM_TITLE")
+	title.theme_type_variation = &"TitleLabel"
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	_found_label = _label(&"")
@@ -110,6 +113,7 @@ func _build() -> void:
 	var species := Database.all_creatures()
 	for i in species.size():
 		var cell := Button.new()
+		cell.theme_type_variation = &"SlotButton"
 		cell.custom_minimum_size = CELL
 		cell.toggle_mode = true
 		cell.focus_mode = Control.FOCUS_NONE

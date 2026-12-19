@@ -66,6 +66,7 @@ var _wardrobe := CharacterEditor.new()
 
 
 func _ready() -> void:
+	_fade_in()
 	var data := SaveManager.take_pending()
 	state = IslandSave.island_from(data)
 	var is_new := state == null
@@ -629,3 +630,19 @@ func _on_locale_changed(_locale: String) -> void:
 func _update_mode_label() -> void:
 	var name_key := &"HUD_MODE_WALK" if mode == Mode.WALK else &"HUD_MODE_BUILD"
 	_mode_label.text = tr(&"HUD_MODE_FORMAT") % tr(name_key)
+
+
+## Arriving from the menu: lift the dark curtain the menu left down.
+## Runs while paused too (the welcome-back window pauses the tree).
+func _fade_in() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	var curtain := ColorRect.new()
+	curtain.color = Palette.UI_DARK
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(curtain)
+	add_child(layer)
+	var tw := get_tree().create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(curtain, "color:a", 0.0, 0.6).set_delay(0.1)
+	tw.tween_callback(layer.queue_free)

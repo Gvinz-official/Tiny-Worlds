@@ -11,6 +11,7 @@ var _bar: Control
 
 
 func _ready() -> void:
+	theme_type_variation = &"HudPanel"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 4)

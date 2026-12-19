@@ -62,6 +62,7 @@ func refresh() -> void:
 		row.add_theme_constant_override(&"separation", 4)
 		var main := Button.new()
 		main.custom_minimum_size = Vector2(300, 34)
+		main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		main.focus_mode = Control.FOCUS_NONE
 		main.text = slot_text(slot, info)

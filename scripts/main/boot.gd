@@ -1,7 +1,8 @@
 extends Control
 ## Main menu: play (slot choice, then the character editor for a new
 ## island), settings, credits, a link to support the project, quit. The
-## island floats on the left with little rocks drifting around it.
+## living backdrop (MenuBackdrop) floats the island on the left; the title
+## waves letter by letter and the wooden menu board slides in on the right.
 
 const WORLD_SCENE := "res://scenes/world/island_world.tscn"
 ## The author's DonationAlerts page. Empty = not set up yet (the button says so).
@@ -12,23 +13,20 @@ const AUTHOR := "Gvinz"
 const SECRET_CLICKS := 7
 const SECRET_WINDOW := 3.0
 
-const BOB_AMPLITUDE := 2.0
-const BOB_SPEED := 1.4
-const ROCKS: Array[Texture2D] = [
-	preload("res://assets/sprites/world/float_rock_0.png"),
-	preload("res://assets/sprites/world/float_rock_1.png"),
-]
-const ROCK_SPOTS: Array[Vector2] = [Vector2(86, 150), Vector2(262, 128), Vector2(250, 220), Vector2(100, 236)]
+const PANEL_POS := Vector2(372, 116)
+const PANEL_WIDTH := 196
+const FADE_IN := 0.6
+const FADE_OUT := 0.45
 
-@onready var _island: TextureRect = %Island
 @onready var _build_info: Label = %BuildInfo
 @onready var _slots: SlotMenu = %SlotMenu
 
-var _island_base_y: float
-var _time := 0.0
+var _panel: PanelContainer
 var _menu: VBoxContainer
 var _message: Label
-var _rocks: Array[TextureRect] = []
+var _logo := MenuLogo.new()
+var _fade := ColorRect.new()
+var _leaving := false
 var _editor := CharacterEditor.new()
 var _settings := SettingsWindow.new()
 var _credits := CreditsWindow.new()
@@ -38,40 +36,58 @@ var _secret: LineEdit
 
 
 func _ready() -> void:
-	_island_base_y = _island.position.y
 	Audio.play_music(&"day")
 	Audio.play_ambience(&"")
 	Events.locale_changed.connect(_on_locale_changed)
 	_slots.slot_chosen.connect(_on_slot_chosen)
-	_slots.closed.connect(func() -> void: _menu.visible = true)
-	for i in ROCK_SPOTS.size():
-		var r := TextureRect.new()
-		r.texture = ROCKS[i % ROCKS.size()]
-		r.position = ROCK_SPOTS[i]
-		add_child(r)
-		move_child(r, _island.get_index())
-		_rocks.append(r)
+	_slots.closed.connect(_show_menu)
+	_logo.position = Vector2(PANEL_POS.x - 72, 22)
+	_logo.size = Vector2(PANEL_WIDTH + 144, 80)
+	add_child(_logo)
+	move_child(_logo, _slots.get_index())
 	_build_menu()
 	add_child(_editor)
 	_editor.finished.connect(_on_editor_finished)
 	_editor.cancelled.connect(func() -> void: _slots.open())
 	add_child(_settings)
-	_settings.closed.connect(func() -> void: _menu.visible = true)
+	_settings.closed.connect(_show_menu)
 	add_child(_credits)
 	_make_secret_field()
 	_refresh_texts()
+	_make_fade()
+	_intro()
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	# Whole pixels only: the island floats without sub-pixel blur.
-	_island.position.y = _island_base_y + roundf(sin(_time * BOB_SPEED) * BOB_AMPLITUDE)
-	for i in _rocks.size():
-		_rocks[i].position = ROCK_SPOTS[i] + Vector2(roundf(sin(_time * 0.3 + i) * 3.0), roundf(sin(_time * 0.9 + i * 1.7) * 2.0))
+## Opening: fade from dark, the title drops in, the menu board slides in.
+func _intro() -> void:
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_fade, "color:a", 0.0, FADE_IN)
+	var logo_to := _logo.position
+	_logo.position.y = -90
+	tw.tween_property(_logo, "position", logo_to, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.15)
+	_panel.position.x = 660
+	tw.tween_property(_panel, "position:x", PANEL_POS.x, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.3)
+
+
+func _make_fade() -> void:
+	_fade.color = Color(Palette.UI_DARK, 1.0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_fade)
+
+
+func _show_menu() -> void:
+	_panel.visible = true
+	_panel.position.x = 660
+	create_tween().tween_property(_panel, "position:x", PANEL_POS.x, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _hide_menu() -> void:
+	_panel.visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_language") and _menu.visible:
+	if event.is_action_pressed(&"toggle_language") and _panel.visible:
 		var next := "en" if TranslationServer.get_locale().begins_with("ru") else "ru"
 		Settings.set_value(&"locale", next)
 		Settings.save_to()
@@ -79,35 +95,41 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build_menu() -> void:
+	_panel = PanelContainer.new()
+	_panel.position = PANEL_POS
+	_panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
+	add_child(_panel)
+	move_child(_panel, _slots.get_index())
 	_menu = VBoxContainer.new()
-	_menu.position = Vector2(352, 122)
-	_menu.custom_minimum_size = Vector2(180, 0)
-	_menu.add_theme_constant_override(&"separation", 5)
-	add_child(_menu)
-	move_child(_menu, _slots.get_index())
+	_menu.add_theme_constant_override(&"separation", 4)
+	_panel.add_child(_menu)
 	for entry: Array in [[&"MENU_PLAY", _on_play], [&"MENU_SETTINGS", _on_settings],
 			[&"MENU_CREDITS", _on_credits], [&"MENU_SUPPORT", _on_support], [&"MENU_QUIT", _on_quit]]:
 		var b := Button.new()
 		b.text = entry[0]
-		b.custom_minimum_size = Vector2(180, 22)
+		b.custom_minimum_size = Vector2(0, 22)
 		b.focus_mode = Control.FOCUS_ALL
 		b.pressed.connect(entry[1])
 		_menu.add_child(b)
+	(_menu.get_child(0) as Button).custom_minimum_size.y = 28
+	(_menu.get_child(0) as Button).add_theme_font_size_override(&"font_size", 24)
 	_message = Label.new()
+	_message.theme_type_variation = &"PanelLabel"
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_message.custom_minimum_size = Vector2(180, 0)
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message.visible = false
 	_menu.add_child(_message)
 	(_menu.get_child(0) as Button).grab_focus.call_deferred()
 
 
 func _on_play() -> void:
-	_message.text = ""
-	_menu.visible = false
+	_message.visible = false
+	_hide_menu()
 	_slots.open()
 
 
 func _on_settings() -> void:
-	_menu.visible = false
+	_hide_menu()
 	_settings.open()
 
 
@@ -118,6 +140,7 @@ func _on_credits() -> void:
 func _on_support() -> void:
 	if DONATE_URL.is_empty():
 		_message.text = tr(&"MENU_SUPPORT_SOON")
+		_message.visible = true
 	else:
 		OS.shell_open(DONATE_URL)
 
@@ -143,14 +166,27 @@ func _on_editor_finished(look: CharacterAppearance, island_name: String) -> void
 
 func _start(slot: int) -> void:
 	if SaveManager.start_game(slot):
-		get_tree().change_scene_to_file(WORLD_SCENE)
+		_leave_to_world()
 	else:
 		_slots.open()
 		_slots.show_message(tr(&"SLOT_DAMAGED_HINT"))
 
 
+## Fade to dark, then load the island (the world scene fades itself in).
+func _leave_to_world() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	move_child(_fade, get_child_count() - 1)
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, FADE_OUT)
+	tw.tween_callback(func() -> void: get_tree().change_scene_to_file(WORLD_SCENE))
+
+
 func _on_locale_changed(_locale: String) -> void:
 	_refresh_texts()
+	_logo.refresh()
 
 
 func _refresh_texts() -> void:
@@ -184,8 +220,9 @@ func _on_build_info_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
 		return
-	_clicks.append(_time)
-	_clicks = _clicks.filter(func(t: float) -> bool: return _time - t <= SECRET_WINDOW)
+	var now := Time.get_ticks_msec() / 1000.0
+	_clicks.append(now)
+	_clicks = _clicks.filter(func(t: float) -> bool: return now - t <= SECRET_WINDOW)
 	if _clicks.size() >= SECRET_CLICKS:
 		_clicks.clear()
 		_secret.text = ""

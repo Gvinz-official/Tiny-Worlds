@@ -2,7 +2,7 @@ class_name ItemSlotButton
 extends Button
 ## One bag slot: icon, stack count and a frame in the item's rarity colour.
 
-const SIZE := Vector2(22, 22)
+const SIZE := Vector2(26, 26)
 
 var item: ItemData
 var count := 0
@@ -11,6 +11,7 @@ var selected := false: set = set_selected
 
 func _init() -> void:
 	custom_minimum_size = SIZE
+	theme_type_variation = &"SlotButton"
 	focus_mode = Control.FOCUS_NONE
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
