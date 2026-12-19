@@ -60,6 +60,9 @@ var weather := Weather.new()
 var _weather_view := WeatherView.new()
 ## Crops grow on this clock: it runs faster in rain.
 var _grow_time := 0.0
+## The sky region the island floats in (SkyRegions id).
+var region: StringName = SkyRegions.HOME
+var _sky_map := SkyMapWindow.new()
 var _archipelago: Dictionary = {}
 var _sea := ArchipelagoWindow.new()
 var _fishing := FishingController.new()
@@ -104,6 +107,9 @@ func _ready() -> void:
 		IslandSave.dict_of(data, "traders"))
 	_treasure.load_dict(IslandSave.dict_of(data, "treasure"))
 	weather.load_dict(IslandSave.dict_of(data, "weather"))
+	var saved_region := StringName(str(data.get("region", "")))
+	region = saved_region if SkyRegions.is_valid(saved_region) else SkyRegions.HOME
+	apply_region()
 	_weather_view._reset_drops()
 	_gifts.load_array(IslandSave.array_of(data, "home_gifts"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
@@ -210,6 +216,7 @@ func collect_save_data() -> Dictionary:
 		"session": GameSession.to_dict(),
 		"harvest": _harvest.tracker.to_dict(_grow_time),
 		"weather": weather.to_dict(),
+		"region": String(region),
 		"creatures": _director.to_array(),
 		"lures": _lures.to_array(),
 		"traders": _traders.to_dict(),
@@ -353,6 +360,11 @@ func _setup_archipelago() -> void:
 		if not found_island(n):
 			_toast.show_message(tr(&"ARCH_CANT_FOUND")))
 	_pause_menu.archipelago_requested.connect(_sea.open)
+	_sky_map.name = &"SkyMap"
+	_sky_map.current = func() -> StringName: return region
+	add_child(_sky_map)
+	_sky_map.fly_requested.connect(fly_to)
+	_pause_menu.sky_map_requested.connect(_sky_map.open)
 
 
 func _setup_wardrobe() -> void:
@@ -829,6 +841,53 @@ func _check_holiday() -> void:
 	Events.rewards_dropped.emit(rewards, _player.position)
 	_toast.show_message(tr(&"HOLIDAY_GIFT_" + String(h).to_upper()))
 	WorldFx.burst(_player.position + Vector2(0, -12), WorldFx.Kind.STAR, 14)
+
+
+## Sets the sky colour, weather odds and who may come for [member region].
+func apply_region() -> void:
+	var r := SkyRegions.get_region(region)
+	weather.bias = r.bias
+	_day_night.sky_tint = r.sky
+	_day_night.world_tint = Color(1, 1, 1).lerp(r.sky, 0.55)
+	var clouds := get_node_or_null(^"Clouds") as CanvasItem
+	if clouds:
+		clouds.modulate = r.clouds
+	_director.region = region
+	_traders.region = region
+	_director.mark_dirty()
+
+
+## Flies the island to another sky region (costs stardust).
+func fly_to(id: StringName) -> bool:
+	var why := SkyRegions.refusal(id, region)
+	if why != &"":
+		_toast.show_message(tr(why) % SkyRegions.get_region(id).level if why == &"REGION_LOCKED" else tr(why))
+		return false
+	GameSession.wallet.spend({&"stardust": SkyRegions.FLY_COST})
+	_fly_transition()
+	region = id
+	GameSession.visit_region(id)
+	apply_region()
+	weather.set_kind(weather.roll(Season.current()))
+	_toast.show_message(tr(&"REGION_ARRIVED") % tr(SkyRegions.name_key(id)))
+	Audio.sfx(&"star_fall", 0.7)
+	SaveManager.save_now()
+	return true
+
+
+func _fly_transition() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 99
+	var curtain := ColorRect.new()
+	curtain.color = Color(1, 1, 1, 0.0)
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(curtain)
+	add_child(layer)
+	var tw := get_tree().create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(curtain, "color:a", 0.9, 0.35)
+	tw.tween_property(curtain, "color:a", 0.0, 0.9)
+	tw.tween_callback(layer.queue_free)
 
 
 func _on_letter_found(n: int) -> void:

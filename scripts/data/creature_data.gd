@@ -60,6 +60,9 @@ const FRAMES := 4
 ## makes its product faster, its zone holds more, and the home sometimes
 ## has a morning gift.
 @export var home: StringName
+## A far sky region this species lives in (empty: the home sky). It only
+## comes while the island floats there (SkyRegions).
+@export var region: StringName = &""
 @export var product: StringName
 @export var product_seconds := 240.0
 

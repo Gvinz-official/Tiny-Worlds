@@ -17,7 +17,7 @@ const FOUND_LEVEL := 6
 ## Leaves for the 2nd, 3rd, 4th and 5th island.
 const FOUND_PRICES := [1500, 4000, 8000, 15000]
 ## Save keys that belong to one island.
-const ISLAND_KEYS := ["island", "terrain", "objects", "player", "time", "playtime", "harvest", "weather",
+const ISLAND_KEYS := ["island", "terrain", "objects", "player", "time", "playtime", "harvest", "weather", "region",
 	"creatures", "lures", "traders", "treasure", "home_gifts", "summary"]
 
 

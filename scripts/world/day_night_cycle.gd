@@ -50,6 +50,10 @@ const DEBUG_SPEEDS: Array[float] = [1.0, 10.0, 60.0]
 @export var tint_target: CanvasModulate
 @export var sky_target: CanvasItem
 
+## Multiplies the sky colour (the sky region the island floats in).
+var sky_tint := Color(1, 1, 1)
+## Far sky regions also tint the light on the island itself, softly.
+var world_tint := Color(1, 1, 1)
 var day := 1
 var time_seconds := 90.0
 var time_scale := 1.0
@@ -152,6 +156,6 @@ static func sample_color(keys: Array, t: float) -> Color:
 func _apply_colors() -> void:
 	if tint_target:
 		var tint := sample_color(TINT_KEYS, time_seconds)
-		tint_target.color = Color(tint.r * ambient_scale, tint.g * ambient_scale, tint.b * ambient_scale, tint.a)
+		tint_target.color = Color(tint.r * ambient_scale * world_tint.r, tint.g * ambient_scale * world_tint.g, tint.b * ambient_scale * world_tint.b, tint.a)
 	if sky_target:
-		sky_target.self_modulate = sample_color(SKY_KEYS, time_seconds)
+		sky_target.self_modulate = sample_color(SKY_KEYS, time_seconds) * sky_tint

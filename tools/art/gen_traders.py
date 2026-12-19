@@ -250,6 +250,7 @@ TRADERS = {
     "gardener": (("f", "bob", "dress", "golden", "chestnut", "leaf"), [apron, straw_hat, basket]),
     "fisher": (("m", "short", "tunic", "tan", "black", "sunny"), [rain_collar, rain_hat, rod]),
     "collector": (("m", "long", "tunic", "porcelain", "silver", "lavender"), [hood, lantern]),
+    "sky_wanderer": (("f", "long", "dress", "peach", "sky", "slate"), [rain_collar, lantern]),
 }
 
 

@@ -30,6 +30,6 @@ func validate() -> PackedStringArray:
 		if not Wallet.is_currency(o.currency):
 			errors.append("%s: %s has unknown currency" % [id, o.item])
 	for k: Variant in requires:
-		if not k in ["biome", "water", "bridge", "species"]:
+		if not k in ["biome", "water", "bridge", "species", "far_sky"]:
 			errors.append("%s: unknown condition '%s'" % [id, k])
 	return errors

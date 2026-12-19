@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/cloud_swift.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/cloud_swift_rare.png" id="3_rare"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cloud_swift"
+name_key = &"CREATURE_CLOUD_SWIFT"
+desc_key = &"CREATURE_CLOUD_SWIFT_DESC"
+hint_key = &"CREATURE_CLOUD_SWIFT_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(20, 20)
+requires = {"seeds": 1.0}
+activity = 0
+movement = 1
+speed = 22.0
+min_zone_tiles = 3
+tiles_per_creature = 6
+natural_per_zone = 2
+skittish = true
+glows = false
+favorite_food = &"berries"
+pet_reward = 1
+discover_reward = 12
+lure = &"lure_seed"
+rare_texture = ExtResource("3_rare")
+rare_name_key = &"CREATURE_CLOUD_SWIFT_RARE"
+rare_chance = 0.05
+rare_reward = 10
+legendary = false
+product = &""
+product_seconds = 360.0
+album_order = 201
+home = &""
+region = &"cloud_sea"

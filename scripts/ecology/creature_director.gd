@@ -46,6 +46,8 @@ var night := false: set = set_night
 ## Rain brings out snails and frogs; fog lets night animals out by day;
 ## a rainbow makes rare colourings likelier.
 var weather: Weather
+## The sky region the island floats in (SkyRegions id; &"" = home sky).
+var region: StringName = &""
 const RAIN_LOVERS: Array[StringName] = [&"snail", &"frog", &"duck", &"turtle"]
 
 var _species: Array[CreatureData] = []
@@ -124,8 +126,8 @@ func _refresh_habitats() -> void:
 		return
 	_dirty = false
 	for s in _species:
-		if GameSession.unlock_level() < s.min_level:
-			_habitats[s.id] = Habitat.new()       # not yet: the island is too young
+		if GameSession.unlock_level() < s.min_level or (s.region != &"" and s.region != region):
+			_habitats[s.id] = Habitat.new()       # not yet, or not in this sky
 			continue
 		_habitats[s.id] = Habitat.find(s, eco, _land, _tile_rule(s))
 
@@ -221,6 +223,8 @@ func missing_at(s: CreatureData, tile: Vector2i) -> Array:
 	var result: Array = []
 	if GameSession.unlock_level() < s.min_level:
 		result.append({"tag": &"level", "have": float(GameSession.unlock_level()), "need": float(s.min_level)})
+	if s.region != &"" and s.region != region:
+		result.append({"tag": &"region", "have": 0.0, "need": 1.0})
 	for tag: Variant in s.requires:
 		var need := float(s.requires[tag])
 		var have := eco.value(StringName(tag), tile)

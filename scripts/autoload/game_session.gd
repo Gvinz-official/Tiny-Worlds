@@ -51,6 +51,8 @@ var combos_found: Dictionary = {}
 ## Letters of the sky-keeper's story found in bottles (0..LETTERS).
 const LETTERS := 10
 var letters := 0
+## Far sky regions this save has flown to (id -> true).
+var regions_visited: Dictionary = {}
 var holiday_gift_day := ""
 var best_level := 1
 ## Islands of the archipelago that reached the top level: +10% income each.
@@ -98,6 +100,7 @@ func _ready() -> void:
 ## Fresh wallet and bag for a new island.
 func new_game() -> void:
 	holiday_gift_day = ""
+	regions_visited = {}
 	letters = 0
 	combos_found = {}
 	var w := Wallet.new()
@@ -136,6 +139,11 @@ func load_dict(data: Dictionary) -> void:
 	best_level = clampi(_int_of(data.get("best_level"), island_level), island_level, maxi(1, Database.max_level()))
 	holiday_gift_day = str(data.get("holiday_gift", ""))
 	letters = clampi(_int_of(data.get("letters"), 0), 0, LETTERS)
+	regions_visited = {}
+	var rl: Variant = data.get("regions", [])
+	if rl is Array:
+		for r: Variant in rl:
+			regions_visited[StringName(str(r))] = true
 	combos_found = {}
 	var combo_list: Variant = data.get("combos", [])
 	if combo_list is Array:
@@ -223,7 +231,7 @@ func to_dict() -> Dictionary:
 		bx[String(id)] = (boxed[id] as Array).duplicate()
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
 		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
-		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level, "holiday_gift": holiday_gift_day, "combos": _sorted_ids(combos_found), "letters": letters,
+		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level, "holiday_gift": holiday_gift_day, "combos": _sorted_ids(combos_found), "letters": letters, "regions": _sorted_ids(regions_visited),
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
 		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
@@ -406,6 +414,14 @@ func next_letter() -> int:
 	letters += 1
 	count(&"letters")
 	return letters
+
+
+func visit_region(id: StringName) -> void:
+	if id == &"" or regions_visited.has(id):
+		return
+	regions_visited[id] = true
+	stats[&"regions"] = regions_visited.size()
+	check_achievements()
 
 
 ## Records a newly made secret combination and pays its reward.

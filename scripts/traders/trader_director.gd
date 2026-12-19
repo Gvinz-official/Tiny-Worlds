@@ -16,6 +16,8 @@ const PITY_DAYS := 4
 const STAY_DAYS := 1
 const TALK_REACH := 18.0
 
+## The sky region the island is in (the sky wanderer only visits far skies).
+var region: StringName = &""
 var objects: ObjectLayer
 var terrain: TerrainLayer
 var player: Player
@@ -75,6 +77,9 @@ func conditions_met(t: TraderData) -> bool:
 					return false
 			"species":
 				if GameSession.stat(&"species") < int(need):
+					return false
+			"far_sky":
+				if region == SkyRegions.HOME:
 					return false
 	return true
 

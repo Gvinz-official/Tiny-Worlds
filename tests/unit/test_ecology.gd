@@ -195,7 +195,9 @@ func test_save_roundtrip() -> void:
 
 func test_species_data() -> void:
 	var all := Database.all_creatures()
-	assert_eq(all.size(), 23)
+	assert_eq(all.size(), 31)
+	var home: Array = all.filter(func(c: CreatureData) -> bool: return c.region == &"")
+	assert_eq(home.size(), 23, "23 species of the home sky")
 	var legends := 0
 	for s in all:
 		assert_eq(s.validate(), PackedStringArray(), String(s.id))
@@ -206,7 +208,8 @@ func test_species_data() -> void:
 			legends += 1
 	assert_eq(legends, 3)
 	assert_eq(all[0].id, &"butterfly", "album starts with the butterfly")
-	assert_true(all.back().legendary, "legends close the album")
+	assert_true(home.back().legendary, "legends close the home album")
+	assert_true(all.back().region != &"", "far-sky species come after the home sky")
 
 
 ## Advances a creature's own clock (it is not in a running scene tree loop).

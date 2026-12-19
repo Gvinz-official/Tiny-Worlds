@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal wardrobe_requested()
 signal archipelago_requested()
+signal sky_map_requested()
 
 const TITLE_SCENE := "res://scenes/main/boot.tscn"
 
@@ -48,6 +49,13 @@ func _ready() -> void:
 		archipelago_requested.emit())
 	rows.add_child(sea)
 	rows.move_child(sea, wardrobe.get_index())
+	var sky := Button.new()
+	sky.text = &"PAUSE_SKY_MAP"
+	sky.pressed.connect(func() -> void:
+		close()
+		sky_map_requested.emit())
+	rows.add_child(sky)
+	rows.move_child(sky, sea.get_index() + 1)
 	add_child(settings)
 	settings.closed.connect(func() -> void:
 		visible = true

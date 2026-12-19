@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/star_snail.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/star_snail_rare.png" id="3_rare"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"star_snail"
+name_key = &"CREATURE_STAR_SNAIL"
+desc_key = &"CREATURE_STAR_SNAIL_DESC"
+hint_key = &"CREATURE_STAR_SNAIL_HINT"
+texture = ExtResource("2_tex")
+frame_size = Vector2i(32, 32)
+requires = {"cover": 1.0}
+activity = 2
+movement = 0
+speed = 4.0
+min_zone_tiles = 3
+tiles_per_creature = 6
+natural_per_zone = 1
+skittish = false
+glows = false
+favorite_food = &"petals"
+pet_reward = 1
+discover_reward = 12
+lure = &"lure_moss"
+rare_texture = ExtResource("3_rare")
+rare_name_key = &"CREATURE_STAR_SNAIL_RARE"
+rare_chance = 0.05
+rare_reward = 10
+legendary = false
+product = &""
+product_seconds = 240.0
+album_order = 206
+home = &""
+region = &"starry_night"

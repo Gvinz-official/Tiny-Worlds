@@ -900,3 +900,62 @@ ACH_COMBO_10,Знаток острова,Island Sage
 ACH_COMBO_10_DESC,Найти все 10 секретных сочетаний,Find all 10 secret combos
 ACH_LETTERS_10,Письма Ивы,Willow's Letters
 ACH_LETTERS_10_DESC,Прочитать все 10 писем из бутылок,Read all 10 letters from bottles
+PAUSE_SKY_MAP,Карта неба,Sky Map
+SKY_MAP_TITLE,Карта неба,Sky Map
+SKY_MAP_INTRO,"Остров умеет летать! В далёких краях своё небо, своя погода и свои жители, которые живут только там. Полёт стоит звёздную пыль.","The island can fly! Far skies have their own colours, weather and residents who live nowhere else. A flight costs stardust."
+REGION_HOME,Родное небо,Home Sky
+REGION_HOME_DESC,"Привычное небо, где остров проснулся.",The familiar sky where the island woke up.
+REGION_CLOUD_SEA,Облачное море,Cloud Sea
+REGION_CLOUD_SEA_DESC,"Мягкие облака до горизонта, частые туманы. Здесь живут облачные зайчики и стрижи.",Soft clouds to the horizon and frequent fog. Home of cloud bunnies and swifts.
+REGION_STORM_PEAKS,Грозовые вершины,Storm Peaks
+REGION_STORM_PEAKS_DESC,Фиолетовое небо и частые грозы: урожай растёт быстро. Здесь летают грозовые светлячки и искрокрылки.,Violet skies and frequent storms: crops grow fast. Storm fireflies and spark dragonflies fly here.
+REGION_AURORA,Северное сияние,Aurora
+REGION_AURORA_DESC,Бирюзовое небо и снег. Здесь бродят сияющие лисы и порхают северные бабочки.,A teal sky and snow. Aurora foxes roam and aurora butterflies flutter here.
+REGION_STARRY_NIGHT,Звёздная ночь,Starry Night
+REGION_STARRY_NIGHT_DESC,Тёмно-синее небо и ясная погода. Здесь живут звёздные улитки и ночные кошки.,A deep blue sky and clear weather. Star snails and night cats live here.
+REGION_SPECIES,Жители: %d/%d.,Residents: %d/%d.
+REGION_FLY,Лететь (%d ✦),Fly (%d ✦)
+REGION_HERE,Мы здесь,We are here
+REGION_LOCKED,С уровня %d,From level %d
+REGION_NO_DUST,Не хватает звёздной пыли для полёта.,Not enough stardust to fly.
+REGION_ARRIVED,Остров прилетел: %s!,The island arrived: %s!
+TAG_REGION,далёкий край,far sky region
+TRADER_SKY_WANDERER,Небесная странница,Sky Wanderer
+TRADER_SKY_WANDERER_GREET,Я лечу от облака к облаку. В родном небе меня не встретишь — только здесь!,I drift from cloud to cloud. You won't meet me in the home sky — only out here!
+TRADER_SKY_WANDERER_HINT,"Приходит, когда остров в далёком крае.",Visits when the island is in a far sky region.
+CREATURE_CLOUD_BUNNY,Облачный зайчик,Cloud Bunny
+CREATURE_CLOUD_BUNNY_DESC,"Пушистый, как облако. Прыгает по лугам Облачного моря.",Fluffy as a cloud. Hops across the meadows of the Cloud Sea.
+CREATURE_CLOUD_BUNNY_HINT,Живёт на лугах Облачного моря.,Lives on meadows in the Cloud Sea.
+CREATURE_CLOUD_BUNNY_RARE,Лавандовый облачный зайчик,Lavender Cloud Bunny
+CREATURE_CLOUD_SWIFT,Облачный стриж,Cloud Swift
+CREATURE_CLOUD_SWIFT_DESC,Ныряет сквозь облака быстрее ветра.,Dives through clouds faster than the wind.
+CREATURE_CLOUD_SWIFT_HINT,"Облачное море, где есть семена.","The Cloud Sea, wherever there are seeds."
+CREATURE_CLOUD_SWIFT_RARE,Закатный стриж,Sunset Swift
+CREATURE_STORM_FIREFLY,Грозовой светлячок,Storm Firefly
+CREATURE_STORM_FIREFLY_DESC,"Светится, как маленькая молния.",Glows like a tiny bolt of lightning.
+CREATURE_STORM_FIREFLY_HINT,"Грозовые вершины, ночью у воды.","Storm Peaks, at night by water."
+CREATURE_STORM_FIREFLY_RARE,Синий грозовой светлячок,Blue Storm Firefly
+CREATURE_SPARK_DRAGONFLY,Искрокрылка,Spark Dragonfly
+CREATURE_SPARK_DRAGONFLY_DESC,Её крылья трещат искорками.,Its wings crackle with sparks.
+CREATURE_SPARK_DRAGONFLY_HINT,Грозовые вершины: вода и цветы.,Storm Peaks: water and flowers.
+CREATURE_SPARK_DRAGONFLY_RARE,Фиолетовая искрокрылка,Violet Spark Dragonfly
+CREATURE_AURORA_FOX,Сияющая лиса,Aurora Fox
+CREATURE_AURORA_FOX_DESC,"Её шерсть переливается, как сияние.",Its fur shimmers like the aurora.
+CREATURE_AURORA_FOX_HINT,"Северное сияние, лес, ночью.","The Aurora, in woods, at night."
+CREATURE_AURORA_FOX_RARE,Лавандовая лиса,Lavender Fox
+CREATURE_AURORA_BUTTERFLY,Северная бабочка,Aurora Butterfly
+CREATURE_AURORA_BUTTERFLY_DESC,Порхает даже над снегом.,Flutters even over snow.
+CREATURE_AURORA_BUTTERFLY_HINT,"Северное сияние, среди цветов.","The Aurora, among flowers."
+CREATURE_AURORA_BUTTERFLY_RARE,Фиалковая бабочка,Violet Butterfly
+CREATURE_STAR_SNAIL,Звёздная улитка,Star Snail
+CREATURE_STAR_SNAIL_DESC,На её раковине — карта созвездий.,A map of the stars on its shell.
+CREATURE_STAR_SNAIL_HINT,"Звёздная ночь, в укромных местах.","Starry Night, in sheltered spots."
+CREATURE_STAR_SNAIL_RARE,Золотая звёздная улитка,Golden Star Snail
+CREATURE_NIGHT_CAT,Ночная кошка,Night Cat
+CREATURE_NIGHT_CAT_DESC,"Синяя, как небо в полночь. Любит дома.",Blue as the midnight sky. Loves houses.
+CREATURE_NIGHT_CAT_HINT,"Звёздная ночь, рядом с домами.","Starry Night, near houses."
+CREATURE_NIGHT_CAT_RARE,Угольная кошка,Coal Cat
+ACH_REGIONS_1,Остров взлетел,Liftoff
+ACH_REGIONS_1_DESC,Улететь в далёкий край,Fly to a far sky region
+ACH_REGIONS_4,Небесный странник,Sky Voyager
+ACH_REGIONS_4_DESC,Побывать во всех четырёх далёких краях,Visit all four far sky regions

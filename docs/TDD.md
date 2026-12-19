@@ -588,3 +588,12 @@ Tiny-Worlds/
 - Существа за пределами экрана упрощают обновление (низкий тик).
 - Потолок активных существ ~40–60.
 - Профилирование на максимальном острове 64×64 с ~1500 объектами.
+
+## Небесные края (SkyRegions)
+
+- `scripts/sky/sky_regions.gd`: статический список краёв (уровень, `sky`, `clouds`, `bias` погоды), `refusal(id, current)` возвращает ключ причины отказа или `&""`.
+- `CreatureData.region`: вид с непустым `region` получает пустой Habitat вне своего края (`CreatureDirector._refresh_habitats`).
+- `TraderData.requires["far_sky"]`: торговец только вне родного неба.
+- `IslandWorld.region` хранится в сохранении острова (и в `Archipelago.ISLAND_KEYS`); `apply_region()` задаёт `weather.bias`, `DayNightCycle.sky_tint` и `world_tint` (середина между белым и цветом неба), оттенок облаков и край для директоров.
+- `GameSession.regions_visited` → стат `regions`.
+- Тесты: `tests/unit/test_sky.gd`.

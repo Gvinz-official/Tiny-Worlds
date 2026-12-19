@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="TraderData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/trader_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/trader_offer.gd" id="2_offer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/traders/sky_wanderer.png" id="3_tex"]
+
+[sub_resource type="Resource" id="offer_0"]
+script = ExtResource("2_offer")
+item = &"lure_star"
+currency = &"stardust"
+price = 25
+count_min = 1
+count_max = 3
+chance = 0.9
+
+[sub_resource type="Resource" id="offer_1"]
+script = ExtResource("2_offer")
+item = &"star_shard"
+currency = &"stardust"
+price = 40
+count_min = 1
+count_max = 1
+chance = 0.35
+
+[sub_resource type="Resource" id="offer_2"]
+script = ExtResource("2_offer")
+item = &"glow_mushrooms"
+currency = &"leaves"
+price = 400
+count_min = 1
+count_max = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="offer_3"]
+script = ExtResource("2_offer")
+item = &"hat_wizard"
+currency = &"diamonds"
+price = 2
+count_min = 1
+count_max = 1
+chance = 0.15
+
+[sub_resource type="Resource" id="offer_4"]
+script = ExtResource("2_offer")
+item = &"amber"
+currency = &"leaves"
+price = 600
+count_min = 1
+count_max = 2
+chance = 0.5
+
+[resource]
+script = ExtResource("1_script")
+id = &"sky_wanderer"
+name_key = &"TRADER_SKY_WANDERER"
+greet_key = &"TRADER_SKY_WANDERER_GREET"
+hint_key = &"TRADER_SKY_WANDERER_HINT"
+texture = ExtResource("3_tex")
+min_level = 5
+requires = {"far_sky": 1}
+offers = Array[ExtResource("2_offer")]([SubResource("offer_0"), SubResource("offer_1"), SubResource("offer_2"), SubResource("offer_3"), SubResource("offer_4")])

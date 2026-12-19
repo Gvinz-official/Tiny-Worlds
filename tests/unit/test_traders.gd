@@ -38,7 +38,7 @@ func _trader(id: StringName) -> TraderData:
 
 func test_data_is_valid() -> void:
 	var list := Database.traders()
-	assert_eq(list.size(), 4)
+	assert_eq(list.size(), 5)
 	for t in list:
 		assert_true(t.validate().is_empty(), String(t.id))
 		var has_rare := false
