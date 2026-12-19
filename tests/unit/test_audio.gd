@@ -24,7 +24,7 @@ func test_every_shipped_sound_is_known_and_loops_right() -> void:
 				assert_true(_loops(s), "%s/%s loops" % [group, id])
 	# Nothing in the folders that the game never plays.
 	for group: String in ["music", "ambience", "sfx"]:
-		var known: Array = Audio.SFX if group == "sfx" else (Audio.MUSIC if group == "music" else Audio.AMBIENCE)
+		var known: Array = Audio.SFX if group == "sfx" else (Audio.MUSIC if group == "music" else Audio.AMBIENCE + Audio.WEATHER)
 		for f in DirAccess.get_files_at(Audio.DIR + group):
 			if f.ends_with(".import") or f.begins_with("."):
 				continue

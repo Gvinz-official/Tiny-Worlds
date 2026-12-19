@@ -91,6 +91,9 @@ func gather(uid: int, near: bool) -> Array[Dictionary]:
 	var at := ObjectsView.anchor_of(def, obj.cell, obj.rotation) - Vector2(0, IslandRenderer.TILE)
 	Events.rewards_dropped.emit(rewards, at)
 	DropPopup.spawn(self, rewards, at)
+	WorldFx.burst(at, WorldFx.Kind.LEAVES, 8)
+	if view:
+		WorldFx.pop(view.sprite_of(uid), 0.7)
 	if near and player:
 		player.face_toward(at)
 	return rewards

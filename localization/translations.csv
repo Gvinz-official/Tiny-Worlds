@@ -190,7 +190,7 @@ BAG_TAB_ITEMS,Предметы,Items
 BAG_TAB_CREATURES,Существа,Animals
 BAG_USE_HERE,Положить здесь,Put it here
 BAG_RELEASE_HERE,Выпустить здесь,Let out here
-BAG_NO_CREATURES,"Здесь ждут существа, у которых пропал дом. Пока никого нет.","Animals whose home disappeared wait here. Nobody yet."
+BAG_NO_CREATURES,"Здесь ждут существа, у которых пропал дом. Пока никого нет.",Animals whose home disappeared wait here. Nobody yet.
 BAG_FULL,Сумка полна,The bag is full
 ALBUM_TITLE,Альбом,Album
 ALBUM_FOUND,Открыто: %d / %d,Found: %d / %d
@@ -213,8 +213,8 @@ LURE_ARRIVED,На приманку пришла новая особь: %s,A newc
 LURE_RETURNED,"Место изменилось, «%s» вернулась в сумку","The place changed, so ""%s"" went back to the bag"
 RELEASED,%s снова на острове,%s is back on the island
 PLACE_NOTHING,Этого нет в сумке,That is not in the bag
-PLACE_FULL,"Здесь уже тесно: %s больше не поместится","It is crowded here: no room for another %s"
-PLACE_MISSING,"Здесь не подходит, не хватает: %s","Not here. Missing: %s"
+PLACE_FULL,Здесь уже тесно: %s больше не поместится,It is crowded here: no room for another %s
+PLACE_MISSING,"Здесь не подходит, не хватает: %s",Not here. Missing: %s
 SOMEONE,кто-то,someone
 TAG_FOREST,лес,woods
 TAG_SHADE,тень,shade
@@ -257,12 +257,12 @@ PLOT_OPEN,Открыть,Open
 PLOT_CANCEL,Не сейчас,Not now
 TOOL_AXE,топорик,axe
 TOOL_PICKAXE,кирка,pickaxe
-CLEAR_NEEDS_TOOL,"%s: нужен инструмент «%s» (уровень острова %d)","%s: needs the %s (island level %d)"
+CLEAR_NEEDS_TOOL,%s: нужен инструмент «%s» (уровень острова %d),%s: needs the %s (island level %d)
 BUILD_LOCKED,Откроется на уровне острова %d,Opens at island level %d
 PLOT_ASK_TOKEN,Открыть этот участок бесплатно? (бесплатных: %d),Open this plot for free? (free plots: %d)
 PLOT_ASK_LEAVES,Открыть этот участок за %d листочков?,Open this plot for %d leaves?
 PLOT_TOO_EXPENSIVE,Новый участок стоит %d листочков — пока не хватает,A new plot costs %d leaves: not enough yet
-PLOT_OPENED,"Новый участок открыт! Расчистите его, чтобы строить","A new plot is open! Clear it to build"
+PLOT_OPENED,"Новый участок открыт! Расчистите его, чтобы строить",A new plot is open! Clear it to build
 ACH_SPECIES_1,Первый гость,First guest
 ACH_SPECIES_1_DESC,Встретить %d вид существ,Meet %d species
 ACH_SPECIES_3,Шумный уголок,Lively corner
@@ -712,7 +712,7 @@ FISH_HINT_FISH_GOLDEN,Большой пруд, а в нём — кувшинки
 FISH_PROMPT,[%s] Рыбачить,[%s] Fish
 FISH_WAIT,Ждём поклёвку… [%s] — смотать,Waiting for a bite… [%s] reel in
 FISH_BITE,Клюёт! Жми [%s]!,A bite! Press [%s]!
-FISH_REEL,"[%s] Держите, чтобы рамка шла за рыбкой","[%s] Hold to keep the frame on the fish"
+FISH_REEL,"[%s] Держите, чтобы рамка шла за рыбкой",[%s] Hold to keep the frame on the fish
 FISH_ESCAPED,Сорвалась… Ничего, ещё клюнет!,It got away… It'll bite again!
 FISH_TOO_EARLY,Рано! Поплавок даже не дрогнул.,Too early! The float didn't even twitch.
 FISH_CAUGHT,Поймана: %s!,Caught: %s!
@@ -787,3 +787,5 @@ ACH_ISLANDS_5,Свой архипелаг,An Archipelago of Your Own
 ACH_ISLANDS_5_DESC,Основать все 5 островов,Found all 5 islands
 ACH_STAR_2,Две звезды,Two Stars
 ACH_STAR_2_DESC,Довести 2 острова до 10-го уровня,Bring 2 islands to level 10
+ACH_STARS_5,Звездочёт,Stargazer
+ACH_STARS_5_DESC,Поймать 5 упавших звёзд,Catch 5 fallen stars

@@ -134,6 +134,8 @@ func dig_up() -> void:
 	if player:
 		player.working = false
 	_show_chest(at)
+	WorldFx.burst(at, WorldFx.Kind.DUST, 12)
+	WorldFx.burst(at, WorldFx.Kind.SPARKLE, 18)
 	_reward(at)
 
 

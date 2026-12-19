@@ -115,6 +115,9 @@ func pet() -> int:
 	GameSession.wallet.add(&"leaves", creature.data.pet_reward)
 	GameSession.count(&"petted")
 	Audio.sfx(&"pet")
+	WorldFx.burst(creature.body_center(), WorldFx.Kind.HEART, 3)
+	WorldFx.pop(creature, 0.6)
+	CreatureVoice.speak(creature.data.id)
 	if creature.data.activity == CreatureData.Activity.NIGHT:
 		GameSession.count(&"night_pets")
 	creature.cheer()

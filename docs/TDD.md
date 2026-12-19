@@ -347,6 +347,12 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - Сохранение с `session`, но без `island` — новый остров: `_found_island` строит землю и препятствия, загружает общую сессию и `island_meta`.
 - `GameSession`: `best_level` (лучший уровень по архипелагу; по нему `unlock_level()` открывает каталог, инструменты, зверей, торговцев), `island_meta()` / `apply_island_meta()`, `archipelago_stars` и `income_bonus()`.
 
+## 8.12. Ощущение от игры
+- `WorldFx` (scripts/fx/world_fx.gd) — пиксельные частицы, нарисованные в `_draw` (до 600 шт.), и `pop()` — пружинка через Tween. Статические `burst()`/`pop()` ничего не делают без мира (тесты, меню).
+- `IslandLife` (scripts/fx/island_life.gd) — дым из труб (`CHIMNEYS`), приветствия зверей рядом с игроком (кулдаун 25 с), небесные сюрпризы: падающая звезда (подбирается подходом, статистика `stars_caught`), стая птиц, ветер с лепестками. Звёзды не сохраняются.
+- `CreatureVoice` — голос каждого вида: звук из `Audio.SFX` и высота тона.
+- `Audio.play_weather()` — отдельный слой «погоды» поверх фона дня и ночи (дождь, ветер).
+
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
 как ключи вида `ITEM_OAK_NAME`. Шрифт пиксельный с кириллицей (лицензия OFL/CC0).

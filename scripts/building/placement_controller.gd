@@ -277,6 +277,15 @@ func _place_at_ghost(report_failure: bool) -> void:
 	if result == ObjectLayer.Result.OK:
 		GameSession.count(&"built")
 		Audio.sfx(&"place")
+		var at := ObjectsView.anchor_of(_selected, obj.cell, obj.rotation)
+		var kind := WorldFx.Kind.DUST
+		if _selected.category == &"flowers":
+			kind = WorldFx.Kind.PETALS
+		elif _selected.category == &"nature":
+			kind = WorldFx.Kind.LEAVES
+		WorldFx.burst(at, kind, 12)
+		if view:
+			WorldFx.pop(view.sprite_of(obj.uid))
 	elif report_failure:
 		_fail(_fail_text(result))
 
@@ -288,6 +297,9 @@ func _paint_brush(cell: Vector2i, report_failure: bool) -> void:
 	var result := _stroke.paint(cell)
 	if result == ObjectLayer.Result.OK:
 		Audio.sfx(&"paint")
+		var center := (Vector2(cell) + Vector2(0.5, 0.5)) * IslandRenderer.TILE
+		var wet := String(_brush.id).contains("water")
+		WorldFx.burst(center, WorldFx.Kind.SPLASH if wet else WorldFx.Kind.DUST, 6)
 	if report_failure and result != ObjectLayer.Result.OK and result != ObjectLayer.Result.NOTHING_TO_DO:
 		_fail(_fail_text(result))
 
@@ -378,6 +390,7 @@ func confirm_remove(uid: int) -> void:
 		var removed := history.run(command, layer) == ObjectLayer.Result.OK
 		if removed:
 			Audio.sfx(&"remove")
+			WorldFx.burst(ObjectsView.anchor_of(def, obj.cell, obj.rotation), WorldFx.Kind.DUST, 10)
 		if removed and command.leaves > 0:
 			message.emit(tr(&"BUILD_REFUND") % command.leaves)
 	_hover_uid = 0

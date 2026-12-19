@@ -54,6 +54,8 @@ var _prompt := ""
 var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"treasure": "", &"gift": "", &"fish": ""}
 var _treasure := TreasureHunt.new()
 var _gifts := HomeGifts.new()
+var _fx := WorldFx.new()
+var _life := IslandLife.new()
 var _archipelago: Dictionary = {}
 var _sea := ArchipelagoWindow.new()
 var _fishing := FishingController.new()
@@ -214,6 +216,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	eco.attach(objects, terrain)
 	_setup_fishing()
 	_setup_treasure()
+	_setup_life()
 	_director.walkable = is_walkable
 	_director.tile_free = func(cell: Vector2i) -> bool:
 		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
@@ -542,6 +545,7 @@ func set_mode(new_mode: Mode) -> void:
 	_harvest.active = not building
 	_fishing.active = not building
 	_treasure.active = not building
+	_life.active = not building
 	_gifts.active = not building
 	_goals.walking = not building
 	_traders.walking = not building
@@ -751,6 +755,20 @@ func _setup_fishing() -> void:
 
 
 ## Message bottles and buried chests (see TreasureHunt).
+func _setup_life() -> void:
+	_fx.name = &"Fx"
+	_entities.get_parent().add_child(_fx)
+	_life.name = &"Life"
+	_life.objects = objects
+	_life.view = _placement.view
+	_life.director = _director
+	_life.player = _player
+	_life.day_night = _day_night
+	_life.walkable = func(cell: Vector2i) -> bool:
+		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
+	_entities.get_parent().add_child(_life)
+
+
 func _setup_treasure() -> void:
 	_treasure.name = &"Treasure"
 	_treasure.state = state

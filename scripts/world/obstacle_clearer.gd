@@ -93,6 +93,8 @@ func _finish(obj: PlacedObject, def: ObstacleData) -> void:
 		_spawn_chips(centre, def)
 	var rewards := def.roll_drops(rng)
 	Events.obstacle_cleared.emit(def.id, obj.cell)
+	WorldFx.burst(centre, WorldFx.Kind.DUST, 14)
+	WorldFx.burst(centre, WorldFx.Kind.LEAVES, 6)
 	Events.rewards_dropped.emit(rewards, centre)
 	DropPopup.spawn(self, rewards, centre)
 

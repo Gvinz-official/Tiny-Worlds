@@ -10,9 +10,14 @@ const DIR := "res://assets/audio/"
 const EXTENSIONS: Array[String] = ["ogg", "mp3", "wav"]
 ## Every effect the game asks for (see docs/TDD.md, section 12).
 const SFX: Array[StringName] = [&"ui_click", &"ui_open", &"error", &"place", &"remove",
-	&"paint", &"clear", &"harvest", &"coins", &"pet", &"discover", &"quest", &"level_up"]
+	&"paint", &"clear", &"harvest", &"coins", &"pet", &"discover", &"quest", &"level_up",
+	&"voice_buzz", &"voice_chime", &"voice_chirp", &"voice_hoot", &"voice_quack", &"voice_cluck",
+	&"voice_croak", &"voice_squeak", &"voice_yip", &"voice_meow", &"voice_click", &"voice_bubble",
+	&"voice_whale", &"thunder", &"star_fall", &"splash", &"pop"]
 const MUSIC: Array[StringName] = [&"day", &"night"]
 const AMBIENCE: Array[StringName] = [&"day", &"night"]
+## Weather beds layered over the day/night ambience.
+const WEATHER: Array[StringName] = [&"rain", &"wind"]
 const POOL_SIZE := 8
 const FADE_SECONDS := 2.5
 const PITCH_JITTER := 0.06
@@ -23,6 +28,8 @@ var _music: Array[AudioStreamPlayer] = []
 var _ambience: Array[AudioStreamPlayer] = []
 var _music_id: StringName = &""
 var _ambience_id: StringName = &""
+var _weather: Array[AudioStreamPlayer] = []
+var _weather_id: StringName = &""
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _cache: Dictionary = {}       # path stem -> AudioStream or null
@@ -35,6 +42,7 @@ func _ready() -> void:
 	for i in 2:
 		_music.append(_player(&"Music"))
 		_ambience.append(_player(&"Ambience"))
+		_weather.append(_player(&"Ambience"))
 	for i in POOL_SIZE:
 		_pool.append(_player(&"SFX"))
 	Events.obstacle_cleared.connect(func(_id: StringName, _c: Vector2i) -> void: sfx(&"clear"))
@@ -85,6 +93,18 @@ func play_ambience(id: StringName) -> void:
 		return
 	_ambience_id = id
 	_crossfade(_ambience, stream_for("ambience/" + String(id)) if id != &"" else null)
+
+
+## Layers a weather bed (rain, wind) over the ambience; &"" fades it out.
+func play_weather(id: StringName) -> void:
+	if id == _weather_id or _weather.is_empty():
+		return
+	_weather_id = id
+	_crossfade(_weather, stream_for("ambience/" + String(id)) if id != &"" else null)
+
+
+func current_weather() -> StringName:
+	return _weather_id
 
 
 func current_music() -> StringName:

@@ -218,6 +218,9 @@ func _land(perfect: bool) -> void:
 	if perfect:
 		GameSession.count(&"fish_perfect")
 	Audio.sfx(&"discover" if first else &"harvest")
+	WorldFx.burst(at, WorldFx.Kind.SPLASH, 16)
+	if first or perfect:
+		WorldFx.burst(at, WorldFx.Kind.SPARKLE, 12)
 	for i in 3:
 		_ripple(at + Vector2(rng.randf_range(-3, 3), rng.randf_range(-2, 2)))
 	caught.emit(f.item, first, perfect)
