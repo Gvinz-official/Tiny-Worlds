@@ -1,5 +1,7 @@
 # Marketing
 
+`itch/` — everything for the itch.io page: cover, banner, background, logo, screenshots and page text (see `itch/README.md`).
+
 `gifs/` — short loops recorded from the game (640×360, 15 fps):
 
 | File | What it shows |

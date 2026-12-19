@@ -2,6 +2,9 @@
 ## 640×360 frames at 15 fps. Needs a display (a real one or Xvfb):
 ##   TRAILER_FRAMES=/tmp/frames godot --path . --resolution 1920x1080 --fixed-fps 30 -s tools/marketing/record_trailer.gd
 ##   python3 tools/marketing/make_gifs.py /tmp/frames marketing/gifs
+## With TRAILER_STILLS=<folder> it also saves one full-size (1920x1080)
+## screenshot per scene, plus the build mode and the album, for store pages.
+## Either variable can be set alone.
 extends SceneTree
 
 const OUT := "/tmp/x_"
@@ -83,18 +86,35 @@ func px(cell: Vector2i) -> Vector2:
 	return Vector2(cell) * 16.0 + Vector2(8, 8)
 
 ## Saves every other frame of [param seconds] (the engine runs at a fixed 30 fps).
-func record(name: String, seconds: float, during: Callable = Callable()) -> void:
-	var dir := OS.get_environment("TRAILER_FRAMES").path_join(name)
-	DirAccess.make_dir_recursive_absolute(dir)
+## [param still_at] is the frame kept as the scene's full-size screenshot
+## (-1: three quarters of the way in).
+func record(name: String, seconds: float, during: Callable = Callable(), still_at := -1) -> void:
+	var frames_root := OS.get_environment("TRAILER_FRAMES")
+	var dir := frames_root.path_join(name)
+	if not frames_root.is_empty():
+		DirAccess.make_dir_recursive_absolute(dir)
 	var total := int(seconds * 30.0)
+	if still_at < 0:
+		still_at = total * 3 / 4
 	for i in total:
 		if during.is_valid():
 			during.call(i)
 		await process_frame
-		if i % 2 == 0:
+		if i == still_at:
+			still(name)
+		if i % 2 == 0 and not frames_root.is_empty():
 			var img := root.get_texture().get_image()
 			img.resize(640, 360, Image.INTERPOLATE_NEAREST)
 			img.save_png("%s/%04d.png" % [dir, i / 2])
+
+## Saves the screen at full size into TRAILER_STILLS, if set.
+func still(name: String) -> void:
+	var dir := OS.get_environment("TRAILER_STILLS")
+	if dir.is_empty():
+		return
+	DirAccess.make_dir_recursive_absolute(dir)
+	root.get_texture().get_image().save_png(dir.path_join("shot_%s.png" % name))
+	print("still ", name)
 
 func spawn(id: StringName, at: Vector2) -> void:
 	var s = db.creature(id)
@@ -164,6 +184,19 @@ func _go() -> void:
 			spawn(&"ladybug", px(c + Vector2i(-3, 2)))
 		if i == 160:
 			spawn(&"butterfly", px(c + Vector2i(-2, 3))))
+	if not OS.get_environment("TRAILER_STILLS").is_empty():
+		await key(KEY_B)
+		await frames(20)
+		w._toast.visible = false
+		still("build")
+		await key(KEY_B)
+		await frames(10)
+		await key(KEY_C)
+		await frames(25)
+		still("album")
+		await key(KEY_ESCAPE)
+		await frames(10)
+		hide_ui()
 	# 2. evening into night with lanterns and fireflies
 	for cell in [Vector2i(-3, -1), Vector2i(2, 3)]:
 		put(&"lantern", c + cell)
@@ -172,7 +205,7 @@ func _go() -> void:
 	w._day_night.set_time(1, 560.0)
 	w._day_night.time_scale = 40.0
 	await frames(5)
-	await record("night", 7.0)
+	await record("night", 7.0, Callable(), 190)
 	w._day_night.time_scale = 1.0
 	# 3. rain, then a rainbow
 	w._day_night.set_time(1, 300.0)
@@ -195,7 +228,7 @@ func _go() -> void:
 	print("water ahead: ", f.water_ahead())
 	await key(KEY_E)
 	print("fish state: ", f.state)
-	var hit := {"t": -1}
+	var hit := {"t": -1, "reel": -1}
 	await record("fishing", 9.0, func(i: int) -> void:
 		if i >= 30 and f.state == 2 and f._timer > 0.5:
 			f._timer = 0.05
@@ -211,11 +244,15 @@ func _go() -> void:
 			up.action = &"interact"
 			up.pressed = false
 			Input.parse_input_event(up)
+		if f.state == 4 and hit.reel < 0:
+			hit.reel = i
+		if i == hit.reel + 50:
+			still("fishing")
 		if f.state == 4 and f.reel:
 			var g = f.reel
 			if g.zone + g.zone_vel * 0.18 < g.fish:
 				Input.action_press(&"interact")
 			else:
-				Input.action_release(&"interact"))
+				Input.action_release(&"interact"), 99999)
 	Input.action_release(&"interact")
 	quit()
