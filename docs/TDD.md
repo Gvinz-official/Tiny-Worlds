@@ -353,6 +353,12 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - `CreatureVoice` — голос каждого вида: звук из `Audio.SFX` и высота тона.
 - `Audio.play_weather()` — отдельный слой «погоды» поверх фона дня и ночи (дождь, ветер).
 
+## 8.13. Погода и сезоны
+- `Season` (scripts/world/season.gd) — сезон и праздник по системной дате; `Season.forced` / `forced_holiday` для тестов и панели разработчика.
+- `Weather` (scripts/weather/weather.gd) — чистое состояние: вид, остаток периода, радуга, `bias` (множители весов для небесных регионов), `to_dict`/`load_dict` (ключ сохранения `weather`, входит в `Archipelago.ISLAND_KEYS`).
+- `WeatherView` — капли и снежинки в пределах камеры, туман мягкими пятнами, тонировка и вспышка на CanvasLayer 6, радуга дугами.
+- Эффекты: урожай идёт по `IslandWorld.grow_clock()` (быстрее в дождь), `CreatureDirector.active_now()` (туман), `RAIN_LOVERS`, множитель редкости под радугой, укороченное ожидание поклёвки.
+
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
 как ключи вида `ITEM_OAK_NAME`. Шрифт пиксельный с кириллицей (лицензия OFL/CC0).

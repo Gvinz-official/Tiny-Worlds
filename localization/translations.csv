@@ -789,3 +789,24 @@ ACH_STAR_2,Две звезды,Two Stars
 ACH_STAR_2_DESC,Довести 2 острова до 10-го уровня,Bring 2 islands to level 10
 ACH_STARS_5,Звездочёт,Stargazer
 ACH_STARS_5_DESC,Поймать 5 упавших звёзд,Catch 5 fallen stars
+WEATHER_CLEAR,Ясно,Clear
+WEATHER_RAIN,Дождь,Rain
+WEATHER_STORM,Гроза,Storm
+WEATHER_SNOW,Снег,Snow
+WEATHER_FOG,Туман,Fog
+WEATHER_RAINBOW,Радуга,Rainbow
+WEATHER_TOAST_RAIN,"Пошёл дождь: урожай растёт быстрее, а улитки и лягушки выходят гулять.","It's raining: crops grow faster, and snails and frogs come out."
+WEATHER_TOAST_STORM,"Гроза! Урожай растёт быстрее, а рыба клюёт чаще.",A storm! Crops grow faster and fish bite sooner.
+WEATHER_TOAST_SNOW,Пошёл снег. Остров укрывается белым.,It's snowing. The island turns white.
+WEATHER_TOAST_FOG,Туман… ночные гости вышли и днём.,Fog… night visitors come out by day.
+WEATHER_TOAST_RAINBOW,Над островом радуга! Редкие окраски встречаются втрое чаще.,A rainbow over the island! Rare colourings are three times likelier.
+SEASON_SPRING,Весна,Spring
+SEASON_SUMMER,Лето,Summer
+SEASON_AUTUMN,Осень,Autumn
+SEASON_WINTER,Зима,Winter
+ACH_RAINBOW_1,Под радугой,Under the Rainbow
+ACH_RAINBOW_1_DESC,Увидеть радугу после дождя,See a rainbow after the rain
+ACH_STORM_3,Гроза нипочём,Storm Chaser
+ACH_STORM_3_DESC,Пережить 3 грозы,Weather 3 storms
+ACH_SNOW_1,Первый снег,First Snow
+ACH_SNOW_1_DESC,Встретить снег на острове,See snow on your island

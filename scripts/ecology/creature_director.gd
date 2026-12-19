@@ -43,6 +43,10 @@ var def_lookup: Callable
 ## Where creature nodes go (the y-sorted entities node).
 var parent: Node2D
 var night := false: set = set_night
+## Rain brings out snails and frogs; fog lets night animals out by day;
+## a rainbow makes rare colourings likelier.
+var weather: Weather
+const RAIN_LOVERS: Array[StringName] = [&"snail", &"frog", &"duck", &"turtle"]
 
 var _species: Array[CreatureData] = []
 var _habitats: Dictionary = {}      # species id -> Habitat
@@ -81,8 +85,13 @@ func refresh_land() -> void:
 
 func set_night(value: bool) -> void:
 	night = value
+	refresh_activity()
+
+
+## Wakes or rests every animal for the current time of day and weather.
+func refresh_activity() -> void:
 	for c in creatures():
-		c.resting = not c.data.is_active(night)
+		c.resting = not active_now(c.data)
 
 
 func _process(delta: float) -> void:
@@ -251,6 +260,8 @@ func roll_rare(s: CreatureData, lured: bool) -> bool:
 	if s.rare_texture == null:
 		return false
 	var chance := s.rare_chance * (CreatureData.LURE_RARE_MULTIPLIER if lured else 1.0)
+	if weather and weather.has_rainbow():
+		chance *= Weather.RAINBOW_RARE
 	return _rng.randf() < chance
 
 
@@ -259,7 +270,7 @@ func _maybe_spawn(s: CreatureData) -> void:
 	# A full island still lets in a species it doesn't have yet: the cap keeps
 	# the crowd down, it must never block a discovery.
 	var full := creatures().size() >= MAX_CREATURES and count_of(s.id) > 0
-	if h == null or h.is_empty() or not s.is_active(night) or full:
+	if h == null or h.is_empty() or not active_now(s) or full:
 		_spawn_at[s.id] = -1.0
 		return
 	var zone := _zone_needing(s, h)
@@ -277,6 +288,13 @@ func _maybe_spawn(s: CreatureData) -> void:
 	spawn(s, Vector2(tile * IslandRenderer.TILE) + Vector2(8, 12), false, roll_rare(s, false))
 
 
+## Whether [param s] may come out now (fog lets night animals out by day).
+func active_now(s: CreatureData) -> bool:
+	if s.is_active(night):
+		return true
+	return weather != null and weather.kind == Weather.Kind.FOG and s.activity == CreatureData.Activity.NIGHT
+
+
 ## A zone that has fewer animals than it attracts naturally, or -1.
 func _zone_needing(s: CreatureData, h: Habitat) -> int:
 	var counts: Dictionary = {}
@@ -286,7 +304,8 @@ func _zone_needing(s: CreatureData, h: Habitat) -> int:
 			counts[z] = int(counts.get(z, 0)) + 1
 	for z in h.zones.size():
 		var housed := 1 if _zone_has_home(s, h.zones[z]) else 0
-		var want := mini(s.natural_per_zone + housed, zone_capacity(s, h, z))
+		var wet := 1 if weather and weather.is_wet() and RAIN_LOVERS.has(s.id) else 0
+		var want := mini(s.natural_per_zone + housed + wet, zone_capacity(s, h, z))
 		if int(counts.get(z, 0)) < want:
 			return z
 	return -1
@@ -344,7 +363,7 @@ func spawn(s: CreatureData, at: Vector2, quiet: bool = false, rare: bool = false
 	c.player = player
 	c.pick_target = _target_picker(c)
 	c.pick_roost = _roost_picker(c)
-	c.resting = not s.is_active(night)
+	c.resting = not active_now(s)
 	parent.add_child(c)
 	if not quiet and not GameSession.is_discovered(s.id):
 		GameSession.discover(s.id)

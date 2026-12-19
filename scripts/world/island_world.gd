@@ -56,6 +56,10 @@ var _treasure := TreasureHunt.new()
 var _gifts := HomeGifts.new()
 var _fx := WorldFx.new()
 var _life := IslandLife.new()
+var weather := Weather.new()
+var _weather_view := WeatherView.new()
+## Crops grow on this clock: it runs faster in rain.
+var _grow_time := 0.0
 var _archipelago: Dictionary = {}
 var _sea := ArchipelagoWindow.new()
 var _fishing := FishingController.new()
@@ -99,6 +103,8 @@ func _ready() -> void:
 	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new,
 		IslandSave.dict_of(data, "traders"))
 	_treasure.load_dict(IslandSave.dict_of(data, "treasure"))
+	weather.load_dict(IslandSave.dict_of(data, "weather"))
+	_weather_view._reset_drops()
 	_gifts.load_array(IslandSave.array_of(data, "home_gifts"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
@@ -155,7 +161,8 @@ func _load_game(data: Dictionary) -> void:
 	GameSession.load_dict(IslandSave.dict_of(data, "session"))
 	if data.has("island_meta"):
 		GameSession.apply_island_meta(IslandSave.dict_of(data, "island_meta"))
-	_harvest.tracker.load_dict(IslandSave.dict_of(data, "harvest"), _playtime)
+	_grow_time = _playtime
+	_harvest.tracker.load_dict(IslandSave.dict_of(data, "harvest"), _grow_time)
 
 
 ## A brand-new island of the archipelago: fresh land, the shared session.
@@ -200,7 +207,8 @@ func archipelago() -> Dictionary:
 func collect_save_data() -> Dictionary:
 	return IslandSave.collect(state, terrain, objects, _player, _day_night, _playtime, {
 		"session": GameSession.to_dict(),
-		"harvest": _harvest.tracker.to_dict(_playtime),
+		"harvest": _harvest.tracker.to_dict(_grow_time),
+		"weather": weather.to_dict(),
 		"creatures": _director.to_array(),
 		"lures": _lures.to_array(),
 		"traders": _traders.to_dict(),
@@ -456,6 +464,10 @@ func play_clock() -> float:
 	return _playtime
 
 
+func grow_clock() -> float:
+	return _grow_time
+
+
 ## [param wanted] if the player may stand there, else the nearest walkable
 ## tile centre (spiral search), else the island centre.
 func _safe_spawn(wanted: Vector2) -> Vector2:
@@ -477,6 +489,8 @@ func _safe_spawn(wanted: Vector2) -> Vector2:
 func _process(delta: float) -> void:
 	_time += delta
 	_playtime += delta
+	_grow_time += delta * (Weather.RAIN_GROWTH if weather.is_wet() else 1.0)
+	weather.step(delta, not _day_night.is_night())
 	for i in _float_rocks.get_child_count():
 		var rock := _float_rocks.get_child(i) as Sprite2D
 		rock.position = _rock_base[i] + Vector2(0, roundf(sin(_time * 0.9 + _rock_phases[i]) * 2.0))
@@ -526,7 +540,7 @@ func _setup_building() -> void:
 	_placement.history.wallet = wallet
 	_placement.history.bag = func() -> Inventory: return GameSession.inventory
 	_placement.confirm_requested.connect(_on_confirm_requested)
-	_harvest.setup(objects, _objects_view, _player, play_clock)
+	_harvest.setup(objects, _objects_view, _player, grow_clock)
 	_harvest.prompt_changed.connect(_on_prompt_changed.bind(&"harvest"))
 	_placement.message.connect(_toast.show_message)
 	_placement.hint_changed.connect(_on_hint_changed)
@@ -767,6 +781,32 @@ func _setup_life() -> void:
 	_life.walkable = func(cell: Vector2i) -> bool:
 		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
 	_entities.get_parent().add_child(_life)
+	_weather_view.name = &"Weather"
+	_weather_view.weather = weather
+	_weather_view.day_night = _day_night
+	_entities.get_parent().add_child(_weather_view)
+	_director.weather = weather
+	_fishing.weather = weather
+	_clock.weather = weather
+	weather.changed.connect(_on_weather_changed)
+	weather.rainbow_started.connect(_on_rainbow)
+
+
+func _on_weather_changed(kind: Weather.Kind) -> void:
+	_director.mark_dirty()
+	_director.refresh_activity()
+	var key := [&"", &"WEATHER_TOAST_RAIN", &"WEATHER_TOAST_STORM", &"WEATHER_TOAST_SNOW", &"WEATHER_TOAST_FOG"][kind] as StringName
+	if key != &"":
+		_toast.show_message(tr(key))
+	var stat := [&"", &"rains", &"storms", &"snows", &"fogs"][kind] as StringName
+	if stat != &"":
+		GameSession.count(stat)
+
+
+func _on_rainbow() -> void:
+	GameSession.count(&"rainbows")
+	_toast.show_message(tr(&"WEATHER_TOAST_RAINBOW"))
+	Audio.sfx(&"discover", 0.8, -6.0)
 
 
 func _setup_treasure() -> void:

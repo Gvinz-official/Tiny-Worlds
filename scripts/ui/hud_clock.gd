@@ -7,6 +7,7 @@ const ICON_MOON := preload("res://assets/sprites/ui/icon_moon.png")
 const REFRESH_SECONDS := 0.25
 
 var cycle: DayNightCycle
+var weather: Weather
 
 @onready var _icon: TextureRect = %Icon
 @onready var _label: Label = %Label
@@ -28,4 +29,8 @@ func _process(delta: float) -> void:
 	var text := "%s  %s" % [tr(&"HUD_DAY") % cycle.day, cycle.clock_text()]
 	if cycle.time_scale != 1.0:
 		text += "  ×%d" % roundi(cycle.time_scale)
+	if weather and weather.kind != Weather.Kind.CLEAR:
+		text += "  · " + tr(Weather.NAME_KEYS[weather.kind])
+	elif weather and weather.has_rainbow():
+		text += "  · " + tr(&"WEATHER_RAINBOW")
 	_label.text = text

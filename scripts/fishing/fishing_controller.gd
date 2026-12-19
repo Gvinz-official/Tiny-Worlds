@@ -23,6 +23,8 @@ const WAIT_MAX := 7.0
 const BITE_WINDOW := 0.9
 const BAR := Vector2(72, 9)
 
+## Fish bite sooner in the rain.
+var weather: Weather
 var terrain: TerrainLayer
 var eco: EcologyMap
 var player: Player
@@ -93,7 +95,7 @@ func _process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				state = State.WAIT
-				_timer = rng.randf_range(WAIT_MIN, WAIT_MAX)
+				_timer = rng.randf_range(WAIT_MIN, WAIT_MAX) * (0.6 if weather and weather.is_wet() else 1.0)
 				_ripple(_float_pos())
 				_set_prompt(tr(&"FISH_WAIT") % _key())
 		State.WAIT:
