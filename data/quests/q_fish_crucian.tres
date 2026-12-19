@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+kind = &"deliver"
+id = &"q_fish_crucian"
+target = &"fish_crucian"
+text_key = &"QUEST_DELIVER"
+amount_min = 2
+amount_max = 5
+amount_per_level = 1
+min_level = 2
+weight = 10
+leaves_per_unit = 0

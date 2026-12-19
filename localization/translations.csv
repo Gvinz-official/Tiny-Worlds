@@ -192,7 +192,7 @@ BAG_USE_HERE,Положить здесь,Put it here
 BAG_RELEASE_HERE,Выпустить здесь,Let out here
 BAG_NO_CREATURES,"Здесь ждут существа, у которых пропал дом. Пока никого нет.","Animals whose home disappeared wait here. Nobody yet."
 BAG_FULL,Сумка полна,The bag is full
-ALBUM_TITLE,Альбом · Существа,Album · Animals
+ALBUM_TITLE,Альбом,Album
 ALBUM_FOUND,Открыто: %d / %d,Found: %d / %d
 ALBUM_UNKNOWN,??? (ещё не встречен),??? (not met yet)
 ALBUM_HINT,Намёк: %s,Hint: %s
@@ -687,3 +687,49 @@ ACH_LEGENDARY_3_DESC,Встретить всех легендарных суще
 ACH_SECRET_STAR,Звёздная пыль на ладони,Stardust in hand
 ACH_SECRET_STAR_DESC,Найти осколок звезды,Find a star shard
 BAG_SORT,Сортировать,Sort
+ITEM_FISH_CRUCIAN,Карась,Crucian carp
+ITEM_FISH_CRUCIAN_DESC,Золотистый и неторопливый. Водится в любой луже.,Golden and unhurried. Lives in any puddle.
+FISH_HINT_FISH_CRUCIAN,Клюёт везде, даже в крошечном пруду.,Bites anywhere, even in a tiny pond.
+ITEM_DRIFTWOOD,Мокрая коряга,Soggy branch
+ITEM_DRIFTWOOD_DESC,Не рыба. Но тоже улов!,Not a fish. Still a catch!
+ITEM_FISH_PERCH,Окунь,Perch
+ITEM_FISH_PERCH_DESC,Полосатый задира с красными плавниками.,A striped bully with red fins.
+FISH_HINT_FISH_PERCH,Нужен пруд побольше — клеток на шесть.,Needs a bigger pond — about six tiles.
+ITEM_FISH_TROUT,Форель,Trout
+ITEM_FISH_TROUT_DESC,Любит прохладную воду и солнечные блики.,Loves cool water and sunny glints.
+FISH_HINT_FISH_TROUT,Большой пруд и ясный день.,A big pond on a bright day.
+ITEM_FISH_CATFISH,Сом,Catfish
+ITEM_FISH_CATFISH_DESC,Выплывает из глубины, когда стемнеет.,Rises from the deep once it's dark.
+FISH_HINT_FISH_CATFISH,Выходит только ночью, в пруду побольше.,Only comes out at night, in a roomier pond.
+ITEM_FISH_KOI,Карп кои,Koi
+ITEM_FISH_KOI_DESC,Живое украшение пруда. Говорят, приносит удачу.,A living pond ornament. Said to bring luck.
+FISH_HINT_FISH_KOI,Любит, когда у воды цветут цветы.,Loves flowers blooming by the water.
+ITEM_FISH_GLOW,Светорыбка,Glowfish
+ITEM_FISH_GLOW_DESC,Светится мягким голубым светом.,Glows a soft blue.
+FISH_HINT_FISH_GLOW,Ночью плывёт на свет фонаря у воды.,At night it swims towards a lantern by the water.
+ITEM_FISH_GOLDEN,Золотая рыбка,Golden fish
+ITEM_FISH_GOLDEN_DESC,Редкая, как исполненное желание.,As rare as a wish come true.
+FISH_HINT_FISH_GOLDEN,Большой пруд, а в нём — кувшинки.,A big pond with water lilies in it.
+FISH_PROMPT,[%s] Рыбачить,[%s] Fish
+FISH_WAIT,Ждём поклёвку… [%s] — смотать,Waiting for a bite… [%s] reel in
+FISH_BITE,Клюёт! Жми [%s]!,A bite! Press [%s]!
+FISH_REEL,Подсекай в зелёной зоне: [%s],Hook it in the green zone: [%s]
+FISH_ESCAPED,Сорвалась… Ничего, ещё клюнет!,It got away… It'll bite again!
+FISH_TOO_EARLY,Рано! Поплавок даже не дрогнул.,Too early! The float didn't even twitch.
+FISH_CAUGHT,Поймана: %s!,Caught: %s!
+FISH_PERFECT,Идеально! +1 в подарок,Perfect! One more as a bonus
+FISH_NEW,Новая рыба в альбоме: %s!,New fish in the album: %s!
+FISH_TRIES,Ещё попытка: %d,Tries left: %d
+ALBUM_TAB_FISH,Рыбы,Fish
+ALBUM_TAB_CREATURES,Существа,Creatures
+ALBUM_FISH_CAUGHT,Поймано: %d,Caught: %d
+ALBUM_FISH_UNKNOWN,Ещё не поймана,Not caught yet
+QUEST_FISH,Поймай рыбу: %d,Catch fish: %d
+ACH_FISH_1,Первый улов,First catch
+ACH_FISH_1_DESC,Поймать рыбу,Catch a fish
+ACH_FISH_25,Терпеливый рыбак,Patient angler
+ACH_FISH_25_DESC,Поймать %d рыб,Catch %d fish
+ACH_FISH_KINDS_7,Знаток прудов,Pond expert
+ACH_FISH_KINDS_7_DESC,Поймать %d разных рыб,Catch %d different fish
+ACH_FISH_PERFECT_10,Твёрдая рука,Steady hand
+ACH_FISH_PERFECT_10_DESC,Поймать %d рыб идеально,Make %d perfect catches

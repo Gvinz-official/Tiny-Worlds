@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievement_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fish_perfect_10"
+name_key = &"ACH_FISH_PERFECT_10"
+desc_key = &"ACH_FISH_PERFECT_10_DESC"
+stat = &"fish_perfect"
+goal = 10
+diamonds = 1
+stardust = 10
+secret = true
+order = 68

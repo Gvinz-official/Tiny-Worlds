@@ -309,6 +309,40 @@ def lure_star() -> Canvas:
     return c
 
 
+def fish(body: str, shade: str, belly: str, fin: str, spots: str | None = None,
+         glow: bool = False, long: bool = False) -> Canvas:
+    """A little fish swimming right: tail on the left, eye on the right."""
+    c = Canvas(12, 12)
+    rx = 4.6 if long else 3.8
+    c.ellipse(6.5, 6.5, rx, 2.6, shade)             # body, shaded underside
+    c.ellipse(6.5, 6.0, rx - 0.4, 2.0, body)
+    c.hline(5, 9, 8, belly)                          # pale belly
+    for y, (x0, x1) in zip(range(4, 10), [(1, 1), (1, 2), (2, 3), (2, 3), (1, 2), (1, 1)]):
+        c.hline(x0, x1, y, fin)                      # forked tail
+    c.hline(5, 7, 3, fin)                            # dorsal fin
+    c.set(6, 2, fin)
+    c.set(9, 5, "ui_dark")                           # eye
+    c.set(10, 6, shade)                              # mouth
+    if spots:
+        for x, y in ((5, 5), (7, 7), (8, 5)):
+            c.set(x, y, spots)
+    if glow:
+        c.set(5, 5, "white")
+        c.set(7, 6, "white")
+    return c
+
+
+def driftwood() -> Canvas:
+    c = Canvas(12, 12)
+    c.rect(1, 6, 10, 3, "dark_wood")
+    c.hline(2, 9, 6, "wood")
+    c.set(8, 5, "dark_wood")
+    c.set(9, 4, "dark_wood")
+    c.set(3, 9, "forest")
+    c.set(4, 9, "grass")
+    return c
+
+
 ITEMS = {
     "berries": berries, "acorn": acorn, "pinecone": pinecone, "petals": petals,
     "wood": wood, "stone": stone, "fiber": fiber, "old_coin": old_coin,
@@ -318,6 +352,14 @@ ITEMS = {
     "honey": honey, "glow_pollen": glow_pollen, "feather": feather, "shell": shell,
     "egg": egg, "star_shard": star_shard, "lure_seed": lure_seed, "lure_shell": lure_shell,
     "lure_moss": lure_moss, "lure_treat": lure_treat, "lure_star": lure_star,
+    "fish_crucian": lambda: fish("gold", "dark_wood", "cream", "wood"),
+    "fish_perch": lambda: fish("grass", "forest", "cream", "flower_red", spots="deep_green"),
+    "fish_trout": lambda: fish("stone", "stone_dark", "white", "stone_dark", spots="flower_pink", long=True),
+    "fish_catfish": lambda: fish("soil", "soil_dark", "sand", "soil_dark", long=True),
+    "fish_koi": lambda: fish("white", "stone", "white", "flower_red", spots="flower_red"),
+    "fish_glow": lambda: fish("light_water", "water", "white", "water", glow=True),
+    "fish_golden": lambda: fish("flower_yellow", "gold", "white", "gold", glow=True),
+    "driftwood": driftwood,
 }
 
 

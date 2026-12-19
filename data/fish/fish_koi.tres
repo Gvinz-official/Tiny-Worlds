@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fish_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item = &"fish_koi"
+min_pond = 6
+when = 0
+near_tag = &"flowers"
+near_amount = 1.5
+min_level = 4
+weight = 6
+difficulty = 0.65
+junk = false
+hint_key = &"FISH_HINT_FISH_KOI"

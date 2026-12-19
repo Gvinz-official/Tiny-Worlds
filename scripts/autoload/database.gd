@@ -11,6 +11,7 @@ const LEVELS_DIR := "res://data/levels"
 const QUESTS_DIR := "res://data/quests"
 const ACHIEVEMENTS_DIR := "res://data/achievements"
 const TRADERS_DIR := "res://data/traders"
+const FISH_DIR := "res://data/fish"
 ## Display order of the "Land" tab.
 const _BRUSH_ORDER: Array[StringName] = [&"water", &"pond_2", &"pond_3", &"path_dirt", &"path_stone", &"path_wood", &"sand", &"eraser"]
 
@@ -25,6 +26,7 @@ var _levels: Array[LevelData] = []        # sorted by level, index = level - 1
 var _quests: Array[QuestData] = []
 var _achievements: Array[AchievementData] = []   # sorted by order
 var _traders: Array[TraderData] = []
+var _fish: Array[FishData] = []          # album order: by sell price
 
 
 func _ready() -> void:
@@ -43,6 +45,13 @@ func reload() -> void:
 	_quests.clear()
 	_achievements.clear()
 	_traders.clear()
+	_fish.clear()
+	for path in _resource_paths(FISH_DIR):
+		var f := load(path) as FishData
+		if f == null or not f.validate().is_empty():
+			push_error("Database: %s is not a valid FishData" % path)
+			continue
+		_fish.append(f)
 	for path in _resource_paths(TRADERS_DIR):
 		var t := load(path) as TraderData
 		if t == null or not t.validate().is_empty():
@@ -144,6 +153,23 @@ func all_items() -> Array[ItemData]:
 	for i: ItemData in _items.values():
 		result.append(i)
 	return result
+
+
+## Every kind of catch, cheapest first (the album's order).
+func all_fish() -> Array[FishData]:
+	var out := _fish.duplicate()
+	out.sort_custom(func(a: FishData, b: FishData) -> bool:
+		var pa := item(a.item).sell_price if item(a.item) else 0
+		var pb := item(b.item).sell_price if item(b.item) else 0
+		return pa < pb if pa != pb else String(a.item) < String(b.item))
+	return out
+
+
+func fish(item_id: StringName) -> FishData:
+	for f in _fish:
+		if f.item == item_id:
+			return f
+	return null
 
 
 ## Island levels in order (index 0 = level 1).

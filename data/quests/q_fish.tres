@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+kind = &"stat"
+id = &"q_fish"
+target = &"fish"
+text_key = &"QUEST_FISH"
+amount_min = 3
+amount_max = 6
+amount_per_level = 1
+min_level = 2
+weight = 9
+leaves_per_unit = 16

@@ -64,6 +64,8 @@ var traders_met: Dictionary = {}
 var island_name := ""
 ## The spirit's first lessons. Old saves (made before it existed) skip it.
 var tutorial := Tutorial.new()
+## Fish caught so far: item id -> how many (the album's Fish page).
+var fish_caught: Dictionary = {}
 
 
 func _ready() -> void:
@@ -95,6 +97,7 @@ func new_game() -> void:
 	harmony_parts = {}
 	stats = {}
 	traders_met = {}
+	fish_caught = {}
 	island_name = ""
 	tutorial = Tutorial.new()
 	achievements.earned.clear()
@@ -160,6 +163,13 @@ func load_dict(data: Dictionary) -> void:
 		for id: Variant in met:
 			if id is String and Database.trader(StringName(id)) != null:
 				traders_met[StringName(id)] = true
+	fish_caught = {}
+	var fc: Variant = data.get("fish_caught", {})
+	if fc is Dictionary:
+		for id: Variant in fc:
+			var v: Variant = fc[id]
+			if id is String and (v is int or v is float) and Database.fish(StringName(id)) != null:
+				fish_caught[StringName(id)] = clampi(int(v), 0, 1000000)
 	achievements.load_array(data.get("achievements", []))
 	_set_state(Wallet.from_dict(w if w is Dictionary else {}),
 		Inventory.from_dict(inv if inv is Dictionary else {}, Database.item))
@@ -189,7 +199,29 @@ func to_dict() -> Dictionary:
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
 		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
-		"island_name": island_name, "tutorial": tutorial.to_dict()}
+		"island_name": island_name, "tutorial": tutorial.to_dict(), "fish_caught": _fish_out()}
+
+
+func _fish_out() -> Dictionary:
+	var out := {}
+	for id: StringName in fish_caught:
+		out[String(id)] = fish_caught[id]
+	return out
+
+
+## Notes a catch for the album. Returns true the first time this kind is
+## landed. Junk (a soggy branch) counts as a catch but has no album entry.
+func record_catch(item_id: StringName) -> bool:
+	count(&"fish")
+	var f := Database.fish(item_id)
+	if f == null or f.junk:
+		return false
+	var first := not fish_caught.has(item_id)
+	fish_caught[item_id] = int(fish_caught.get(item_id, 0)) + 1
+	if first:
+		collection_changed.emit()
+		check_achievements()
+	return first
 
 
 func _stats_out() -> Dictionary:
@@ -222,6 +254,8 @@ func stat(key: StringName) -> int:
 			return island_level
 		&"traders":
 			return traders_met.size()
+		&"fish_kinds":
+			return fish_caught.size()
 		&"legendaries":
 			var n := 0
 			for id: StringName in discovered:

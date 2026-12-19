@@ -51,7 +51,8 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
-var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": ""}
+var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"fish": ""}
+var _fishing := FishingController.new()
 var _playtime := 0.0
 var _lures := LureKeeper.new()
 var _album := AlbumWindow.new()
@@ -155,6 +156,7 @@ func collect_save_data() -> Dictionary:
 func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, saved_traders: Dictionary) -> void:
 	eco = EcologyMap.new(Database.placeable)
 	eco.attach(objects, terrain)
+	_setup_fishing()
 	_director.walkable = is_walkable
 	_director.tile_free = func(cell: Vector2i) -> bool:
 		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
@@ -466,6 +468,7 @@ func set_mode(new_mode: Mode) -> void:
 	_placement.active = building
 	_clearer.active = not building
 	_harvest.active = not building
+	_fishing.active = not building
 	_goals.walking = not building
 	_traders.walking = not building
 	_catalog.visible = building
@@ -599,7 +602,7 @@ static func _hints_on() -> bool:
 func _on_prompt_changed(text: String, source: StringName) -> void:
 	_prompts[source] = text
 	text = ""
-	for key: StringName in [&"clear", &"harvest", &"trader", &"board"]:   # first one wins
+	for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"fish"]:   # first one wins
 		if not String(_prompts[key]).is_empty():
 			text = _prompts[key]
 			break
@@ -646,3 +649,28 @@ func _fade_in() -> void:
 	var tw := get_tree().create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_property(curtain, "color:a", 0.0, 0.6).set_delay(0.1)
 	tw.tween_callback(layer.queue_free)
+
+
+## Fishing at any water: E when facing a pond (see FishingController).
+func _setup_fishing() -> void:
+	_fishing.name = &"Fishing"
+	_clearer.get_parent().add_child(_fishing)
+	_fishing.setup(terrain, eco, _player)
+	_fishing.fish = Database.all_fish()
+	_fishing.is_night = _day_night.is_night
+	_fishing.level = func() -> int: return GameSession.island_level
+	# Other walk actions near the water keep the E key.
+	_fishing.blocked = func() -> bool:
+		for key: StringName in [&"clear", &"harvest", &"trader", &"board"]:
+			if not String(_prompts[key]).is_empty():
+				return true
+		return false
+	_fishing.prompt_changed.connect(_on_prompt_changed.bind(&"fish"))
+	_fishing.message.connect(_toast.show_message)
+	_fishing.caught.connect(func(id: StringName, first: bool, perfect: bool) -> void:
+		var item := Database.item(id)
+		var name := tr(item.name_key) if item else String(id)
+		var text := tr(&"FISH_NEW") % name if first else tr(&"FISH_CAUGHT") % name
+		if perfect:
+			text += " " + tr(&"FISH_PERFECT")
+		_toast.show_message(text))

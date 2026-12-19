@@ -4,8 +4,9 @@ extends CanvasLayer
 ## silhouette and a riddle-like hint; a bulb (diamonds) reveals the exact
 ## conditions. Discovered ones show the full recipe, the rare colouring (once
 ## met), how many live on the island or wait in the bag, and sell their lure.
-## Built in code; pauses the island while open. Other album tabs (plants,
-## biomes, traders, achievements) come with their milestones.
+## A second tab lists the fish from the ponds: silhouettes and a hint until
+## caught, then the description and how many were landed.
+## Built in code; pauses the island while open.
 
 const COLUMNS := 4
 const CELL := Vector2(44, 40)
@@ -29,6 +30,16 @@ var _bulb: Button
 var _buy: Button
 var _status: Label
 var _selected := 0
+var _tab := 0                       # 0 = animals, 1 = fish
+var _tab_buttons: Array[Button] = []
+var _creature_body: HBoxContainer
+var _fish_body: HBoxContainer
+var _fish_cells: Array[Button] = []
+var _fish_pictures: Array[TextureRect] = []
+var _fish_name: Label
+var _fish_text: Label
+var _fish_count: Label
+var _fish_selected := 0
 
 
 func _ready() -> void:
@@ -95,6 +106,13 @@ func _build() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	for t in 2:
+		var tb := Button.new()
+		tb.toggle_mode = true
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.pressed.connect(_set_tab.bind(t))
+		header.add_child(tb)
+		_tab_buttons.append(tb)
 	_found_label = _label(&"")
 	header.add_child(_found_label)
 	var close_button := Button.new()
@@ -105,6 +123,7 @@ func _build() -> void:
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 8)
 	rows.add_child(body)
+	_creature_body = body
 	_grid = GridContainer.new()
 	_grid.columns = COLUMNS
 	_grid.add_theme_constant_override(&"h_separation", 2)
@@ -172,6 +191,7 @@ func _build() -> void:
 	card.add_child(_bulb)
 	_buy = _wide_button(_on_buy)
 	card.add_child(_buy)
+	_build_fish_page(rows)
 	_status = _label(&"")
 	rows.add_child(_status)
 
@@ -194,8 +214,93 @@ func _wide_button(on_press: Callable) -> Button:
 	return b
 
 
+func _set_tab(t: int) -> void:
+	_tab = t
+	_status.text = ""
+	_refresh()
+
+
+func select_fish(index: int) -> void:
+	_fish_selected = index
+	_refresh()
+
+
+func _build_fish_page(rows: VBoxContainer) -> void:
+	_fish_body = HBoxContainer.new()
+	_fish_body.add_theme_constant_override(&"separation", 8)
+	rows.add_child(_fish_body)
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override(&"h_separation", 2)
+	grid.add_theme_constant_override(&"v_separation", 2)
+	_fish_body.add_child(grid)
+	var all := Database.all_fish().filter(func(f: FishData) -> bool: return not f.junk)
+	for i in all.size():
+		var cell := Button.new()
+		cell.theme_type_variation = &"SlotButton"
+		cell.custom_minimum_size = CELL
+		cell.toggle_mode = true
+		cell.focus_mode = Control.FOCUS_NONE
+		cell.pressed.connect(select_fish.bind(i))
+		var picture := TextureRect.new()
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.position = (CELL - Vector2(28, 28)) * 0.5
+		picture.size = Vector2(28, 28)       # the 14 px icon at 2x
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(picture)
+		grid.add_child(cell)
+		_fish_cells.append(cell)
+		_fish_pictures.append(picture)
+	var card := VBoxContainer.new()
+	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
+	card.add_theme_constant_override(&"separation", 3)
+	_fish_body.add_child(card)
+	_fish_name = _label(&"")
+	card.add_child(_fish_name)
+	_fish_text = _label(&"")
+	card.add_child(_fish_text)
+	_fish_count = _label(&"")
+	card.add_child(_fish_count)
+
+
+func _refresh_fish() -> void:
+	var all := Database.all_fish().filter(func(f: FishData) -> bool: return not f.junk)
+	var caught := 0
+	for i in all.size():
+		var f: FishData = all[i]
+		var item := Database.item(f.item)
+		var n := int(GameSession.fish_caught.get(f.item, 0))
+		if n > 0:
+			caught += 1
+		_fish_pictures[i].texture = item.icon if item else null
+		_fish_pictures[i].self_modulate = Color.WHITE if n > 0 else SILHOUETTE
+		_fish_cells[i].button_pressed = i == _fish_selected
+		_fish_cells[i].tooltip_text = tr(item.name_key) if n > 0 and item else "???"
+	_found_label.text = tr(&"ALBUM_FOUND") % [caught, all.size()]
+	if all.is_empty():
+		return
+	var f: FishData = all[clampi(_fish_selected, 0, all.size() - 1)]
+	var item := Database.item(f.item)
+	var n := int(GameSession.fish_caught.get(f.item, 0))
+	_fish_name.text = tr(item.name_key) if n > 0 else tr(&"ALBUM_FISH_UNKNOWN")
+	_fish_name.add_theme_color_override(&"font_color", ItemData.rarity_color(item.rarity).darkened(0.2) if n > 0 else Palette.UI_DARK)
+	_fish_text.text = (tr(item.desc_key) + "\n") if n > 0 else ""
+	_fish_text.text += tr(&"ALBUM_HINT") % tr(f.hint_key)
+	_fish_count.text = tr(&"ALBUM_FISH_CAUGHT") % n if n > 0 else ""
+	_fish_count.visible = n > 0
+
+
 func _refresh() -> void:
 	if not is_node_ready():
+		return
+	for t in _tab_buttons.size():
+		_tab_buttons[t].text = tr([&"ALBUM_TAB_CREATURES", &"ALBUM_TAB_FISH"][t])
+		_tab_buttons[t].button_pressed = t == _tab
+	_creature_body.visible = _tab == 0
+	_fish_body.visible = _tab == 1
+	if _tab == 1:
+		_refresh_fish()
 		return
 	var species := Database.all_creatures()
 	var found := 0
