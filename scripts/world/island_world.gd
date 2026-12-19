@@ -51,7 +51,8 @@ var _rock_phases: PackedFloat32Array = []
 var _rock_base: PackedVector2Array = []
 var _time := 0.0
 var _prompt := ""
-var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"fish": ""}
+var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"treasure": "", &"fish": ""}
+var _treasure := TreasureHunt.new()
 var _fishing := FishingController.new()
 var _playtime := 0.0
 var _lures := LureKeeper.new()
@@ -85,6 +86,7 @@ func _ready() -> void:
 	_harvest.track_untracked()
 	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new,
 		IslandSave.dict_of(data, "traders"))
+	_treasure.load_dict(IslandSave.dict_of(data, "treasure"))
 	Events.rewards_dropped.connect(_on_rewards_dropped)
 	GameSession.rewards_granted.connect(_on_rewards_granted)
 	_camera.center_on(_player.position)
@@ -149,6 +151,7 @@ func collect_save_data() -> Dictionary:
 		"creatures": _director.to_array(),
 		"lures": _lures.to_array(),
 		"traders": _traders.to_dict(),
+		"treasure": _treasure.to_dict(),
 	})
 
 
@@ -157,6 +160,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	eco = EcologyMap.new(Database.placeable)
 	eco.attach(objects, terrain)
 	_setup_fishing()
+	_setup_treasure()
 	_director.walkable = is_walkable
 	_director.tile_free = func(cell: Vector2i) -> bool:
 		return is_walkable(Vector2(cell * IslandRenderer.TILE) + Vector2(8, 10))
@@ -469,6 +473,7 @@ func set_mode(new_mode: Mode) -> void:
 	_clearer.active = not building
 	_harvest.active = not building
 	_fishing.active = not building
+	_treasure.active = not building
 	_goals.walking = not building
 	_traders.walking = not building
 	_catalog.visible = building
@@ -602,7 +607,7 @@ static func _hints_on() -> bool:
 func _on_prompt_changed(text: String, source: StringName) -> void:
 	_prompts[source] = text
 	text = ""
-	for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"fish"]:   # first one wins
+	for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure", &"fish"]:   # first one wins
 		if not String(_prompts[key]).is_empty():
 			text = _prompts[key]
 			break
@@ -661,7 +666,7 @@ func _setup_fishing() -> void:
 	_fishing.level = func() -> int: return GameSession.island_level
 	# Other walk actions near the water keep the E key.
 	_fishing.blocked = func() -> bool:
-		for key: StringName in [&"clear", &"harvest", &"trader", &"board"]:
+		for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure"]:
 			if not String(_prompts[key]).is_empty():
 				return true
 		return false
@@ -674,3 +679,23 @@ func _setup_fishing() -> void:
 		if perfect:
 			text += " " + tr(&"FISH_PERFECT")
 		_toast.show_message(text))
+
+
+## Message bottles and buried chests (see TreasureHunt).
+func _setup_treasure() -> void:
+	_treasure.name = &"Treasure"
+	_treasure.state = state
+	_treasure.objects = objects
+	_treasure.terrain = terrain
+	_treasure.player = _player
+	_treasure.parent = _entities
+	_treasure.walkable = is_walkable
+	_treasure.level = func() -> int: return GameSession.island_level
+	_treasure.blocked = func() -> bool:
+		for key: StringName in [&"clear", &"harvest", &"trader", &"board"]:
+			if not String(_prompts[key]).is_empty():
+				return true
+		return false
+	_clearer.get_parent().add_child(_treasure)
+	_treasure.prompt_changed.connect(_on_prompt_changed.bind(&"treasure"))
+	_treasure.message.connect(_toast.show_message)

@@ -733,3 +733,12 @@ ACH_FISH_KINDS_7,Знаток прудов,Pond expert
 ACH_FISH_KINDS_7_DESC,Поймать %d разных рыб,Catch %d different fish
 ACH_FISH_PERFECT_10,Твёрдая рука,Steady hand
 ACH_FISH_PERFECT_10_DESC,Поймать %d рыб идеально,Make %d perfect catches
+TREASURE_BOTTLE_PROMPT,[%s] Открыть бутылку,[%s] Open the bottle
+TREASURE_DIG_PROMPT,[%s] Копать (держать),[%s] Dig (hold)
+TREASURE_BOTTLE_ARRIVED,К берегу прибило бутылку с письмом!,A message in a bottle washed ashore!
+TREASURE_MAP,В бутылке карта! Ищи крестик на острове.,A map in the bottle! Look for the X on the island.
+TREASURE_FOUND,Клад найден!,Treasure found!
+ACH_TREASURE_1,Пиратская удача,Pirate Luck
+ACH_TREASURE_1_DESC,Выкопать первый клад,Dig up your first treasure
+ACH_TREASURE_10,Охотник за кладами,Treasure Hunter
+ACH_TREASURE_10_DESC,Выкопать 10 кладов,Dig up 10 treasures

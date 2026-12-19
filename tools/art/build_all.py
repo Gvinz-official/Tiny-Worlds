@@ -14,11 +14,12 @@ import gen_palette_gd
 import gen_sky
 import gen_spirit
 import gen_traders
+import gen_treasure
 import gen_ui
 import normals
 import window_glow
 
-GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_objects2, gen_obstacles, gen_object_icons, gen_icons, gen_items, gen_creatures, gen_creatures2, gen_traders, gen_spirit, gen_ui]
+GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_character, gen_objects, gen_objects2, gen_obstacles, gen_object_icons, gen_icons, gen_items, gen_creatures, gen_creatures2, gen_traders, gen_treasure, gen_spirit, gen_ui]
 
 
 def main() -> None:

@@ -23,9 +23,9 @@ static func spawn(parent: Node, rewards: Array, at: Vector2) -> void:
 	var scene := load(SCENE_PATH) as PackedScene
 	for i in rewards.size():
 		var popup: DropPopup = scene.instantiate()
-		popup.position = at + Vector2(0, -6 - i * 9)
+		popup.position = at + Vector2(0, -6 - i * 11)
 		parent.add_child(popup)
-		popup.show_reward(rewards[i]["reward"], rewards[i]["amount"], i * 0.15)
+		popup.show_reward(rewards[i]["reward"], rewards[i]["amount"], i * 0.06)
 
 
 static func icon_for(reward: StringName) -> Texture2D:

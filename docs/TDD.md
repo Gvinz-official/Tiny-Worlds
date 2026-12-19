@@ -329,6 +329,10 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - `FishingController` (узел сцены острова): состояния IDLE/CAST/WAIT/BITE/REEL, рисует удочку, леску, поплавок, круги и шкалу. Уступает клавишу E расчистке, сбору, торговцу и доске.
 - `GameSession.fish_caught` (сохраняется), `record_catch()`; статистики `fish`, `fish_kinds`, `fish_perfect`.
 
+## 8.9. Клады
+- `TreasureLoot.roll(rng, level)` — чистая функция добычи сундука.
+- `TreasureHunt` (узел сцены острова): таймер бутылки, выбор клетки у края (`edge_cells`) и клетки крестика (`free_cells`: суша, без воды и объектов, проходимо, не у игрока), удержание E для раскопки, спрайты в слое `Entities` (крестик с `z_index = -1`, под ногами). Сохраняется как `"treasure"`: бутылка, крестик, таймер. Статистика `treasures`.
+
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
 как ключи вида `ITEM_OAK_NAME`. Шрифт пиксельный с кириллицей (лицензия OFL/CC0).
