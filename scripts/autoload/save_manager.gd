@@ -128,6 +128,22 @@ func save_now() -> Error:
 	return err
 
 
+## Saves [param data] as the current slot and makes it the data the island
+## scene starts with next (travelling between islands of the archipelago).
+func save_and_reload(data: Dictionary, world_scene: String) -> Error:
+	var err := OK
+	if current_slot != 0:
+		err = SaveFile.write(slot_dir(current_slot), data)
+		if err != OK:
+			save_failed.emit(current_slot, err)
+			return err
+	_pending = data
+	provider = Callable()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(world_scene)
+	return err
+
+
 func delete_slot(slot: int) -> void:
 	SaveFile.delete(slot_dir(slot))
 	if slot == current_slot:

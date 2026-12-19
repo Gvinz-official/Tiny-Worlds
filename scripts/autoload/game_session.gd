@@ -43,6 +43,11 @@ var revealed: Dictionary = {}
 var boxed: Dictionary = {}
 ## Island level reached (never goes down).
 var island_level := 1
+## Highest level any island of the archipelago has reached: what is open in
+## the catalog, which tools and animals there are (shared by all islands).
+var best_level := 1
+## Islands of the archipelago that reached the top level: +10% income each.
+var archipelago_stars := 0
 ## Free plot unlocks earned with levels and not used yet.
 var plot_tokens := 0
 ## Plots bought for leaves (raises the next price).
@@ -93,6 +98,8 @@ func new_game() -> void:
 	revealed = {}
 	boxed = {}
 	island_level = 1
+	best_level = 1
+	archipelago_stars = 0
 	plot_tokens = 0
 	plots_bought = 0
 	harmony = 0
@@ -116,6 +123,7 @@ func load_dict(data: Dictionary) -> void:
 	discovered = {}
 	friendship = {}
 	island_level = clampi(_int_of(data.get("level"), 1), 1, maxi(1, Database.max_level()))
+	best_level = clampi(_int_of(data.get("best_level"), island_level), island_level, maxi(1, Database.max_level()))
 	plot_tokens = clampi(_int_of(data.get("plot_tokens"), 0), 0, 99)
 	plots_bought = clampi(_int_of(data.get("plots_bought"), 0), 0, 99)
 	harmony = 0
@@ -197,7 +205,7 @@ func to_dict() -> Dictionary:
 		bx[String(id)] = (boxed[id] as Array).duplicate()
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
 		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
-		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level,
+		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level,
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
 		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
@@ -258,6 +266,8 @@ func stat(key: StringName) -> int:
 			return traders_met.size()
 		&"fish_kinds":
 			return fish_caught.size()
+		&"stars":
+			return archipelago_stars
 		&"legendaries":
 			var n := 0
 			for id: StringName in discovered:
@@ -329,7 +339,7 @@ func collect_offline(rng: RandomNumberGenerator) -> Dictionary:
 	offline_pending = 0.0
 	if secs <= 0.0:
 		return {}
-	var rate := Income.rate_per_hour(harmony, island_level)
+	var rate := Income.rate_per_hour(harmony, island_level) * income_bonus()
 	var rewards := Income.offline_rewards(secs, rate, rng, func(id: StringName) -> bool:
 		return id != &"berries" or island_level >= 2)
 	grant(rewards)
@@ -363,17 +373,46 @@ func next_level_harmony() -> int:
 	return next.harmony if next else -1
 
 
+## Level that opens catalog items, tools, animals and traders: the best
+## island of the archipelago (a new island keeps everything already found).
+func unlock_level() -> int:
+	return maxi(island_level, best_level)
+
+
+## Passive income multiplier from archipelago stars.
+func income_bonus() -> float:
+	return 1.0 + 0.1 * archipelago_stars
+
+
+## What belongs to this island alone (the rest of the session is shared).
+func island_meta() -> Dictionary:
+	return {"level": island_level, "plot_tokens": plot_tokens, "plots_bought": plots_bought,
+		"name": island_name}
+
+
+func apply_island_meta(meta: Dictionary) -> void:
+	island_level = clampi(_int_of(meta.get("level"), 1), 1, maxi(1, Database.max_level()))
+	best_level = maxi(best_level, island_level)
+	plot_tokens = clampi(_int_of(meta.get("plot_tokens"), 0), 0, 99)
+	plots_bought = clampi(_int_of(meta.get("plots_bought"), 0), 0, 99)
+	var n: Variant = meta.get("name")
+	island_name = n if n is String else ""
+	harmony = 0
+	harmony_parts = {}
+	progress_changed.emit()
+
+
 ## Whether a catalog object or brush (anything with unlock_level) is open.
 func is_unlocked(def: Resource) -> bool:
 	var need: Variant = def.get(&"unlock_level")
-	return need == null or int(need) <= island_level
+	return need == null or int(need) <= unlock_level()
 
 
 ## Tools come with levels (axe, pickaxe).
 func has_tool(tool: StringName) -> bool:
 	if tool == &"":
 		return true
-	return level_of_tool(tool) <= island_level
+	return level_of_tool(tool) <= unlock_level()
 
 
 ## Level that grants [param tool] (99 if none does).
@@ -397,6 +436,7 @@ func apply_harmony(value: int, parts: Dictionary = {}) -> Array[LevelData]:
 		grant(next.rewards())
 		reached.append(next)
 		next = Database.level(island_level + 1)
+	best_level = maxi(best_level, island_level)
 	for l in reached:
 		level_reached.emit(l)
 	progress_changed.emit()

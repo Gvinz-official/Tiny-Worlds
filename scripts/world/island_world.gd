@@ -54,6 +54,8 @@ var _prompt := ""
 var _prompts := {&"clear": "", &"harvest": "", &"trader": "", &"board": "", &"treasure": "", &"gift": "", &"fish": ""}
 var _treasure := TreasureHunt.new()
 var _gifts := HomeGifts.new()
+var _archipelago: Dictionary = {}
+var _sea := ArchipelagoWindow.new()
 var _fishing := FishingController.new()
 var _playtime := 0.0
 var _lures := LureKeeper.new()
@@ -73,17 +75,24 @@ func _ready() -> void:
 	var data := SaveManager.take_pending()
 	state = IslandSave.island_from(data)
 	var is_new := state == null
-	if is_new:
+	# A save with a session but no island: a new island of the archipelago.
+	var founding := is_new and data.has("session")
+	if is_new and not founding:
 		data = {}
+	if is_new:
 		state = IslandState.create_new(randi())
+	_archipelago = Archipelago.of(data)
 	_clock.cycle = _day_night
 	rebuild()
 	_setup_building()
 	_player.walkable = is_walkable
-	if is_new:
+	if founding:
+		_found_island(data)
+	elif is_new:
 		_start_new_game()
 	else:
 		_load_game(data)
+	_update_stars()
 	_harvest.track_untracked()
 	_setup_ecology(IslandSave.array_of(data, "creatures"), IslandSave.array_of(data, "lures"), is_new,
 		IslandSave.dict_of(data, "traders"))
@@ -142,7 +151,47 @@ func _load_game(data: Dictionary) -> void:
 	_day_night.set_time(int(IslandSave.number_of(t, "day", 1)), IslandSave.number_of(t, "seconds", 90.0))
 	_playtime = maxf(0.0, IslandSave.number_of(data, "playtime", 0.0))
 	GameSession.load_dict(IslandSave.dict_of(data, "session"))
+	if data.has("island_meta"):
+		GameSession.apply_island_meta(IslandSave.dict_of(data, "island_meta"))
 	_harvest.tracker.load_dict(IslandSave.dict_of(data, "harvest"), _playtime)
+
+
+## A brand-new island of the archipelago: fresh land, the shared session.
+func _found_island(data: Dictionary) -> void:
+	var p := IslandSave.dict_of(data, "player")
+	_player.set_appearance(CharacterAppearance.from_dict(IslandSave.dict_of(p, "appearance")))
+	_player.place_at(_land_center())
+	_populate_obstacles(state.unlocked_plots())
+	GameSession.load_dict(IslandSave.dict_of(data, "session"))
+	GameSession.apply_island_meta(IslandSave.dict_of(data, "island_meta"))
+	GameSession.count(&"islands_founded")
+
+
+func _update_stars() -> void:
+	GameSession.archipelago_stars = Archipelago.stars(_archipelago, GameSession.island_level, Database.max_level())
+	GameSession.check_achievements()
+
+
+## Sails to island [param index] of the archipelago (saves, then reloads).
+func travel_to(index: int) -> void:
+	var next := Archipelago.travel(collect_save_data(), index, GameSession.island_meta())
+	SaveManager.save_and_reload(next, scene_file_path)
+
+
+## Founds a new island for its price in leaves. False if not allowed.
+func found_island(island_name: String) -> bool:
+	var price := Archipelago.found_price(_archipelago)
+	if price < 0 or GameSession.best_level < Archipelago.FOUND_LEVEL:
+		return false
+	if not GameSession.wallet.spend({&"leaves": price}):
+		return false
+	var next := Archipelago.found(collect_save_data(), island_name, GameSession.island_meta())
+	SaveManager.save_and_reload(next, scene_file_path)
+	return true
+
+
+func archipelago() -> Dictionary:
+	return _archipelago
 
 
 ## Everything needed to restore this island (SaveManager.provider).
@@ -155,6 +204,7 @@ func collect_save_data() -> Dictionary:
 		"traders": _traders.to_dict(),
 		"treasure": _treasure.to_dict(),
 		"home_gifts": _gifts.to_array(),
+		"archipelago": _archipelago,
 	})
 
 
@@ -190,6 +240,7 @@ func _setup_ecology(saved_creatures: Array, saved_lures: Array, is_new: bool, sa
 	_setup_traders(saved_traders)
 	_setup_tutorial()
 	_setup_wardrobe()
+	_setup_archipelago()
 	_objects_view.set_night(_day_night.is_night())
 	_update_soundtrack()
 	Events.time_phase_changed.connect(func(_p: int) -> void:
@@ -279,6 +330,17 @@ func _setup_tutorial() -> void:
 
 
 ## Esc -> Wardrobe: change the look; hats from the bag.
+func _setup_archipelago() -> void:
+	_sea.name = &"Archipelago"
+	_sea.source = archipelago
+	add_child(_sea)
+	_sea.travel_requested.connect(travel_to)
+	_sea.found_requested.connect(func(n: String) -> void:
+		if not found_island(n):
+			_toast.show_message(tr(&"ARCH_CANT_FOUND")))
+	_pause_menu.archipelago_requested.connect(_sea.open)
+
+
 func _setup_wardrobe() -> void:
 	_wardrobe.name = &"Wardrobe"
 	_wardrobe.hat_allowed = GameSession.owns_hat
@@ -307,6 +369,7 @@ func _setup_traders(saved: Dictionary) -> void:
 
 
 func _on_level_reached(l: LevelData) -> void:
+	_update_stars()
 	_toast.show_message(tr(&"LEVEL_UP_TOAST") % l.level)
 	_level_up.show_level(l)
 	_clearer.refresh_prompt()

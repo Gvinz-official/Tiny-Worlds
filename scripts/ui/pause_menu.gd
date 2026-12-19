@@ -4,6 +4,7 @@ extends CanvasLayer
 ## quit the game. Pauses the world while open.
 
 signal wardrobe_requested()
+signal archipelago_requested()
 
 const TITLE_SCENE := "res://scenes/main/boot.tscn"
 
@@ -40,6 +41,13 @@ func _ready() -> void:
 		settings.open())
 	rows.add_child(settings_button)
 	rows.move_child(settings_button, wardrobe.get_index() + 1)
+	var sea := Button.new()
+	sea.text = &"PAUSE_ARCHIPELAGO"
+	sea.pressed.connect(func() -> void:
+		close()
+		archipelago_requested.emit())
+	rows.add_child(sea)
+	rows.move_child(sea, wardrobe.get_index())
 	add_child(settings)
 	settings.closed.connect(func() -> void:
 		visible = true

@@ -115,7 +115,7 @@ func _refresh_habitats() -> void:
 		return
 	_dirty = false
 	for s in _species:
-		if GameSession.island_level < s.min_level:
+		if GameSession.unlock_level() < s.min_level:
 			_habitats[s.id] = Habitat.new()       # not yet: the island is too young
 			continue
 		_habitats[s.id] = Habitat.find(s, eco, _land, _tile_rule(s))
@@ -210,8 +210,8 @@ func check_place(s: CreatureData, tile: Vector2i, extra: int = 0) -> Dictionary:
 ## (a too-young island shows as the tag "level").
 func missing_at(s: CreatureData, tile: Vector2i) -> Array:
 	var result: Array = []
-	if GameSession.island_level < s.min_level:
-		result.append({"tag": &"level", "have": float(GameSession.island_level), "need": float(s.min_level)})
+	if GameSession.unlock_level() < s.min_level:
+		result.append({"tag": &"level", "have": float(GameSession.unlock_level()), "need": float(s.min_level)})
 	for tag: Variant in s.requires:
 		var need := float(s.requires[tag])
 		var have := eco.value(StringName(tag), tile)

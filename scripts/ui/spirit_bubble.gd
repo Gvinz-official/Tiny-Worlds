@@ -143,6 +143,8 @@ func _on_skip() -> void:
 
 ## Fades the bubble out while a window (bag, album, pause...) is open.
 func _sync_cover() -> void:
+	if not is_inside_tree():
+		return               # the island is being swapped out
 	var covered := false
 	for w: Node in get_tree().get_nodes_in_group(&"ui_window"):
 		if UiFx.is_open(w):

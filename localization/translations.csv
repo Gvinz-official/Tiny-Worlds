@@ -766,3 +766,24 @@ CREATURE_HOUSED,Живёт в домике: продукция быстрее,Li
 CREATURE_HOME_WANTED,Был бы рад домику: %s,Would love a home: %s
 ACH_HOME_GIFTS_10,Добрые соседи,Good Neighbours
 ACH_HOME_GIFTS_10_DESC,Получить 10 подарков от жильцов домиков,Get 10 gifts from home residents
+PAUSE_ARCHIPELAGO,Архипелаг,Archipelago
+ARCH_TITLE,Архипелаг,Archipelago
+ARCH_INTRO,"Острова одного путешествия. Кошелёк, сумка, альбом и дружба общие, а уровень и постройки у каждого острова свои. Всё открытое уже доступно на новом острове.","Islands of one journey. Wallet, bag, album and friendships are shared; each island has its own level and buildings. Everything you have unlocked is open on a new island too."
+ARCH_ISLAND,%s · ур. %d,%s · lv. %d
+ARCH_UNNAMED,Остров %d,Island %d
+ARCH_HERE,Вы здесь,You are here
+ARCH_SAIL,Плыть,Sail
+ARCH_STARS,Звёзды архипелага: %d (+%d%% к доходу). Звезду даёт каждый остров 10-го уровня.,Archipelago stars: %d (+%d%% income). Every island at level 10 gives a star.
+ARCH_FOUND_LOCKED,"Новый остров можно основать, когда любой остров достигнет %d-го уровня.",You can found a new island once any island reaches level %d.
+ARCH_FOUND_PRICE,Основать новый остров: %d листочков.,Found a new island: %d leaves.
+ARCH_FULL,В архипелаге уже 5 островов.,The archipelago already has 5 islands.
+ARCH_NAME_HINT,Название нового острова…,New island's name…
+ARCH_FOUND,Основать остров,Found an island
+ARCH_CLOSE,Закрыть,Close
+ARCH_CANT_FOUND,Пока нельзя основать остров.,You can't found an island yet.
+ACH_ISLANDS_2,Мореплаватель,Seafarer
+ACH_ISLANDS_2_DESC,Основать второй остров,Found a second island
+ACH_ISLANDS_5,Свой архипелаг,An Archipelago of Your Own
+ACH_ISLANDS_5_DESC,Основать все 5 островов,Found all 5 islands
+ACH_STAR_2,Две звезды,Two Stars
+ACH_STAR_2_DESC,Довести 2 острова до 10-го уровня,Bring 2 islands to level 10

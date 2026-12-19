@@ -58,7 +58,7 @@ func eligible() -> Array[TraderData]:
 
 
 func conditions_met(t: TraderData) -> bool:
-	if GameSession.island_level < t.min_level:
+	if GameSession.unlock_level() < t.min_level:
 		return false
 	for k: Variant in t.requires:
 		var need: Variant = t.requires[k]

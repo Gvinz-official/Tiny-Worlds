@@ -105,7 +105,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _passive(delta: float) -> void:
-	_earned += Income.rate_per_hour(GameSession.harmony, GameSession.island_level) * delta / 3600.0
+	_earned += Income.rate_per_hour(GameSession.harmony, GameSession.island_level) * GameSession.income_bonus() * delta / 3600.0
 	_pay_left -= delta
 	if _pay_left > 0.0:
 		return

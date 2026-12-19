@@ -340,6 +340,13 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - `CreatureData.home` — id объекта-домика. `CreatureDirector`: `home_near`, `residents_of`, `zone_capacity` (+`HOME_EXTRA`), ускорение продукции `HOME_PRODUCT`.
 - `HomeGifts` (узел сцены острова): `roll_morning()` на смене фазы на утро, `take(uid)`, сохраняется как `"home_gifts"`.
 
+## 8.11. Архипелаг
+- Играемый остров лежит в корне сохранения, как раньше (старые сохранения — архипелаг из одного острова). Остальные — в `"archipelago": {"current", "islands": [{"meta", "data"}]}`.
+- `Archipelago` (`scripts/save/archipelago.gd`) — чистые функции над словарями: `of`, `travel`, `found`, `stars`, `found_price`, `summaries`. `ISLAND_KEYS` — ключи, принадлежащие острову, остальное (session) общее.
+- Переход: `IslandWorld.travel_to` / `found_island` собирают сохранение, перестраивают его через `Archipelago`, и `SaveManager.save_and_reload` пишет файл и перезагружает сцену острова.
+- Сохранение с `session`, но без `island` — новый остров: `_found_island` строит землю и препятствия, загружает общую сессию и `island_meta`.
+- `GameSession`: `best_level` (лучший уровень по архипелагу; по нему `unlock_level()` открывает каталог, инструменты, зверей, торговцев), `island_meta()` / `apply_island_meta()`, `archipelago_stars` и `income_bonus()`.
+
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
 как ключи вида `ITEM_OAK_NAME`. Шрифт пиксельный с кириллицей (лицензия OFL/CC0).

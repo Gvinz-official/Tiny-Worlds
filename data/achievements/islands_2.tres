@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievement_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"islands_2"
+name_key = &"ACH_ISLANDS_2"
+desc_key = &"ACH_ISLANDS_2_DESC"
+stat = &"islands_founded"
+goal = 1
+diamonds = 1
+stardust = 20
+secret = false
+order = 73
