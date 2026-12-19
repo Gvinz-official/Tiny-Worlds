@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xsc8qnqrgspt"
-path="res://.godot/imported/outfit_dress.png-a7f2a96189382aecfd204b821090ca53.ctex"
+uid="uid://bmwiyd7th0pei"
+path="res://.godot/imported/outfit_hoodie_f.png-3c8b05b0c3536b4d1402361e5e3210dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/outfit_dress.png"
-dest_files=["res://.godot/imported/outfit_dress.png-a7f2a96189382aecfd204b821090ca53.ctex"]
+source_file="res://assets/sprites/characters/outfit_hoodie_f.png"
+dest_files=["res://.godot/imported/outfit_hoodie_f.png-3c8b05b0c3536b4d1402361e5e3210dd.ctex"]
 
 [params]
 

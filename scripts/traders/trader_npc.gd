@@ -3,7 +3,7 @@ extends Node2D
 ## A visiting trader standing on the island: idle animation, a "!" bubble
 ## while there is something new to look at, a soft shadow.
 
-const FRAME := Vector2i(48, 64)
+const FRAME := Vector2i(48, 84)
 const FRAMES := 4
 const FPS := 3.0
 

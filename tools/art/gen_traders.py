@@ -6,15 +6,15 @@ clothes and props of its own, drawn in HD on top:
   gardener   straw sun hat, apron with a trowel, basket of flowers and veg
   fisher     yellow sou'wester, rain cape collar, fishing rod with a bobber
   collector  violet hooded cloak with gold trim, glowing lantern
-Output: assets/sprites/traders/<id>.png, 4 frames of 48x64 in a row
-(feet on row 62). Run gen_character.py first: the layers are read from disk.
+Output: assets/sprites/traders/<id>.png, 4 frames of 48x84 in a row
+(feet on row 82). Run gen_character.py first: the layers are read from disk.
 """
 from PIL import Image
 
 from canvas import Canvas, REPO_ROOT
 import palette
 from palette import PALETTE, RAMPS
-from hd_people_geom import FH as FRAME_H, FW as FRAME_W, arm_points, head_center, outline2, pose_for
+from hd_people_geom import CROTCH_Y, FH as FRAME_H, FW as FRAME_W, SHOULDER_Y, arm_points, head_center, outline2, pose_for
 from hd_people_hats import brim, dome, tone, RAMP
 
 FRAMES = 4
@@ -51,7 +51,7 @@ def _recolor(img: Image.Image, ramp: list) -> Image.Image:
 
 def _base(gender: str, hair: str, outfit: str, skin: str, hcol: str, ocol: str) -> Image.Image:
     layers = [(f"hair_{hair}_back.png", RAMPS["hair"][hcol]), (f"body_{gender}.png", RAMPS["skin"][skin]),
-              (f"outfit_{outfit}.png", RAMPS["outfit"][ocol]), (f"hair_{hair}_front.png", RAMPS["hair"][hcol])]
+              (f"outfit_{outfit}_{gender}.png", RAMPS["outfit"][ocol]), (f"hair_{hair}_front.png", RAMPS["hair"][hcol])]
     out = None
     for name, ramp in layers:
         im = _recolor(Image.open(SRC / name).convert("RGBA"), ramp)
@@ -61,8 +61,11 @@ def _base(gender: str, hair: str, outfit: str, skin: str, hcol: str, ocol: str) 
 
 # --- props (drawn per frame from the idle pose) -------------------------------------
 
+_GENDER = ["f"]     # body type of the trader being drawn
+
+
 def _hand(p, which: str) -> tuple[int, int]:
-    for w, _s, (hx, hy) in arm_points("down", p):
+    for w, _s, (hx, hy) in arm_points("down", p, _GENDER[0]):
         if w == which:
             return round(hx), round(hy)
     raise KeyError(which)
@@ -70,7 +73,7 @@ def _hand(p, which: str) -> tuple[int, int]:
 
 def tape(c: Canvas, p) -> None:
     """Measuring tape hung round the neck, ends dangling on the chest."""
-    top = 36 + p.bob
+    top = SHOULDER_Y + p.bob
     for side, x0 in ((-1, 20), (1, 27)):
         for i in range(10):
             x = x0 + (side * (i // 6))
@@ -118,8 +121,8 @@ def straw_hat(c: Canvas, p) -> None:
 
 
 def apron(c: Canvas, p) -> None:
-    top = 40 + p.bob
-    for y in range(top, 54 + p.bob):
+    top = SHOULDER_Y + 4 + p.bob
+    for y in range(top, CROTCH_Y + 8 + p.bob):
         half = 6 if y < top + 4 else 7 + (y - top - 4) // 4
         for x in range(24 - half, 24 + half):
             u = (x - (24 - half)) / (2 * half)
@@ -176,7 +179,7 @@ def rain_hat(c: Canvas, p) -> None:
 
 
 def rain_collar(c: Canvas, p) -> None:
-    top = 36 + p.bob
+    top = SHOULDER_Y + p.bob
     for y in range(top, top + 4):
         half = 9 + (y - top)
         for x in range(24 - half, 24 + half):
@@ -256,6 +259,7 @@ TRADERS = {
 
 def make(trader_id: str) -> Image.Image:
     look, props = TRADERS[trader_id]
+    _GENDER[0] = look[0]
     sheet = _base(*look)
     out = Image.new("RGBA", (FRAME_W * FRAMES, FRAME_H))
     for f in range(FRAMES):

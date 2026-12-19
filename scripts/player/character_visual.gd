@@ -11,13 +11,13 @@ const SHADER := preload("res://assets/shaders/palette_swap.gdshader")
 const SHADOW_TEXTURE := preload("res://assets/sprites/characters/shadow.png")
 
 ## Must match the generator's sheet layout.
-const FRAME_SIZE := Vector2i(48, 64)
+const FRAME_SIZE := Vector2i(48, 84)
 const COLUMNS := 6
 const DIR_ROWS := 3   # down, up, side
 const ANIM_INDEX := {&"idle": 0, &"walk": 1, &"run": 2, &"action": 3}
 const FRAME_COUNTS := {&"idle": 4, &"walk": 6, &"run": 6, &"action": 4}
 ## Feet point inside a frame (bottom edge of the shoes).
-const FEET := Vector2(24, 62)
+const FEET := Vector2(24, 82)
 
 var _hair_back: Sprite2D
 var _body: Sprite2D
@@ -39,13 +39,14 @@ func _ready() -> void:
 	_hair_front = _make_layer()
 	_hat = _make_layer()
 	SunShadow.attach(_body, self)
+	SunShadow.attach(_outfit, self)   # the legs and torso are on the outfit layer
 	_hat.material = null       # hats keep their own colours
 
 
 ## Loads the sheets and colours for [param appearance].
 func apply(appearance: CharacterAppearance) -> void:
 	_set_layer(_body, "body_%s.png" % appearance.gender, appearance.ramp("skin"))
-	_set_layer(_outfit, "outfit_%s.png" % appearance.outfit_style, appearance.ramp("outfit"))
+	_set_layer(_outfit, "outfit_%s_%s.png" % [appearance.outfit_style, appearance.gender], appearance.ramp("outfit"))
 	var hair := appearance.ramp("hair")
 	_set_layer(_hair_back, "hair_%s_back.png" % appearance.hair_style, hair)
 	_set_layer(_hair_front, "hair_%s_front.png" % appearance.hair_style, hair)

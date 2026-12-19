@@ -83,7 +83,7 @@ def masks_down(style: str, rx: float, lag: int):
                 elif 9.0 <= abs(fu) < 13.4 and 0 <= fv <= 14 - saw(fu, 2.5, 2):
                     front.add((u, v))
                 # long fall behind the shoulders
-                if abs(fu) < 13.5 - max(0, fv - 18) * 0.5 and 0 <= fv <= 23 + lag - saw(fu, 3, 2):
+                if abs(fu) < 13.5 - max(0, fv - 20) * 0.45 and 0 <= fv <= 28 + lag - saw(fu, 3, 2):
                     back.add((u, v))
             elif style == "ponytail":
                 fr = -3.0 - saw(fu, 4.5, 2.0, 0.5)
@@ -186,7 +186,7 @@ def masks_side(style: str, rx: float, lag: int):
                     front.add((u, v))
                 elif cap and not facing:
                     front.add((u, v))
-                if -2 <= fu <= 13.5 - max(0, fv - 16) * 0.3 + lag * 0.5 and 0 <= fv <= 23 + lag - saw(fu, 3, 2):
+                if -2 <= fu <= 13.5 - max(0, fv - 16) * 0.3 + lag * 0.5 and 0 <= fv <= 28 + lag - saw(fu, 3, 2):
                     back.add((u, v))
             elif style == "curly":
                 fr = -3.0 - (1.2 if math.cos(fu * 1.25) > 0.3 else 0)

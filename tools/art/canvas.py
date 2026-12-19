@@ -42,6 +42,10 @@ class Canvas:
             for xx in range(x, x + w):
                 self.set(xx, yy, color)
 
+    def vline(self, x: int, y0: int, y1: int, color: str) -> None:
+        for y in range(y0, y1 + 1):
+            self.set(x, y, color)
+
     def hline(self, x0: int, x1: int, y: int, color: str) -> None:
         for x in range(min(x0, x1), max(x0, x1) + 1):
             self.set(x, y, color)

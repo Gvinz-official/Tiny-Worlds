@@ -25,8 +25,9 @@ from __future__ import annotations
 
 from canvas import Canvas
 from hd_people_geom import (
-    FW, FH, FOOT_Y, HEAD_RY, Pose, arm_points, build_sheet, capsule_pixels, clear,
-    head_center, head_rx, in_ellipse, leg_points, outline2, sphere_light, torso_box,
+    ANKLE_Y, CROTCH_Y, FW, FH, FOOT_Y, HEAD_RY, SHOULDER_Y, WAIST_Y, Pose, arm_points, build_sheet,
+    capsule_pixels, clear, head_center, head_rx, in_ellipse, leg_points, leg_radius, outline2,
+    sphere_light, tapered_pixels, torso_rows,
 )
 from hd_people_hair import HAIR_STYLES, hair_layer
 from hd_people_hats import HATS, draw_hat
@@ -37,10 +38,10 @@ OUTFIT_STYLES = ["tunic", "dress", "overalls", "hoodie"]
 
 # --- body (skin layer) -------------------------------------------------------
 
-def hand_pixels(direction: str, p: Pose) -> dict[str, set]:
+def hand_pixels(direction: str, p: Pose, gender: str = "m") -> dict[str, set]:
     """Hand discs per arm id; the outfit cuts them out of the torso."""
     out = {}
-    for which, _shoulder, (hx, hy) in arm_points(direction, p):
+    for which, _shoulder, (hx, hy) in arm_points(direction, p, gender):
         px = set()
         for y in range(int(hy) - 4, int(hy) + 5):
             for x in range(int(hx) - 4, int(hx) + 5):
@@ -132,16 +133,20 @@ def draw_body(direction: str, p: Pose, female: bool) -> Canvas:
     c = Canvas(FW, FH)
     cx, cy = head_center(direction, p)
     rx = head_rx(direction)
-    hands = hand_pixels(direction, p)
-    arms = arm_points(direction, p)
+    hands = hand_pixels(direction, p, "f" if female else "m")
+    arms = arm_points(direction, p, "f" if female else "m")
     # Back hand under everything; the others are drawn after the head.
     for which, _s, (hx, hy) in arms:
         if which == "back":
             draw_hand(c, hands[which], hx, hy, back=True)
     # Neck (mostly under the collar, shaded by the chin).
-    nx0 = int(cx) - 3 if direction != "side" else int(cx) - 1
-    c.rect(nx0, int(cy) + 9, 6, 5, "key_3")
-    c.rect(nx0, int(cy + HEAD_RY) - 1, 6, 2, "key_4")
+    nw = 5 if female else 7
+    nx0 = int(cx) - nw // 2 if direction != "side" else int(cx) - 1
+    neck_end = SHOULDER_Y + p.bob + 2
+    c.rect(nx0, int(cy) + 9, nw, neck_end - int(cy) - 8, "key_3")
+    c.rect(nx0, int(cy + HEAD_RY) - 1, nw, 2, "key_4")
+    if direction == "down":
+        c.vline(nx0, int(cy) + 11, neck_end, "key_2")   # lit side of the neck
     # Ears (down: both, side: one, up: both from behind).
     if direction in ("down", "up"):
         ears = [(cx - rx + 0.3, cy + 2.5), (cx + rx - 0.3, cy + 2.5)]
@@ -184,77 +189,106 @@ PANTS = {  # (lit, base, shade) for the legs of each style
     "overalls": ("key_1", "key_2", "key_3"),
     "hoodie": ("key_2", "key_3", "key_4"),
 }
+SKIRT_END = 68          # dress hem row (just above the knee), before the bob
 
 
-def draw_leg(c: Canvas, hip, ankle, tones, back: bool) -> None:
+def draw_leg(c: Canvas, hip, ankle, tones, back: bool, gender: str) -> None:
     lit, base, shade = tones
     if back:
         lit, base = base, shade
-    for (x, y), (side, _t) in capsule_pixels(hip, ankle, 2.05).items():
-        c.set(x, y, lit if side < -0.35 else (shade if side > 0.45 else base))
+    pix = tapered_pixels(hip, ankle, lambda t: leg_radius(gender, t))
+    for (x, y), (side, t) in pix.items():
+        key = lit if side < -0.35 else (shade if side > 0.45 else base)
+        if 0.47 < t < 0.53 and side > -0.2 and not back:
+            key = shade                         # knee crease
+        c.set(x, y, key)
 
 
-def draw_shoe(c: Canvas, ax: float, sole: int, direction: str, style: str, back: bool) -> None:
+def draw_shoe(c: Canvas, ax: float, sole: int, direction: str, style: str, back: bool, gender: str) -> None:
     x = round(ax)
     body = "soil" if back else "dark_wood"
     hi = "dark_wood" if back else "hd_ppl_shoe_hi"
     if style == "dress":
         body = "soil_dark" if back else "soil"
         hi = "soil" if back else "dark_wood"
+    small = gender == "f"
     if direction == "side":
-        c.rect(x - 4, sole - 2, 7, 2, body)       # foot, toe pointing left
-        c.rect(x - 2, sole - 3, 5, 1, body)
+        length = 6 if small else 8
+        c.rect(x - 4, sole - 2, length, 2, body)       # foot, toe pointing left
+        c.rect(x - 2, sole - 3, length - 2, 1, body)
+        if not small:
+            c.rect(x - 1, sole - 4, 4, 1, body)        # boot cuff
         c.hline(x - 3, x - 1, sole - 2, hi)
-        c.hline(x - 4, x + 2, sole, "soil_dark")
+        c.hline(x - 4, x + length - 5, sole, "soil_dark")
         if style == "dress":
             c.hline(x - 2, x + 1, sole - 3, "soil_dark")    # strap
     else:
-        c.rect(x - 3, sole - 2, 6, 2, body)
-        c.rect(x - 2, sole - 3, 4, 1, body)
+        half = 3 if small else 4
+        c.rect(x - half, sole - 2, half * 2, 2, body)
+        c.rect(x - half + 1, sole - 3, half * 2 - 2, 1, body)
+        if not small:
+            c.rect(x - 2, sole - 4, 4, 1, body)
         if direction == "down":
-            c.hline(x - 2, x - 1, sole - 2, hi)
+            c.hline(x - half + 1, x - 1, sole - 2, hi)
             c.set(x - 1, sole - 3, hi)
             if style == "dress":
                 c.hline(x - 2, x + 1, sole - 3, "soil_dark")
-        c.hline(x - 3, x + 2, sole, "soil_dark")
+        c.hline(x - half, x + half - 1, sole, "soil_dark")
         if direction == "up":
-            c.hline(x - 3, x + 2, sole - 1, "soil_dark")
+            c.hline(x - half, x + half - 1, sole - 1, "soil_dark")
 
 
-def torso_pixels(direction: str, p: Pose, style: str) -> dict[tuple[int, int], str]:
-    """Shaded torso (cylinder lit from the left)."""
-    x0, x1, top, waist = torso_box(direction, p)
+def shade_key(u: float) -> str:
+    if u < 0.2:
+        return "key_1"
+    if u > 0.88:
+        return "key_4"
+    if u > 0.7:
+        return "key_3"
+    return "key_2"
+
+
+def torso_pixels(direction: str, p: Pose, gender: str, bottom: int) -> dict[tuple[int, int], str]:
+    """Shaded torso (cylinder lit from the left), shoulders down to `bottom`."""
+    rows = torso_rows(direction, p, gender)
+    top = min(rows)
     out = {}
-    w = x1 - x0
-    for y in range(top, waist + 1):
-        inset = 2 if y == top else (1 if y == top + 1 else 0)
+    for y, (x0, x1) in rows.items():
+        if y > bottom:
+            continue
+        if gender == "m":
+            inset = 1 if y == top else 0             # square shoulders
+        else:
+            inset = 2 if y == top else (1 if y == top + 1 else 0)
+        w = max(1, x1 - x0)
         for x in range(x0 + inset, x1 - inset + 1):
             u = (x - x0) / w
-            key = "key_2"
-            if u < 0.2:
-                key = "key_1"
-            elif u > 0.88:
-                key = "key_4"
-            elif u > 0.7:
-                key = "key_3"
+            key = shade_key(u)
             if y == top and u < 0.6:
                 key = "key_1"
             out[(x, y)] = key
-    # chin shadow on the chest
     if direction == "down":
-        for x in range(21, 27):
+        for x in range(21, 27):                 # chin shadow on the chest
             for y in (top, top + 1):
                 if (x, y) in out:
                     out[(x, y)] = "key_3"
+    if gender == "f" and direction != "up":
+        # soft shading under the bust and at the waist curve
+        by = top + 6
+        pts = [(18, by), (19, by + 1), (20, by + 1), (27, by + 1), (28, by + 1), (29, by)] if direction == "down" \
+            else [(min(x for x, yy in out if yy == by) + 1, by + 1), (min(x for x, yy in out if yy == by) + 2, by + 1)]
+        for q in pts:
+            if q in out and out[q] in ("key_1", "key_2"):
+                out[q] = "key_3"
     return out
 
 
-def sleeve(c: Canvas, shoulder, hand, style: str, back: bool) -> None:
+def sleeve(c: Canvas, shoulder, hand, style: str, back: bool, gender: str) -> None:
     sx, sy = shoulder
     hx, hy = hand
-    reach = 0.62 if style == "dress" else 0.78
+    reach = 0.38 if style == "dress" else 0.8
     end = (sx + (hx - sx) * reach, sy + (hy - sy) * reach)
-    radius = 2.6 if style == "dress" else 2.3
+    radius = (3.3 if style == "dress" else (2.7 if gender == "m" else 2.2))
     fixed = style == "overalls"
     for (x, y), (side, t) in capsule_pixels(shoulder, end, radius).items():
         if fixed:
@@ -267,203 +301,202 @@ def sleeve(c: Canvas, shoulder, hand, style: str, back: bool) -> None:
                 key = {"key_1": "key_2", "key_2": "key_3", "key_3": "key_4"}[key]
             if t > 0.9 and style in ("hoodie", "tunic"):
                 key = "key_3" if side < 0.3 else "key_4"     # cuff
+            if style == "dress" and t > 0.85:
+                key = "key_3"                                 # puff sleeve hem
         c.set(x, y, key)
 
 
-def outfit_details(c: Canvas, direction: str, p: Pose, style: str) -> None:
-    x0, x1, top, waist = torso_box(direction, p)
-    mid = (x0 + x1 + 1) // 2           # 24 when facing the viewer
+def flare(c: Canvas, rows: dict, y0: int, y1: int, grow_every: int, pleat_step: int, mid: int) -> None:
+    """A skirt / hem from row y0 to y1 that widens downwards, with pleats."""
+    x0, x1 = rows.get(y0, rows[max(rows)])
+    for y in range(y0, y1 + 1):
+        grow = (y - y0) // grow_every + 1
+        a, b = x0 - grow, x1 + grow
+        for x in range(a, b + 1):
+            c.set(x, y, shade_key((x - a) / max(1, b - a)))
+        if y > y0 + 1:
+            for k in range(x0 + 2, x1, pleat_step):
+                px = k + (k - mid) * (y - y0) // 14
+                c.set(px, y, "key_3")
+    for x in range(x0 - 12, x1 + 13):          # scalloped hem
+        if c.get_alpha(x, y1):
+            c.set(x, y1, "key_4" if x % 3 else "key_3")
+            if x % 3 == 1:
+                c.set(x, y1 + 1, "key_4")
+
+
+def outfit_details(c: Canvas, direction: str, p: Pose, style: str, gender: str) -> None:
+    rows = torso_rows(direction, p, gender)
+    top = SHOULDER_Y + p.bob
+    waist = WAIST_Y + p.bob
+    crotch = CROTCH_Y + p.bob
+    mid = 24 if direction != "side" else (rows[waist][0] + rows[waist][1] + 1) // 2
     down, up, side = direction == "down", direction == "up", direction == "side"
+    wx0, wx1 = rows[waist]
     if style == "tunic":
-        belt = waist - 5
-        c.hline(x0, x1, belt, "dark_wood")
-        c.hline(x0, x1, belt + 1, "soil")
+        flare(c, rows, crotch - 1, crotch + 4, 2, 4, mid)
+        c.hline(wx0, wx1, waist, "dark_wood")             # belt
+        c.hline(wx0, wx1, waist + 1, "soil")
         if down:
-            c.rect(mid - 2, belt, 3, 2, "gold")
-            c.set(mid - 1, belt, "flower_yellow")
-            for fx in (19, 23, 28):              # folds under the belt
-                c.set(fx, belt + 3, "key_3")
-                c.set(fx, belt + 4, "key_3")
-            # neckline trim
-            c.hline(21, 26, top, "key_3")
+            c.rect(mid - 2, waist, 3, 2, "gold")
+            c.set(mid - 1, waist, "flower_yellow")
+            for fx in (wx0 + 2, mid, wx1 - 2):            # folds under the belt
+                for k in range(3, 6):
+                    c.set(fx, waist + k, "key_3")
+            c.hline(21, 26, top, "key_3")                 # neckline trim
+            c.set(22, top + 1, "key_3")
+            c.set(25, top + 1, "key_3")
+            c.vline(mid, top + 1, top + 4, "key_3")       # placket
         elif side:
-            c.rect(x0 + 1, belt, 2, 2, "gold")
-            c.set(x0 + 5, belt + 3, "key_3")
-            c.set(x0 + 5, belt + 4, "key_3")
+            c.rect(wx0 + 1, waist, 2, 2, "gold")
+            c.vline(wx0 + 5, waist + 3, waist + 6, "key_3")
         else:
-            for fx in (20, 27):
-                c.set(fx, top + 4, "key_3")
-                c.set(fx, top + 5, "key_3")
-        # hem flare
-        for x in range(x0 - 1, x1 + 2):
-            c.set(x, waist + 1, "key_3" if x < x1 else "key_4")
+            for fx in (wx0 + 2, wx1 - 2):
+                c.vline(fx, top + 5, top + 8, "key_3")
     elif style == "dress":
-        sash = waist - 6
-        for x in range(x0, x1 + 1):
-            c.set(x, sash, "key_1")
-            c.set(x, sash + 1, "key_3")
+        c.hline(wx0, wx1, waist, "key_1")                 # sash
+        c.hline(wx0, wx1, waist + 1, "key_3")
+        flare(c, rows, waist + 2, SKIRT_END + p.bob, 2 if gender == "f" else 3, 4 if not side else 3, mid)
         if down:
-            c.rect(mid - 2, sash - 1, 4, 3, "key_1")      # bow on the sash
-            c.set(mid - 1, sash, "key_3")
-            c.set(mid, sash, "key_3")
-            c.rect(mid - 1, sash + 2, 1, 2, "key_2")
-            c.rect(mid, sash + 2, 1, 2, "key_3")
-            # round collar
+            c.rect(mid - 2, waist - 1, 4, 3, "key_1")     # bow on the sash
+            c.set(mid - 1, waist, "key_3")
+            c.set(mid, waist, "key_3")
+            c.rect(mid - 1, waist + 2, 1, 3, "key_2")
+            c.rect(mid, waist + 2, 1, 3, "key_3")
             for x, y in ((20, top), (21, top + 1), (22, top + 1), (25, top + 1), (26, top + 1), (27, top),
-                         (21, top), (26, top)):
-                c.set(x, y, "ui_light_cream")
-            c.set(22, top + 2, "ui_cream")
-            c.set(25, top + 2, "ui_cream")
+                         (21, top), (26, top), (22, top + 2), (25, top + 2)):
+                c.set(x, y, "ui_light_cream")            # round collar
+            c.set(23, top + 2, "ui_cream")
+            c.set(24, top + 2, "ui_cream")
         elif up:
-            c.rect(mid - 3, sash - 1, 6, 3, "key_1")
-            c.set(mid - 1, sash, "key_3")
-            c.set(mid, sash, "key_3")
-            c.rect(mid - 3, sash + 2, 2, 3, "key_2")
-            c.rect(mid + 1, sash + 2, 2, 3, "key_3")
+            c.rect(mid - 3, waist - 1, 6, 3, "key_1")
+            c.set(mid - 1, waist, "key_3")
+            c.set(mid, waist, "key_3")
+            c.rect(mid - 3, waist + 2, 2, 4, "key_2")
+            c.rect(mid + 1, waist + 2, 2, 4, "key_3")
         else:
-            c.rect(x1 - 1, sash - 1, 3, 3, "key_1")
-            c.rect(x1, sash + 2, 2, 3, "key_3")
-            c.set(x0 + 1, top, "ui_light_cream")
-            c.set(x0 + 2, top, "ui_light_cream")
-        # skirt: flares from the sash to just above the knees
-        s0, s1 = sash + 2, waist + 4
-        for y in range(s0, s1 + 1):
-            grow = (y - s0) // 2 + 1
-            for x in range(x0 - grow, x1 + grow + 1):
-                u = (x - (x0 - grow)) / (x1 - x0 + 2 * grow)
-                key = "key_2"
-                if u < 0.18:
-                    key = "key_1"
-                elif u > 0.85:
-                    key = "key_4"
-                elif u > 0.68:
-                    key = "key_3"
-                c.set(x, y, key)
-            # pleats
-            for k in range(x0 + 2, x1, 4 if not side else 3):
-                px = k + (k - mid) * (y - s0) // 12
-                if y > s0 + 1:
-                    c.set(px, y, "key_3")
-        # scalloped hem
-        for x in range(x0 - 6, x1 + 7):
-            if c.get_alpha(x, s1):
-                c.set(x, s1, "key_4" if x % 3 else "key_3")
-                if x % 3 == 1:
-                    c.set(x, s1 + 1, "key_4")
+            c.rect(wx1 - 1, waist - 1, 3, 3, "key_1")
+            c.rect(wx1, waist + 2, 2, 4, "key_3")
+            c.set(rows[top][0] + 1, top, "ui_light_cream")
+            c.set(rows[top][0] + 2, top, "ui_light_cream")
     elif style == "overalls":
         shirt_end = top + 5
         for y in range(top, shirt_end + 1):
+            x0, x1 = rows[y]
             for x in range(x0, x1 + 1):
                 if c.get_alpha(x, y):
-                    u = (x - x0) / (x1 - x0)
+                    u = (x - x0) / max(1, x1 - x0)
                     c.set(x, y, "white" if u < 0.2 else ("ui_cream" if u < 0.75 else "sand"))
+        bx0, bx1 = (mid - 5, mid + 4) if not side else (rows[top + 6][0] + 1, rows[top + 6][1] - 1)
+        for y in range(top + 6, waist):
+            for x in range(bx0, bx1 + 1):
+                if c.get_alpha(x, y):
+                    c.set(x, y, shade_key((x - bx0) / max(1, bx1 - bx0)))
+            # shirt shows at the sides of the bib
+            x0, x1 = rows[y]
+            for x in list(range(x0, bx0)) + list(range(bx1 + 1, x1 + 1)):
+                if c.get_alpha(x, y) and not side:
+                    c.set(x, y, "ui_cream" if x < mid else "sand")
         if down:
             c.hline(21, 26, top, "sand")
-            c.rect(19, top + 4, 10, 3, "key_2")            # bib
-            c.hline(19, 28, top + 4, "key_1")
-            for i in range(5):                              # straps
-                c.set(18, top + i, "key_2")
-                c.set(19, top + i, "key_3")
-                c.set(29, top + i, "key_3")
-                c.set(28, top + i, "key_2")
-            c.set(19, top + 4, "gold")
-            c.set(28, top + 4, "gold")
-            c.rect(22, top + 6, 4, 3, "key_3")              # bib pocket
-            c.hline(22, 25, top + 6, "key_4")
-            c.hline(x0, x1, waist - 3, "key_3")            # waistband seam
-            c.set(mid - 1, waist + 1, "key_3")
+            c.hline(bx0, bx1, top + 6, "key_1")
+            for i in range(7):                           # straps
+                for sx, k in ((bx0, "key_2"), (bx0 + 1, "key_3"), (bx1, "key_3"), (bx1 - 1, "key_2")):
+                    c.set(sx, top + i, k)
+            c.set(bx0, top + 6, "gold")
+            c.set(bx1, top + 6, "gold")
+            c.rect(mid - 2, top + 8, 4, 3, "key_3")      # bib pocket
+            c.hline(mid - 2, mid + 1, top + 8, "key_4")
+            c.hline(wx0, wx1, waist, "key_3")            # waistband seam
+            c.vline(mid - 1, crotch - 3, crotch + 1, "key_3")
         elif up:
-            for i in range(6):                              # crossed straps
-                c.set(18 + i, top + i, "key_2")
-                c.set(19 + i, top + i, "key_3")
-                c.set(29 - i, top + i, "key_2")
-                c.set(28 - i, top + i, "key_3")
-            c.hline(x0, x1, waist - 3, "key_3")
-            c.rect(18, waist - 1, 4, 3, "key_3")            # back pockets
-            c.rect(26, waist - 1, 4, 3, "key_3")
+            for i in range(9):                           # crossed straps
+                c.set(mid - 6 + i, top + i, "key_2")
+                c.set(mid - 5 + i, top + i, "key_3")
+                c.set(mid + 5 - i, top + i, "key_2")
+                c.set(mid + 4 - i, top + i, "key_3")
+            c.hline(wx0, wx1, waist, "key_3")
+            c.rect(mid - 6, waist + 3, 4, 3, "key_3")    # back pockets
+            c.rect(mid + 2, waist + 3, 4, 3, "key_3")
         else:
-            c.rect(x0 + 1, top + 4, x1 - x0 - 1, 3, "key_2")
-            for i in range(5):
-                c.set(x0 + 4, top + i, "key_2")
-                c.set(x0 + 5, top + i, "key_3")
-            c.set(x0 + 4, top + 4, "gold")
-            c.hline(x0, x1, waist - 3, "key_3")
+            for i in range(7):
+                c.set(rows[top][0] + 4, top + i, "key_2")
+                c.set(rows[top][0] + 5, top + i, "key_3")
+            c.set(rows[top][0] + 4, top + 6, "gold")
+            c.hline(wx0, wx1, waist, "key_3")
     elif style == "hoodie":
-        band = waist
-        for x in range(x0, x1 + 1):
-            c.set(x, band, "key_3" if x < x1 - 1 else "key_4")
+        cx0, cx1 = rows[crotch]
+        for x in range(cx0, cx1 + 1):                    # ribbed band
+            c.set(x, crotch, "key_3" if x < cx1 - 1 else "key_4")
             if x % 2 == 0:
-                c.set(x, band - 1, "key_3")
+                c.set(x, crotch - 1, "key_3")
         if down:
-            # hood rim behind the neck, laces and the front pocket
-            for x in range(18, 30):
+            for x in range(18, 30):                      # hood rim behind the neck
                 c.set(x, top, "key_3" if 20 < x < 27 else "key_2")
             c.set(18, top + 1, "key_3")
             c.set(29, top + 1, "key_4")
-            for y in range(top + 1, top + 6):
-                c.set(22, y, "ui_cream" if y < top + 5 else "white")
-                c.set(25, y + (1 if y == top + 5 else 0), "ui_cream")
-            c.set(22, top + 6, "sand")
-            c.set(25, top + 6, "sand")
-            c.rect(19, waist - 6, 10, 4, "key_3")
-            c.hline(20, 27, waist - 6, "key_2")
-            c.set(19, waist - 6, "key_4")
-            c.set(28, waist - 6, "key_4")
-            c.hline(19, 28, waist - 2, "key_4")
+            for y in range(top + 1, top + 8):            # laces
+                c.set(22, y, "ui_cream" if y < top + 7 else "white")
+                c.set(25, y + (1 if y == top + 7 else 0), "ui_cream")
+            c.set(22, top + 8, "sand")
+            c.set(25, top + 8, "sand")
+            c.rect(mid - 5, waist + 1, 10, 5, "key_3")   # front pocket
+            c.hline(mid - 4, mid + 3, waist + 1, "key_2")
+            c.set(mid - 5, waist + 1, "key_4")
+            c.set(mid + 4, waist + 1, "key_4")
+            c.hline(mid - 5, mid + 4, waist + 6, "key_4")
         elif up:
-            # the hood hangs down the back
-            for y in range(top - 2, top + 7):
-                half = 7 - max(0, y - top - 2)
+            for y in range(top - 2, top + 8):            # the hood hangs down the back
+                half = 7 - max(0, y - top - 3)
                 for x in range(mid - half, mid + half):
                     u = (x - (mid - half)) / max(1, 2 * half)
                     c.set(x, y, "key_1" if u < 0.25 else ("key_2" if u < 0.7 else "key_3"))
             c.hline(mid - 4, mid + 3, top + 2, "key_3")
             c.hline(mid - 3, mid + 2, top + 3, "key_4")
         else:
-            for y in range(top - 2, top + 5):          # hood bunched at the back
+            x1 = rows[top][1]
+            for y in range(top - 2, top + 5):            # hood bunched at the back
                 for x in range(x1 - 4, x1 + 2):
                     if (x - x1 + 4) + (top + 5 - y) > 1:
                         c.set(x, y, "key_2" if x < x1 - 1 else "key_3")
             c.set(x1 - 3, top + 1, "key_4")
             c.set(x1 - 2, top + 2, "key_4")
-            c.rect(x0 + 1, waist - 6, 6, 4, "key_3")
-            c.hline(x0 + 1, x0 + 6, waist - 6, "key_2")
-            c.set(x0 + 1, top + 1, "ui_cream")
-            c.set(x0 + 1, top + 2, "ui_cream")
+            c.rect(wx0 + 1, waist + 1, 6, 5, "key_3")
+            c.hline(wx0 + 1, wx0 + 6, waist + 1, "key_2")
+            c.set(rows[top][0] + 1, top + 1, "ui_cream")
+            c.set(rows[top][0] + 1, top + 2, "ui_cream")
 
 
-def draw_outfit(direction: str, p: Pose, style: str) -> Canvas:
+def draw_outfit(direction: str, p: Pose, style: str, gender: str) -> Canvas:
     c = Canvas(FW, FH)
     side = direction == "side"
-    arms = arm_points(direction, p)
-    legs = leg_points(direction, p)
-    hands = hand_pixels(direction, p)
-    # Back arm (side) behind everything.
-    if side:
+    arms = arm_points(direction, p, gender)
+    legs = leg_points(direction, p, gender)
+    hands = hand_pixels(direction, p, gender)
+    if side:                                     # back arm behind everything
         which, s, h = arms[0]
-        sleeve(c, s, h, style, back=True)
-    # Legs and shoes.
+        sleeve(c, s, h, style, back=True, gender=gender)
     for which, hip, ankle in legs:
         back = side and which == "back"
-        draw_leg(c, hip, ankle, PANTS[style], back)
+        draw_leg(c, hip, ankle, PANTS[style], back, gender)
     for which, hip, ankle in legs:
         back = side and which == "back"
-        sole = FOOT_Y + (round(ankle[1] - 57.5) if not side else -round(57.5 - ankle[1]))
-        draw_shoe(c, ankle[0], sole, direction, style, back)
-    # Torso.
-    for (x, y), key in torso_pixels(direction, p, style).items():
+        sole = FOOT_Y + round(ankle[1] - ANKLE_Y)
+        draw_shoe(c, ankle[0], sole, direction, style, back, gender)
+    bottom = (WAIST_Y if style == "dress" else CROTCH_Y) + p.bob
+    for (x, y), key in torso_pixels(direction, p, gender, bottom).items():
         c.set(x, y, key)
-    outfit_details(c, direction, p, style)
-    # Front sleeves, with a shadow seam where they meet the torso.
+    outfit_details(c, direction, p, style, gender)
+    # Front sleeves, with a shadow seam where they meet the clothes.
     before = {(x, y) for y in range(FH) for x in range(FW) if c.get_alpha(x, y)}
-    front_arms = [a for a in arms if a[0] != "back"]
     sleeve_px: set = set()
-    for which, s, h in front_arms:
+    for which, s, h in arms:
+        if which == "back":
+            continue
         tmp = Canvas(FW, FH)
-        sleeve(tmp, s, h, style, back=False)
+        sleeve(tmp, s, h, style, back=False, gender=gender)
         c.blit(tmp, 0, 0)
         sleeve_px |= {(x, y) for y in range(FH) for x in range(FW) if tmp.get_alpha(x, y)}
-    # Shadow seam on the clothes right next to / under each sleeve.
     for (x, y) in sleeve_px:
         for dx, dy, key in ((1, 0, "key_4"), (0, 1, "key_4"), (-1, 0, "key_3")):
             q = (x + dx, y + dy)
@@ -471,16 +504,12 @@ def draw_outfit(direction: str, p: Pose, style: str) -> Canvas:
                 fixed = style == "overalls" and not c.px[q[0], q[1]][2] == 255
                 if not fixed:
                     c.set(q[0], q[1], key)
-    # Hands show through: cut them out of the torso / sleeves.
     hand_cut = set()
     for which, px in hands.items():
-        if which == "back":
-            continue
-        hand_cut |= px
-    sleeve_free = set()
+        if which != "back":
+            hand_cut |= px
     for (x, y) in hand_cut:
         clear(c, x, y)
-        sleeve_free.add((x, y))
     cx, cy = head_center(direction, p)
     rx = head_rx(direction)
 
@@ -506,7 +535,9 @@ def main() -> None:
     for gender in ("f", "m"):
         print(build_sheet(lambda d, p, g=gender: draw_body(d, p, g == "f")).save(f"{out}body_{gender}.png"))
     for style in OUTFIT_STYLES:
-        print(build_sheet(lambda d, p, s=style: draw_outfit(d, p, s)).save(f"{out}outfit_{style}.png"))
+        for gender in ("f", "m"):
+            sheet = build_sheet(lambda d, p, s=style, g=gender: draw_outfit(d, p, s, g))
+            print(sheet.save(f"{out}outfit_{style}_{gender}.png"))
     for style in HAIR_STYLES:
         front = build_sheet(lambda d, p, s=style: hair_layer(s, d, p, front=True))
         back = build_sheet(lambda d, p, s=style: hair_layer(s, d, p, front=False))

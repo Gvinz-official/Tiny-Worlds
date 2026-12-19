@@ -14,7 +14,8 @@ func test_new_styles_and_hats_exist() -> void:
 		assert_true(ResourceLoader.exists(CharacterVisual.SPRITE_DIR + "hair_%s_front.png" % h), h)
 		assert_true(ResourceLoader.exists(CharacterVisual.SPRITE_DIR + "hair_%s_back.png" % h), h)
 	for o in CharacterAppearance.OUTFIT_STYLES:
-		assert_true(ResourceLoader.exists(CharacterVisual.SPRITE_DIR + "outfit_%s.png" % o), o)
+		for g in CharacterAppearance.GENDERS:
+			assert_true(ResourceLoader.exists(CharacterVisual.SPRITE_DIR + "outfit_%s_%s.png" % [o, g]), o + g)
 	for hat in CharacterAppearance.HATS:
 		assert_true(ResourceLoader.exists(CharacterVisual.SPRITE_DIR + "hat_%s.png" % hat), hat)
 	assert_eq(CharacterAppearance.HAIR_STYLES.size(), 6)

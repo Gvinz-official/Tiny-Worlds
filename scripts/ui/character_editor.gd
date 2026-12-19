@@ -9,7 +9,7 @@ signal cancelled()
 
 enum Mode { NEW, WARDROBE }
 
-const PREVIEW_SCALE := 4
+const PREVIEW_SCALE := 3
 const NAME_MAX := 20
 const FPS := 4.0
 
@@ -151,7 +151,7 @@ func _build() -> void:
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 10)
 	rows.add_child(body)
-	# Preview: the character at 4x on a little patch of grass.
+	# Preview: the character at 3x on a little patch of grass.
 	var left := VBoxContainer.new()
 	body.add_child(left)
 	var stage := Control.new()
@@ -159,12 +159,12 @@ func _build() -> void:
 	left.add_child(stage)
 	var grass := ColorRect.new()
 	grass.color = Palette.GRASS
-	grass.position = Vector2(10, 118)
-	grass.size = Vector2(100, 22)
+	grass.position = Vector2(10, 128)
+	grass.size = Vector2(100, 18)
 	stage.add_child(grass)
 	_preview = CharacterVisual.new()
 	_preview.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_preview.position = Vector2(60, 130)
+	_preview.position = Vector2(60, 140)
 	stage.add_child(_preview)
 	var turn := HBoxContainer.new()
 	turn.alignment = BoxContainer.ALIGNMENT_CENTER

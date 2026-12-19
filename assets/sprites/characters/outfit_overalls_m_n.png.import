@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b752pist64k11"
-path="res://.godot/imported/outfit_overalls.png-56a4ecc1de7eb15e0cba3f230db9ef7b.ctex"
+uid="uid://dartpshmfoomh"
+path="res://.godot/imported/outfit_overalls_m_n.png-eed8925863eeb6e18843acc8f2c0ac2e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/outfit_overalls.png"
-dest_files=["res://.godot/imported/outfit_overalls.png-56a4ecc1de7eb15e0cba3f230db9ef7b.ctex"]
+source_file="res://assets/sprites/characters/outfit_overalls_m_n.png"
+dest_files=["res://.godot/imported/outfit_overalls_m_n.png-eed8925863eeb6e18843acc8f2c0ac2e.ctex"]
 
 [params]
 

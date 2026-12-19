@@ -25,7 +25,8 @@ func test_every_style_has_sheets_with_expected_layout() -> void:
 	for g in CharacterAppearance.GENDERS:
 		files.append("body_%s.png" % g)
 	for o in CharacterAppearance.OUTFIT_STYLES:
-		files.append("outfit_%s.png" % o)
+		for g in CharacterAppearance.GENDERS:
+			files.append("outfit_%s_%s.png" % [o, g])
 	for h in CharacterAppearance.HAIR_STYLES:
 		files.append("hair_%s_front.png" % h)
 		files.append("hair_%s_back.png" % h)
