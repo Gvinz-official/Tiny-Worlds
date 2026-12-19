@@ -1,7 +1,8 @@
 class_name SunShadow
 extends Sprite2D
-## A flat, squashed copy of a sprite lying on the ground, cast away from the
-## sun. It copies its source's frame every tick, so animated sprites keep a
+## A flat, squashed copy of a sprite lying on the ground behind it, leaning
+## away from the sun. Its base stays on the sprite's base, so the shadow
+## always touches the object (thin legs and posts included). It copies its source's frame every tick, so animated sprites keep a
 ## matching shadow. [WorldLighting] turns every shadow as the sun moves.
 
 const GROUP := &"sun_shadow"
@@ -77,6 +78,6 @@ func sync() -> void:
 ## Re-reads the shared sun direction.
 func refresh() -> void:
 	var base := 1.0 if source == get_parent() else source.scale.y
-	scale = Vector2(scale.x if source != get_parent() else 1.0, -base * length)
+	scale = Vector2(scale.x if source != get_parent() else 1.0, base * length)
 	# Sun on the left (positive lean) throws shadows to the right.
-	skew = -lean
+	skew = lean

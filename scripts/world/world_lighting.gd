@@ -78,8 +78,8 @@ static func sun_at(t: float) -> Dictionary:
 		var lowness := pow(absf(p * 2.0 - 1.0), 1.5)  # 1 at horizon, 0 at noon
 		# Fade the sun in after sunrise and out before nightfall.
 		var up := clampf(t / 45.0, 0.0, 1.0) * clampf((night_start - t) / 45.0, 0.0, 1.0)
-		s.lean = lerpf(0.85, -0.85, p)
-		s.length = lerpf(0.35, 0.8, lowness)
+		s.lean = lerpf(1.0, -1.0, p)
+		s.length = lerpf(0.45, 0.85, lowness)
 		s.strength = 0.3 * up
 		s.color = COLOR_HIGH.lerp(COLOR_LOW, lowness)
 		s.energy = 0.26 * up
