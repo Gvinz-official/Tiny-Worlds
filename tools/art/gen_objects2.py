@@ -282,21 +282,38 @@ def windmill(variant: int) -> Sprite:
     hub = (32, 44)
     angle = 0.35 if variant == 0 else 1.1
     sails = Sprite(64, 128)
-    for k in range(4):                                  # four lattice sails
+    for k in range(4):                                  # four sails: spar + framed cloth
         a = angle + k * math.pi / 2
         ca, sa = math.cos(a), math.sin(a)
-        px, py = -sa, ca
-        for t10 in range(50, 300):
+        px, py = -sa, ca                                # cloth hangs on one side
+        lit = (px * -0.6 + py * -0.8) > 0               # faces the top-left light
+        for t10 in range(40, 320):                      # cloth first, spar on top
+            t = t10 / 10
+            if t < 8.0 or t > 31.0:
+                continue
+            x, y = hub[0] + ca * t, hub[1] + sa * t
+            for w10 in range(15, 80):
+                w = w10 / 10
+                sx, sy = round(x + px * w), round(y + py * w)
+                edge = w10 >= 74 or t < 8.6 or t > 30.4
+                bar = abs((t - 8.0) % 7.5) < 0.6       # few, light cross battens
+                if edge:
+                    sails.put(sx, sy, "darkwood", 3)
+                elif bar:
+                    sails.put(sx, sy, "cloth", 3)
+                else:
+                    # gentle billow: brighter in the middle of each panel
+                    belly = math.sin(((t - 8.0) % 7.5) / 7.5 * math.pi) * math.sin(w / 8.0 * math.pi)
+                    tone = 1 if belly > 0.55 else 2
+                    if not lit:
+                        tone += 1
+                    sails.put(sx, sy, "cloth", tone)
+        for t10 in range(30, 330):                      # the wooden spar
             t = t10 / 10
             x, y = hub[0] + ca * t, hub[1] + sa * t
-            sails.put(round(x), round(y), "darkwood", 2)
-            if t > 9:
-                for w10 in range(10, 70):
-                    w = w10 / 10
-                    sx, sy = round(x + px * w), round(y + py * w)
-                    lattice = (int(t) % 5 == 0) or w10 >= 66
-                    sails.put(sx, sy, "darkwood" if lattice else "cloth",
-                              3 if lattice else (1 if (px * -0.5 + py * -0.6) > 0 else 2))
+            for w10 in (-6, 6):
+                w = w10 / 10
+                sails.put(round(x + px * w), round(y + py * w), "darkwood", 2 if w10 < 0 else 4)
     s.blit(sails, cast=True)
     s.sphere(32, 44, 4, 4, "gold", 0.05)
     return finish(s, clean=False)

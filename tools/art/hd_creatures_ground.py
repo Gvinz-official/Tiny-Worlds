@@ -89,17 +89,21 @@ RABBIT_RARE = {"fur": "brown_fur", "belly": "sand"}
 
 def rabbit(s: Sprite, row: str, f: int) -> None:
     if row == "sleep":
+        # Curled into a round loaf: head up and resting, ears flat on the back.
         b = breath(row, f)
-        s.ell(5, 26, 2.8, 2.6, "belly", tex="fur")                    # tail puff
-        s.ell(15, 25.5 - b * 0.3, 10.5, 5.6 + b * 0.5, "fur", tex="fur")
-        s.mark(17, 29, 8, 2.4, "belly")
-        s.ell(23.5, 24, 5.0, 4.4, "fur", tex="fur", crease=True)        # head tucked down
-        s.capsule(21, 21, 12, 20 - b * 0.4, 1.9, 1.5, "fur", crease=True)  # ears laid back
-        s.capsule(20, 22.5, 11, 22.5 - b * 0.4, 1.6, 1.3, "fur", crease=True)
-        s.capsule(19.5, 20.6, 13, 19.8, 0.6, 0.5, "inner")
-        s.eye(23, 23, 2, closed=True, role="fur")
-        s.px(28, 25, "nose", 1)
-        s.ell(20, 29, 2.4, 1.1, "fur", crease=True)                     # front paw
+        s.ell(6.5, 25.5, 2.8, 2.6, "belly", tex="fur")                  # tail puff
+        s.ell(13.5, 25 - b * 0.3, 7.6, 5.6 + b * 0.5, "fur", tex="fur")  # round body
+        s.ell(9.5, 27, 4.2, 3.0, "fur", tex="fur", crease=True)         # haunch
+        s.mark(16, 29, 5, 1.6, "belly")
+        s.ell(23, 21.5, 4.8, 4.4, "fur", tex="fur", crease=True)        # head, raised
+        s.ell(21, 28.8, 2.4, 1.1, "fur", crease=True)                   # tucked paw
+        s.mark(26, 23.4, 2.2, 1.6, "belly")                             # muzzle
+        s.capsule(21, 18.4, 11, 19.2 - b * 0.4, 1.8, 1.2, "fur", crease=True, lift=-0.25)  # far ear
+        s.capsule(22, 19.6, 12.5, 21.2 - b * 0.4, 1.9, 1.3, "fur", crease=True)  # near ear
+        s.capsule(21, 19.6, 13.5, 20.9 - b * 0.4, 0.8, 0.6, "inner")
+        s.eye(24, 21, 2, closed=True, role="fur")
+        s.px(27.5, 22, "nose", 1)
+        s.px(25, 23, "inner", 0)                                         # blush
         return
     hop = {"idle": [0, 0, 0, 0], "move": [0, 3, 5, 2], "interact": [0, 4, 5, 1]}[row][f]
     stretch = row == "move" and f in (1, 2)

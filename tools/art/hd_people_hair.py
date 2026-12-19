@@ -128,7 +128,16 @@ def masks_up(style: str, rx: float, lag: int):
                 if (fu / (rx + 2.6)) ** 2 + ((fv + 0.8) / (HEAD_RY + 1.6)) ** 2 <= 1.0 and fv <= 8.5 - saw(fu, 3, 1):
                     front.add((u, v))
             elif style == "long":
-                if cap or (abs(fu) < 13.5 - max(0, fv - 18) * 0.5 and 0 <= fv <= 23 + lag - saw(fu, 3, 2)):
+                # From behind: the fall narrows below the head so the
+                # shoulders show, and ends in pointed locks (not a block).
+                if fv <= 0:
+                    width = rx + 1.4
+                elif fv <= 7:
+                    width = rx + 1.4 - (rx + 1.4 - 8.2) * (fv / 7.0)
+                else:
+                    width = 8.2 - (fv - 7.0) * 0.12
+                end = 21 + lag - saw(fu, 3.4, 3.5, 1.7)
+                if cap or (abs(fu) < width and 0 <= fv <= end):
                     front.add((u, v))
             elif style == "curly":
                 if cap and fv <= 8.0 - (1.5 if math.cos(fu * 1.25) > 0.3 else 0):
@@ -212,6 +221,11 @@ def paint(pixels: set, cx: float, cy: float, rx: float, direction: str, style: s
                 b += 1
             t = (u - a + 0.5) / (b - a + 1)
             light = 0.86 - 0.62 * t - 0.01 * max(0.0, fv - 3.0)
+            if direction == "up" and b - a > 8:
+                # a wide fall from behind reads as several locks, each one
+                # a little cylinder, on top of the overall left-lit shape
+                lock = ((fu + 100.0) % 4.5) / 4.5
+                light = 0.55 * light + 0.45 * (0.95 - 0.7 * lock)
         else:
             ny = max(-1.0, min(0.95, (fv + 1.0) / ryh))
             nz2 = 1.0 - nx * nx - ny * ny

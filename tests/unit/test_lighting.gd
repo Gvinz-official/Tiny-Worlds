@@ -58,3 +58,21 @@ func test_sun_fades_smoothly_at_sunrise_and_nightfall() -> void:
 		assert_true(absf(float(cur.energy) - float(prev.energy)) < 0.08, "no jump at %s s" % t)
 		prev = cur
 	assert_almost_eq(float(WorldLighting.sun_at(start - 0.01).energy), 0.0, 0.01)
+
+
+func test_house_windows_light_up_at_night() -> void:
+	var db: Node = Engine.get_main_loop().root.get_node("Database")
+	var house: PlaceableData = db.placeable(&"house")
+	var lantern: PlaceableData = db.placeable(&"lantern")
+	assert_true(ObjectsView.window_glow_of(house) != null, "the house has lit panes")
+	assert_eq(ObjectsView.window_glow_of(lantern), null, "no windows, no panes")
+	var layer := ObjectLayer.new(IslandState.create_new(1234), db.placeable)
+	var parent := Node2D.new()
+	var view := ObjectsView.new(layer, parent, db.placeable)
+	assert_eq(layer.add(PlacedObject.create(layer.next_uid(), &"house", Vector2i(28, 28), 0, 0)), ObjectLayer.Result.OK)
+	var glow := parent.find_child("WindowGlow", true, false) as Sprite2D
+	assert_true(glow != null, "panes are added with the house")
+	assert_false(glow.visible, "dark by day")
+	view.set_night(true)
+	assert_true(glow.visible, "lit at night")
+	parent.free()

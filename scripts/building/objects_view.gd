@@ -10,6 +10,7 @@ const SHADOW_MIN_HEIGHT := 6
 const LAMP_COLOR := Color(1.0, 0.78, 0.45)
 
 static var _halo_material: CanvasItemMaterial
+static var _pane_material: CanvasItemMaterial
 
 
 ## Additive, unshaded: halos glow on top of the night.
@@ -26,6 +27,8 @@ var _lookup: Callable
 var _sprites: Dictionary = {}     # uid -> Sprite2D
 var _cells: Dictionary = {}       # uid -> cell, for objects that connect
 var _lights: Dictionary = {}      # uid -> PointLight2D (lanterns, beacons...)
+var _windows: Dictionary = {}     # uid -> Sprite2D, lit window panes at night
+static var _glow_cache: Dictionary = {}   # texture path -> Texture2D or null
 var _night := false
 
 
@@ -51,6 +54,8 @@ func set_night(night: bool) -> void:
 		var light := _lights[uid] as PointLight2D
 		light.enabled = night
 		light.visible = night
+	for uid: int in _windows:
+		_set_window_lit(_windows[uid] as Sprite2D, night)
 
 
 func set_hidden(uid: int, hidden: bool) -> void:
@@ -121,9 +126,60 @@ func _on_added(obj: PlacedObject) -> void:
 		halo.scale = Vector2.ONE * (0.35 + glow * 0.15) * ArtScale.DENSITY
 		light.add_child(halo)
 		_lights[obj.uid] = light
+	var panes := window_glow_of(def)
+	if panes:
+		_windows[obj.uid] = _add_window_glow(sprite, panes, def)
 	if def.connects:
 		_cells[obj.uid] = obj.cell
 		_refresh_around(obj.cell)
+
+
+## `<sprite>_glow.png` (tools/art/window_glow.py): only the window glass,
+## in warm lamplight. Null for objects without windows.
+static func window_glow_of(def: PlaceableData) -> Texture2D:
+	if def.texture == null:
+		return null
+	var path := def.texture.resource_path.get_basename() + "_glow.png"
+	if not _glow_cache.has(path):
+		_glow_cache[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _glow_cache[path] as Texture2D
+
+
+## Lit panes drawn on top of the house (unshaded, so they stay bright at
+## night) and a small warm light that spills onto the ground in front.
+func _add_window_glow(sprite: Sprite2D, panes: Texture2D, def: PlaceableData) -> Sprite2D:
+	var g := Sprite2D.new()
+	g.name = &"WindowGlow"
+	g.texture = panes
+	if _pane_material == null:
+		_pane_material = CanvasItemMaterial.new()
+		_pane_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	g.material = _pane_material
+	g.centered = false
+	_sync_window_glow(sprite, g)
+	var spill := PointLight2D.new()
+	spill.texture = Creature._glow_texture()
+	spill.color = LAMP_COLOR
+	spill.energy = 0.8
+	spill.texture_scale = 1.1 * ArtScale.DENSITY
+	spill.position = Vector2(0, -def.frame_size().y * 0.25)
+	g.add_child(spill)
+	sprite.add_child(g)
+	_set_window_lit(g, _night)
+	return g
+
+
+static func _sync_window_glow(sprite: Sprite2D, g: Sprite2D) -> void:
+	g.hframes = sprite.hframes
+	g.frame = sprite.frame
+	g.offset = sprite.offset
+
+
+static func _set_window_lit(g: Sprite2D, lit: bool) -> void:
+	g.visible = lit
+	for child in g.get_children():
+		if child is PointLight2D:
+			(child as PointLight2D).enabled = lit
 
 
 func _on_removed(obj: PlacedObject) -> void:
@@ -131,6 +187,7 @@ func _on_removed(obj: PlacedObject) -> void:
 	if sprite:
 		_sprites.erase(obj.uid)
 		_lights.erase(obj.uid)
+		_windows.erase(obj.uid)
 		sprite.queue_free()
 	if _cells.has(obj.uid):
 		_cells.erase(obj.uid)
@@ -142,6 +199,8 @@ func _on_changed(obj: PlacedObject) -> void:
 	var def := _lookup.call(obj.id) as PlaceableData
 	if sprite and def:
 		configure(sprite, def, obj.cell, obj.rotation, obj.variant, _mask_of(def, obj.cell))
+		if _windows.has(obj.uid):
+			_sync_window_glow(sprite, _windows[obj.uid] as Sprite2D)
 	if _cells.has(obj.uid):
 		var old: Vector2i = _cells[obj.uid]
 		_cells[obj.uid] = obj.cell

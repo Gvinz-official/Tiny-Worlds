@@ -81,7 +81,7 @@ def build(folders: list[str] | None = None) -> int:
     count = 0
     for folder in folders or WORLD_FOLDERS:
         for path in sorted((SPRITES / folder).glob("*.png")):
-            if path.stem.endswith("_n"):
+            if path.stem.endswith(("_n", "_glow")):
                 continue
             normal_map(Image.open(path)).save(path.with_name(path.stem + "_n.png"))
             count += 1
