@@ -545,6 +545,14 @@ ICON_PATTERNS = {
                {"d": "ui_wood_dark", "W": "ui_light_cream"}),
     "trophy": (["dddddddd..", "dYYwYYYd..", "dYYYYYYd..", ".dYYYYd...", "..dYYd....", "...dd.....", "...dd.....", "..dddd....", ".dWWWWd...", ".dddddd..."],
                {"d": "ui_brass_dark", "Y": "gold", "w": "white", "W": "wood"}),
+    "play": ([".dd.......", ".dGdd.....", ".dGGGdd...", ".dGgGGGdd.", ".dGggGGGGd", ".dGgGGGdd.", ".dGGGdd...", ".dGdd.....", ".dd.......", ".........."],
+             {"d": "darkest_green", "G": "ui_leaf_light", "g": "forest"}),
+    "heart": (["..........", ".dd...dd..", "dRRd.dRRd.", "dRwRdRRRd.", "dRRRRRRRd.", ".dRRRRRd..", "..dRRRd...", "...dRd....", "....d.....", ".........."],
+              {"d": "hd_hat_red_3", "R": "flower_red", "w": "white"}),
+    "door": (["..dddddd..", ".dWWWWWWd.", ".dWwWWwWd.", ".dWwWWwWd.", ".dWWWWYWd.", ".dWwWWwWd.", ".dWwWWwWd.", ".dWWWWWWd.", "dddddddddd", ".........."],
+             {"d": "ui_wood_dark", "W": "wood", "w": "ui_wood_grain", "Y": "gold"}),
+    "pointer": (["..........", "...dd.....", "...dGd....", "dddGGGd...", "dGGGGgGd..", "dGggggGGd.", "dddGgGGd..", "...dGgd...", "...dd.....", ".........."],
+                {"d": "darkest_green", "G": "ui_leaf_light", "g": "forest"}),
 }
 
 

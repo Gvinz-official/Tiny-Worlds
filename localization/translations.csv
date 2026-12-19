@@ -525,6 +525,8 @@ MENU_SETTINGS,Настройки,Settings,Einstellungen,Ajustes,Configurações,
 MENU_CREDITS,Титры,Credits,Mitwirkende,Créditos,Créditos,制作人员,クレジット
 MENU_SUPPORT,Поддержать проект,Support the project,Projekt unterstützen,Apoyar el proyecto,Apoiar o projeto,支持本项目,プロジェクトを応援
 MENU_QUIT,Выход,Quit,Beenden,Salir,Sair,退出,終了
+MENU_CONTINUE,Продолжить,Continue,Fortsetzen,Continuar,Continuar,继续游戏,つづきから
+MENU_CONTINUE_INFO,%s · день %d,%s · day %d,%s · Tag %d,%s · día %d,%s · dia %d,%s · 第%d天,%s · %d日目
 MENU_SUPPORT_SOON,Ссылка на поддержку появится в релизе. Спасибо!,The support link comes with the release. Thank you!,Der Unterstützungslink kommt mit dem Release. Danke!,El enlace de apoyo llegará con el lanzamiento. ¡Gracias!,O link de apoio vem com o lançamento. Obrigado!,支持链接将随正式版提供。谢谢！,応援リンクはリリース時に追加されます。ありがとう！
 CREDITS_TEXT,"Tiny Worlds: Маленький остров
 

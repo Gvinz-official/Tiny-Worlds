@@ -2,7 +2,8 @@ class_name MenuLogo
 extends Control
 ## The game title drawn letter by letter: each letter bobs on its own beat
 ## (a slow wave), with a dark outline, a drop shadow and a gold rim on top.
-## The subtitle sits underneath on the green title ribbon.
+## Every few seconds a glint of light sweeps across the letters. The
+## subtitle sits underneath on the green title ribbon.
 
 const SIZE := 36            # 3x the 12 px pixel font: stays crisp
 const OUTLINE := 6
@@ -11,6 +12,8 @@ const WAVE_SPEED := 2.2
 const LETTER_DELAY := 0.35  # phase step between neighbouring letters
 const FILL := Color("#F7EBCF")
 const RIM := Color("#D9B875")
+const SHINE_EVERY := 5.0     # seconds between glints
+const SHINE_SPEED := 14.0    # letters per second
 
 var _time := 0.0
 var _subtitle := Label.new()
@@ -42,6 +45,7 @@ func _draw() -> void:
 	var total := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
 	var x := roundf((size.x - total) * 0.5)
 	var base := float(SIZE)
+	var sweep := (fmod(_time, SHINE_EVERY) - 0.6) * SHINE_SPEED
 	for i in text.length():
 		var ch := text.substr(i, 1)
 		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
@@ -51,4 +55,7 @@ func _draw() -> void:
 		draw_string_outline(font, p, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE, OUTLINE, Palette.UI_DARK)
 		draw_string(font, p + Vector2(0, 1), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE, RIM)
 		draw_string(font, p, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE, FILL)
+		var glint := 1.0 - absf(float(i) - sweep) / 1.5
+		if glint > 0.0 and ch != " ":
+			draw_string(font, p, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE, Color(1, 1, 1, glint * 0.85))
 		x += w

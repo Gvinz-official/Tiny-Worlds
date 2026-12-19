@@ -31,6 +31,10 @@ var _editor := CharacterEditor.new()
 var _settings := SettingsWindow.new()
 var _credits := CreditsWindow.new()
 var _pending_slot := 0
+var _continue_slot := 0
+var _continue_info: Label
+var _pointer := TextureRect.new()
+var _hovered: Button
 var _clicks: Array[float] = []
 var _secret: LineEdit
 
@@ -104,16 +108,40 @@ func _build_menu() -> void:
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override(&"separation", 4)
 	_panel.add_child(_menu)
-	for entry: Array in [[&"MENU_PLAY", _on_play], [&"MENU_SETTINGS", _on_settings],
-			[&"MENU_CREDITS", _on_credits], [&"MENU_SUPPORT", _on_support], [&"MENU_QUIT", _on_quit]]:
+	# "Continue" jumps straight into the most recently saved island.
+	_continue_slot = latest_slot()
+	var entries: Array = [[&"MENU_PLAY", _on_play, "pointer"], [&"MENU_SETTINGS", _on_settings, "gear"],
+			[&"MENU_CREDITS", _on_credits, "scroll"], [&"MENU_SUPPORT", _on_support, "heart"],
+			[&"MENU_QUIT", _on_quit, "door"]]
+	if _continue_slot > 0:
+		entries.push_front([&"MENU_CONTINUE", _on_continue, "play"])
+	for entry: Array in entries:
 		var b := Button.new()
 		b.text = entry[0]
 		b.custom_minimum_size = Vector2(0, 22)
 		b.focus_mode = Control.FOCUS_ALL
+		b.icon = load(UiSkin.ICON_DIR + String(entry[2]) + ".png")
+		b.expand_icon = false
 		b.pressed.connect(entry[1])
+		b.mouse_entered.connect(_point_at.bind(b))
+		b.focus_entered.connect(_point_at.bind(b))
 		_menu.add_child(b)
-	(_menu.get_child(0) as Button).custom_minimum_size.y = 28
-	(_menu.get_child(0) as Button).add_theme_font_size_override(&"font_size", 24)
+	var first := _menu.get_child(0) as Button
+	first.custom_minimum_size.y = 28
+	first.add_theme_font_size_override(&"font_size", 24)
+	if _continue_slot > 0:
+		_panel.position.y = PANEL_POS.y - 10     # one more row: sit a bit higher
+		_continue_info = Label.new()
+		_continue_info.theme_type_variation = &"PanelLabel"
+		_continue_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_continue_info.add_theme_color_override(&"font_color", Palette.UI_SECONDARY)
+		_menu.add_child(_continue_info)
+		_menu.move_child(_continue_info, 1)
+	# A little leaf points at the button under the mouse / focus.
+	_pointer.texture = load(UiSkin.ICON_DIR + "pointer.png")
+	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pointer.visible = false
+	add_child(_pointer)
 	_message = Label.new()
 	_message.theme_type_variation = &"PanelLabel"
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -121,6 +149,39 @@ func _build_menu() -> void:
 	_message.visible = false
 	_menu.add_child(_message)
 	(_menu.get_child(0) as Button).grab_focus.call_deferred()
+
+
+## Slot with the newest readable save, 0 when there is none.
+static func latest_slot() -> int:
+	var best := 0
+	var best_time := -1
+	for slot in range(1, SaveManager.SLOT_COUNT + 1):
+		var info := SaveManager.slot_info(slot)
+		if info.is_empty() or info.get("damaged", false):
+			continue
+		var t := int(info.get("saved_at_unix", 0))
+		if t > best_time:
+			best = slot
+			best_time = t
+	return best
+
+
+func _point_at(b: Button) -> void:
+	_hovered = b
+
+
+func _process(_delta: float) -> void:
+	if _hovered == null or not _panel.visible or not _hovered.is_visible_in_tree():
+		_pointer.visible = false
+		return
+	_pointer.visible = true
+	var r := _hovered.get_global_rect()
+	var wobble := roundf(sin(Time.get_ticks_msec() / 160.0) * 1.5)
+	_pointer.position = Vector2(r.position.x - 13 + wobble, roundf(r.get_center().y - 5))
+
+
+func _on_continue() -> void:
+	_start(_continue_slot)
 
 
 func _on_play() -> void:
@@ -193,6 +254,13 @@ func _on_locale_changed(_locale: String) -> void:
 func _refresh_texts() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_build_info.text = tr(&"BOOT_BUILD_INFO") % version
+	if _continue_info:
+		var info := SaveManager.slot_info(_continue_slot)
+		var s: Dictionary = info.get("summary", {}) if info.get("summary") is Dictionary else {}
+		var nm := str(s.get("name", ""))
+		if nm.is_empty():
+			nm = tr(&"SLOT_NAME") % _continue_slot
+		_continue_info.text = tr(&"MENU_CONTINUE_INFO") % [nm, int(s.get("day", 1))]
 	if DevMode.unlocked:
 		_build_info.text += " · dev"
 

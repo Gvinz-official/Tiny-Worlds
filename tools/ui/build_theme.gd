@@ -82,7 +82,7 @@ func _initialize() -> void:
 	t.set_color(&"font_color", &"PanelLabel", DARK)
 	t.set_color(&"font_shadow_color", &"PanelLabel", Color(0, 0, 0, 0))
 	t.set_type_variation(&"TitleLabel", &"Label")
-	t.set_stylebox(&"normal", &"TitleLabel", _box("ribbon", 10, Vector4(12, 2, 12, 5), false, Vector4(10, 4, 10, 5)))
+	t.set_stylebox(&"normal", &"TitleLabel", _box("ribbon", 10, Vector4(12, 2, 12, 5), true, Vector4(10, 4, 10, 5)))
 	t.set_color(&"font_color", &"TitleLabel", CREAM)
 	t.set_color(&"font_shadow_color", &"TitleLabel", Color("#25553F"))
 	t.set_type_variation(&"TooltipLabel", &"Label")

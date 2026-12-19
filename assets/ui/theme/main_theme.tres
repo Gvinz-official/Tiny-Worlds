@@ -375,6 +375,8 @@ texture_margin_left = 10.0
 texture_margin_top = 4.0
 texture_margin_right = 10.0
 texture_margin_bottom = 5.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_debtr"]
 content_margin_left = 5.0
