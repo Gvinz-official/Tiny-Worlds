@@ -32,7 +32,11 @@ func test_sanitize_clamps_and_rejects() -> void:
 	assert_eq(SettingsScript.sanitize(&"fps_limit", 75), 60, "not in allowed list")
 	assert_eq(SettingsScript.sanitize(&"fps_limit", 144), 144)
 	assert_eq(SettingsScript.sanitize(&"vsync", 1), true, "non-bool falls back to default")
-	assert_eq(SettingsScript.sanitize(&"locale", "de"), "")
+	assert_eq(SettingsScript.sanitize(&"locale", "fr"), "")
+	assert_eq(SettingsScript.sanitize(&"locale", "de"), "de")
+	assert_eq(SettingsScript.match_locale("pt_PT"), "pt_BR")
+	assert_eq(SettingsScript.match_locale("zh_TW"), "zh_CN")
+	assert_eq(SettingsScript.match_locale("fr_FR"), "en")
 	assert_eq(SettingsScript.sanitize(&"locale", "ru"), "ru")
 	assert_eq(SettingsScript.sanitize(&"window_mode", 42), SettingsScript.WindowMode.WINDOWED)
 
@@ -74,3 +78,21 @@ func test_garbage_file_falls_back_to_defaults() -> void:
 
 func test_unknown_key_rejected() -> void:
 	assert_false(settings.set_value(&"no_such_setting", 1, false))
+
+
+func test_cjk_fallback_fonts_follow_the_language() -> void:
+	SettingsScript.apply_font_fallbacks("ja")
+	var main := load(SettingsScript.MAIN_FONT) as FontFile
+	assert_eq(main.fallbacks.size(), 2)
+	assert_eq(main.fallbacks[0].resource_path, SettingsScript.CJK_FONTS[1], "Japanese first")
+	assert_true(main.fallbacks[0].has_char("葉".unicode_at(0)))
+	SettingsScript.apply_font_fallbacks("zh_CN")
+	assert_eq(main.fallbacks[0].resource_path, SettingsScript.CJK_FONTS[0], "Chinese first")
+	assert_true(main.fallbacks[0].has_char("叶".unicode_at(0)))
+
+
+func test_every_language_has_every_string() -> void:
+	var rows := FileAccess.get_file_as_string("res://localization/translations.csv").split("\n")
+	var head := rows[0].split(",")
+	for loc in SettingsScript.SUPPORTED_LOCALES:
+		assert_true(loc in head, "%s column" % loc)

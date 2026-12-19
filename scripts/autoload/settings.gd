@@ -14,7 +14,9 @@ const BASE_SIZE := Vector2i(640, 360)
 const MIN_SCALE := 1
 const MAX_SCALE := 6
 const FPS_LIMITS: Array[int] = [0, 30, 60, 120, 144]
-const SUPPORTED_LOCALES: Array[String] = ["ru", "en"]
+const SUPPORTED_LOCALES: Array[String] = ["ru", "en", "de", "es", "pt_BR", "zh_CN", "ja"]
+## Each language named in itself, in the order of SUPPORTED_LOCALES.
+const LANGUAGE_NAMES: Array[String] = ["Русский", "English", "Deutsch", "Español", "Português (BR)", "简体中文", "日本語"]
 
 const DEFAULTS := {
 	&"window_mode": WindowMode.WINDOWED,
@@ -46,6 +48,8 @@ const REBINDABLE: Array[StringName] = [&"move_up", &"move_down", &"move_left", &
 const LINKED := {&"move_up": &"cam_up", &"move_down": &"cam_down",
 	&"move_left": &"cam_left", &"move_right": &"cam_right"}
 const KEYS_SECTION := "keys"
+const MAIN_FONT := "res://assets/fonts/fusion-pixel-12.ttf"
+const CJK_FONTS: Array[String] = ["res://assets/fonts/fusion-pixel-12-zh.ttf", "res://assets/fonts/fusion-pixel-12-ja.ttf"]
 
 var _values: Dictionary = DEFAULTS.duplicate()
 ## action -> physical keycode chosen by the player (only changed ones).
@@ -240,8 +244,23 @@ func _put_first_key(action: StringName, keycode: int) -> void:
 
 
 static func detect_os_locale() -> String:
-	var lang := OS.get_locale_language()
-	return lang if lang in SUPPORTED_LOCALES else "en"
+	return match_locale(OS.get_locale())
+
+
+## The supported locale for an OS one such as "pt_PT" or "zh_TW" ("en" if none).
+static func match_locale(os_locale: String) -> String:
+	if os_locale in SUPPORTED_LOCALES:
+		return os_locale
+	var lang := os_locale.get_slice("_", 0).get_slice("-", 0)
+	for loc in SUPPORTED_LOCALES:
+		if loc.get_slice("_", 0) == lang:
+			return loc
+	return "en"
+
+
+## Index of the current locale in SUPPORTED_LOCALES.
+static func locale_index() -> int:
+	return maxi(0, SUPPORTED_LOCALES.find(match_locale(TranslationServer.get_locale())))
 
 
 func _apply_key(key: StringName) -> void:
@@ -258,10 +277,27 @@ func _apply_key(key: StringName) -> void:
 			if loc.is_empty():
 				loc = detect_os_locale()
 			TranslationServer.set_locale(loc)
+			apply_font_fallbacks(loc)
 			Events.locale_changed.emit(loc)
 		_:
 			if _VOLUME_BUSES.has(key):
 				_apply_volume(_VOLUME_BUSES[key], _values[key])
+
+
+## The pixel font has Latin and Cyrillic only; Chinese and Japanese glyphs
+## come from fallback fonts (same family and size). The current language's
+## font goes first, since some characters look different in the two.
+static func apply_font_fallbacks(loc: String) -> void:
+	var main := load(MAIN_FONT) as FontFile
+	if main == null:
+		return
+	var zh := load(CJK_FONTS[0]) as Font
+	var ja := load(CJK_FONTS[1]) as Font
+	var fallbacks: Array[Font] = []
+	for f: Font in ([ja, zh] if loc.begins_with("ja") else [zh, ja]):
+		if f:
+			fallbacks.append(f)
+	main.fallbacks = fallbacks
 
 
 func _apply_window() -> void:

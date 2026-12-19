@@ -88,7 +88,8 @@ func _hide_menu() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_language") and _panel.visible:
-		var next := "en" if TranslationServer.get_locale().begins_with("ru") else "ru"
+		var locales := Settings.SUPPORTED_LOCALES
+		var next := locales[(Settings.locale_index() + 1) % locales.size()]
 		Settings.set_value(&"locale", next)
 		Settings.save_to()
 		get_viewport().set_input_as_handled()

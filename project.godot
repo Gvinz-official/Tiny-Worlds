@@ -27,6 +27,7 @@ SaveManager="*res://scripts/autoload/save_manager.gd"
 GameSession="*res://scripts/autoload/game_session.gd"
 Audio="*res://scripts/autoload/audio.gd"
 UiFx="*res://scripts/autoload/ui_fx.gd"
+Gamepad="*res://scripts/autoload/gamepad.gd"
 
 [debug]
 
@@ -190,7 +191,7 @@ redo={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://localization/translations.en.translation", "res://localization/translations.ru.translation")
+locale/translations=PackedStringArray("res://localization/translations.en.translation", "res://localization/translations.ru.translation", "res://localization/translations.de.translation", "res://localization/translations.es.translation", "res://localization/translations.pt_BR.translation", "res://localization/translations.zh_CN.translation", "res://localization/translations.ja.translation")
 
 [physics]
 

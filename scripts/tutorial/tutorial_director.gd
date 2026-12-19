@@ -41,7 +41,7 @@ var _shown_step: StringName = &""
 func _ready() -> void:
 	rng.randomize()
 	Events.play_mode_changed.connect(func(m: int) -> void: building = m == 1)
-	Events.locale_changed.connect(func(_l: String) -> void: _refresh_text(false))
+	Events.locale_changed.connect(func(_l: String) -> void: _refresh_text(true))
 
 
 ## [param hud] receives the bubble; [param world_parent] the spirit.

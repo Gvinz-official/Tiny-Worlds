@@ -235,8 +235,7 @@ func _sound_page() -> Control:
 
 func _game_page() -> Control:
 	var g := _grid()
-	var langs := ["Русский", "English"]
-	_row(g, &"SET_LANGUAGE", _options(langs, 0 if TranslationServer.get_locale().begins_with("ru") else 1,
+	_row(g, &"SET_LANGUAGE", _options(Array(Settings.LANGUAGE_NAMES), Settings.locale_index(),
 		func(i: int) -> void: Settings.set_value(&"locale", Settings.SUPPORTED_LOCALES[i])))
 	_row(g, &"SET_TEXT_SPEED", _slider(&"text_speed", 0.5, 3.0, 0.25))
 	_row(g, &"SET_SHOW_HINTS", _check(&"show_hints"))
@@ -268,6 +267,13 @@ func _controls_page() -> Control:
 		Settings.reset_keys()
 		_refresh_keys())
 	box.add_child(reset)
+	var pad := Label.new()
+	pad.theme_type_variation = &"PanelLabel"
+	pad.text = tr(&"SET_GAMEPAD_HELP")
+	pad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pad.custom_minimum_size = Vector2(260, 0)
+	pad.modulate = Color(1, 1, 1, 0.8)
+	box.add_child(pad)
 	_refresh_keys()
 	return box
 

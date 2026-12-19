@@ -597,3 +597,11 @@ Tiny-Worlds/
 - `IslandWorld.region` хранится в сохранении острова (и в `Archipelago.ISLAND_KEYS`); `apply_region()` задаёт `weather.bias`, `DayNightCycle.sky_tint` и `world_tint` (середина между белым и цветом неба), оттенок облаков и край для директоров.
 - `GameSession.regions_visited` → стат `regions`.
 - Тесты: `tests/unit/test_sky.gd`.
+
+## Локализация и геймпад
+
+- `localization/translations.csv`: столбцы `ru,en,de,es,pt_BR,zh_CN,ja`. Новые строки добавляются во все столбцы; плейсхолдеры `%s`/`%d`/`%%` должны совпадать с английским (проверяется при сборке переводов).
+- `Settings.SUPPORTED_LOCALES` / `LANGUAGE_NAMES`, `match_locale()` сводит системную локаль (`pt_PT`, `zh_TW`) к поддерживаемой.
+- Шрифт: `fusion-pixel-12.ttf` (латиница и кириллица) + запасные `fusion-pixel-12-zh.ttf` и `-ja.ttf`, обрезанные до используемых символов скриптом `tools/fonts/subset_cjk.py` (перезапускать после правки китайских/японских строк). `Settings.apply_font_fallbacks()` ставит шрифт текущего языка первым.
+- `Gamepad` (autoload): добавляет кнопки и оси геймпада в InputMap (переназначение клавиш трогает только клавиши), правый стик → `Viewport.warp_mouse` + `InputEventMouseMotion`, курки → `InputEventMouseButton`.
+- Тесты: `test_gamepad.gd`, `test_settings.gd`.
