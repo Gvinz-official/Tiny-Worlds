@@ -68,6 +68,7 @@ static func breakdown_text(parts: Dictionary) -> String:
 	lines.append(t.translate(&"HARMONY_BIOMES") % [int(parts["biomes"]), ", ".join(biomes) if biomes.size() > 0 else "—"])
 	lines.append(t.translate(&"HARMONY_VARIETY") % int(parts["variety"]))
 	lines.append(t.translate(&"HARMONY_PATHS") % int(parts["paths"]))
+	lines.append(t.translate(&"HARMONY_COMBOS") % int(parts.get("combos", 0)))
 	lines.append(t.translate(&"HARMONY_HINT"))
 	return "\n".join(lines)
 

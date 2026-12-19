@@ -302,6 +302,8 @@ func _setup_progression() -> void:
 	_progress.name = &"Progression"
 	add_child(_progress)
 	_progress.setup(objects, terrain, eco, _director)
+	_progress.combo_found.connect(_on_combo_found)
+	_life.progress = _progress
 	_expander.name = &"PlotExpander"
 	_expander.state = state
 	_expander.can_act = func() -> bool: return mode == Mode.BUILD and _placement.is_idle()
@@ -382,6 +384,7 @@ func _setup_traders(saved: Dictionary) -> void:
 
 func _on_level_reached(l: LevelData) -> void:
 	_update_stars()
+	_spirit_memory(l.level)
 	_toast.show_message(tr(&"LEVEL_UP_TOAST") % l.level)
 	_level_up.show_level(l)
 	_clearer.refresh_prompt()
@@ -828,6 +831,28 @@ func _check_holiday() -> void:
 	WorldFx.burst(_player.position + Vector2(0, -12), WorldFx.Kind.STAR, 14)
 
 
+func _on_letter_found(n: int) -> void:
+	_toast.show_message(tr(&"LETTER_FOUND") % n)
+	if _tutorial and _tutorial.bubble:
+		_tutorial.bubble.say(tr(&"LETTER_%d" % n), tr(&"LETTER_%d_TITLE" % n), "", 14.0)
+
+
+## The spirit remembers a little more of its past at every island level.
+func _spirit_memory(level: int) -> void:
+	if level < 2 or level > 10 or _tutorial == null or _tutorial.bubble == null:
+		return
+	await get_tree().create_timer(3.0).timeout
+	_tutorial.bubble.say(tr(&"SPIRIT_MEMORY_%d" % level), "", "", 12.0)
+
+
+func _on_combo_found(id: StringName, at: Vector2) -> void:
+	var key := String(id).to_upper()
+	_toast.show_message(tr(&"COMBO_FOUND") % [tr(&"COMBO_" + key), tr(&"COMBO_" + key + "_DESC")])
+	Audio.sfx(&"discover", 1.1)
+	WorldFx.burst(at, WorldFx.Kind.STAR, 18)
+	WorldFx.burst(at, WorldFx.Kind.SPARKLE, 24)
+
+
 func _on_rainbow() -> void:
 	GameSession.count(&"rainbows")
 	_toast.show_message(tr(&"WEATHER_TOAST_RAINBOW"))
@@ -851,6 +876,7 @@ func _setup_treasure() -> void:
 	_clearer.get_parent().add_child(_treasure)
 	_treasure.prompt_changed.connect(_on_prompt_changed.bind(&"treasure"))
 	_treasure.message.connect(_toast.show_message)
+	_treasure.letter_found.connect(_on_letter_found)
 
 
 func _on_friend_level_up(species_id: StringName, level: int, _rewards: Array) -> void:

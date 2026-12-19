@@ -70,12 +70,16 @@ static func compute(objects: ObjectLayer, terrain: TerrainLayer, eco: EcologyMap
 		"biomes": biome_list.size() * BIOME_POINTS,
 		"variety": roundi(variety),
 		"paths": path_kinds.size() * PATH_POINTS,
+		"combos": 0,
 	}
+	var combo_spots := Combos.active(objects, terrain)
+	parts["combos"] = combo_spots.size() * Combos.POINTS
 	var total := 0
 	for k: String in parts:
 		total += int(parts[k])
 	parts["total"] = total
 	parts["biome_list"] = biome_list
+	parts["combo_spots"] = combo_spots
 	return parts
 
 

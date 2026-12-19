@@ -360,6 +360,10 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - Эффекты: урожай идёт по `IslandWorld.grow_clock()` (быстрее в дождь), `CreatureDirector.active_now()` (туман), `RAIN_LOVERS`, множитель редкости под радугой, укороченное ожидание поклёвки.
 - Сезонная окраска — `assets/shaders/season.gdshader` через общий материал `SeasonTint` на спрайте острова и всех объектах; зелёные тексели находятся по цвету. `PlaceableData.season_only` + `in_season()`; `GameSession.is_unlocked` их учитывает. Праздничный подарок — `GameSession.holiday_gift_day` (дата, в сохранении сессии).
 
+## 8.14. Сочетания и история
+- `Combos` (scripts/progression/combos.gd) — список рецептов (`needs`: id объекта → количество в радиусе 3 от первого, `water`/`sand` — клетки рельефа), `active()` и `missing()`. `Harmony.compute` добавляет `combos` и `combo_spots`; `ProgressionDirector` при пересчёте открывает новые (`GameSession.find_combo`, сигнал `combo_found`). `IslandLife` искрит над `combo_spots`.
+- Письма: `GameSession.letters` (0..10, в сохранении сессии), `next_letter()` вызывается при открытии бутылки (`TreasureHunt.letter_found`). Тексты `LETTER_n`, `LETTER_n_TITLE`, воспоминания `SPIRIT_MEMORY_n` — в translations.csv.
+
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
 как ключи вида `ITEM_OAK_NAME`. Шрифт пиксельный с кириллицей (лицензия OFL/CC0).

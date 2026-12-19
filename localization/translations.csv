@@ -826,3 +826,77 @@ HOLIDAY_GIFT_HALLOWEEN,Счастливого Хэллоуина! Подарок
 HOLIDAY_GIFT_SPRING_FEST,Праздник весны! Подарок острова: +100 листочков и +15 звёздной пыли.,Spring festival! The island's gift: +100 leaves and +15 stardust.
 ACH_HOLIDAY_1,Праздник на острове,Island Holiday
 ACH_HOLIDAY_1_DESC,Получить праздничный подарок,Receive a holiday present
+ALBUM_TAB_COMBOS,Сочетания,Combos
+ALBUM_TAB_LETTERS,Письма,Letters
+ALBUM_COMBOS_INTRO,"Некоторые вещи, поставленные рядом (в пределах 3 клеток), создают особое место: награда при первом открытии и +25 Гармонии, пока оно стоит. Дух иногда шепчет загадки.",Some things placed close together (within 3 tiles) make a special spot: a reward the first time and +25 Harmony while it stands. The spirit whispers riddles now and then.
+COMBO_FOUND,Секретное сочетание: «%s»! %s,"Secret combo: ""%s""! %s"
+HARMONY_COMBOS,Сочетания: %d,Combos: %d
+SPIRIT_COMBO,Загадка: %s,A riddle: %s
+SPIRIT_COMBO_CLOSE,"Ой, кажется, почти получилось! %s Не хватает самой малости.","Oh, it's almost there! %s Just one little thing missing."
+LETTER_FOUND,В бутылке было письмо №%d! Все письма — в альбоме.,The bottle held letter #%d! All letters are in the album.
+ALBUM_LETTER_UNKNOWN,Письмо №%d — ещё не найдено. Бутылки приплывают к краю острова.,Letter #%d — not found yet. Bottles drift to the island's edge.
+COMBO_SAKURA_POND,Сакуровый пруд,Sakura Pond
+COMBO_SAKURA_POND_DESC,Вишня в цвету склонилась над прудом с кувшинками.,A blossoming cherry leans over a lily pond.
+COMBO_SAKURA_POND_RIDDLE,"Розовые лепестки падают на воду, где цветут кувшинки…",Pink petals fall on water where lilies bloom…
+COMBO_GLOW_GLADE,Светящаяся поляна,Glowing Glade
+COMBO_GLOW_GLADE_DESC,"Светящиеся грибы, обычные грибы и каменный фонарь рядом.","Glowing mushrooms, plain mushrooms and a stone lantern together."
+COMBO_GLOW_GLADE_RIDDLE,"Грибы любят свет, но не солнечный, а каменный…","Mushrooms love light — not the sun's, but a stone one…"
+COMBO_BEE_GARDEN,Пчелиный сад,Bee Garden
+COMBO_BEE_GARDEN_DESC,"Домик для насекомых, подсолнух и две клумбы.","An insect hotel, a sunflower and two flower beds."
+COMBO_BEE_GARDEN_RIDDLE,"Где высокий жёлтый цветок, там и жужжащий дом…","Where a tall yellow flower stands, a buzzing house belongs…"
+COMBO_TEA_CORNER,Чайный уголок,Tea Corner
+COMBO_TEA_CORNER_DESC,"Беседка, скамейка и тюльпаны.","A gazebo, a bench and tulips."
+COMBO_TEA_CORNER_RIDDLE,Под крышей без стен хорошо пить чай среди тюльпанов…,"Tea tastes best under a roof without walls, among tulips…"
+COMBO_FAIRY_RING,Ведьмин круг,Fairy Ring
+COMBO_FAIRY_RING_DESC,Три гриба вокруг клумбы.,Three mushrooms around a flower bed.
+COMBO_FAIRY_RING_RIDDLE,"Говорят, феи танцуют там, где цветы окружены грибами…",They say fairies dance where flowers are ringed by mushrooms…
+COMBO_OLD_FOREST,Древний лес,Ancient Forest
+COMBO_OLD_FOREST_DESC,"Старый дуб, дуб, сосна и берёза рядом.","An old oak, an oak, a pine and a birch together."
+COMBO_OLD_FOREST_RIDDLE,"Четыре дерева, и одно из них помнит всех…","Four trees, and one of them remembers everyone…"
+COMBO_SEASIDE,Морской уголок,Seaside Nook
+COMBO_SEASIDE_DESC,"Песок, вода, камыш и камень.","Sand, water, reeds and a rock."
+COMBO_SEASIDE_RIDDLE,"Камыш шепчет о море, а камень греется на песке у воды…","Reeds whisper of the sea, a rock warms on sand by the water…"
+COMBO_WISHING_WELL,Колодец желаний,Wishing Well
+COMBO_WISHING_WELL_DESC,"Колодец, фонтан и статуя звездочёта.","A well, a fountain and the stargazer statue."
+COMBO_WISHING_WELL_RIDDLE,"Вода, что поднимается, вода, что бьёт, и тот, кто смотрит на звёзды…","Water that rises, water that leaps, and one who watches the stars…"
+COMBO_FARMSTEAD,Хутор,Farmstead
+COMBO_FARMSTEAD_DESC,"Курятник, две грядки и забор вокруг.","A coop, two garden beds and a fence around them."
+COMBO_FARMSTEAD_RIDDLE,"Куры, грядки и забор, чтобы куры не съели грядки…","Hens, garden beds and a fence so the hens leave the beds alone…"
+COMBO_WINTER_TALE,Зимняя сказка,Winter Tale
+COMBO_WINTER_TALE_DESC,"Снеговик, новогодняя ёлка и сосна.","A snowman, a festive tree and a pine."
+COMBO_WINTER_TALE_RIDDLE,"Только зимой: белый друг, нарядное дерево и простое дерево рядом…","Winter only: a white friend, a dressed-up tree and a plain one nearby…"
+LETTER_1_TITLE,"Письмо 1. Тому, кто найдёт",Letter 1. To whoever finds this
+LETTER_1,"Если ты читаешь это, значит, остров снова проснулся. Меня зовут Ива, я была хранительницей небесных островов. Когда-то их было много, и они плыли по небу, как облака.","If you are reading this, the island has woken again. My name is Willow; I was the keeper of the sky islands. Once there were many, drifting across the sky like clouds."
+LETTER_2_TITLE,Письмо 2. Как всё было,Letter 2. How it was
+LETTER_2,"Каждый остров пел свою песню: где-то жужжали пчёлы, где-то квакали лягушки. Чем больше жизни, тем выше летел остров. Мы называли это гармонией.","Every island sang its own song: bees buzzed on one, frogs croaked on another. The more life, the higher an island flew. We called it harmony."
+LETTER_3_TITLE,Письмо 3. Дух,Letter 3. The spirit
+LETTER_3,"У каждого острова есть дух. Твой, наверное, маленький и светится зелёным. Он многое забыл — помоги ему вспомнить. Чем выше уровень острова, тем больше он вспомнит.","Every island has a spirit. Yours is probably small and glows green. It has forgotten much — help it remember. The higher the island grows, the more it recalls."
+LETTER_4_TITLE,Письмо 4. Тишина,Letter 4. The silence
+LETTER_4,"Однажды песни стихли. Звери ушли, острова опустились в облака и уснули. Никто не знает почему. Я думаю, люди перестали замечать маленькое.","One day the songs fell quiet. The animals left, the islands sank into the clouds and slept. No one knows why. I think people stopped noticing small things."
+LETTER_5_TITLE,Письмо 5. Легенды,Letter 5. The legends
+LETTER_5,"Самые старые жители — лунный олень, звёздный мотылёк и небесный кит — улетели дальше всех. Они возвращаются только туда, где гармония по-настоящему велика.","The oldest dwellers — the moon deer, the star moth and the sky whale — flew farthest of all. They return only where harmony is truly great."
+LETTER_6_TITLE,Письмо 6. Секреты,Letter 6. Secrets
+LETTER_6,"Острова любят, когда вещи стоят рядом со смыслом: вишня у пруда, грибы у фонаря. Такие места светятся. Я оставила подсказки духу — пусть шепчет тебе.","Islands love things placed together with meaning: a cherry by the pond, mushrooms by a lantern. Such places glow. I left riddles with the spirit — let it whisper them."
+LETTER_7_TITLE,Письмо 7. Соседи,Letter 7. Neighbours
+LETTER_7,"Если остров окрепнет, ты сможешь найти соседние острова. Каждый — новая песня. Вместе они звучат громче, и звёзды над ними светят ярче.","When your island is strong, you can find neighbouring islands. Each is a new song. Together they sound louder, and the stars above them shine brighter."
+LETTER_8_TITLE,Письмо 8. Погода,Letter 8. Weather
+LETTER_8,"Не бойся дождя: в дождь растёт всё, а после него иногда встаёт радуга. Под радугой прилетают самые необычные гости. Я видела розовую лягушку!","Don't fear the rain: everything grows in it, and sometimes a rainbow follows. The rarest guests come under a rainbow. I once saw a pink frog!"
+LETTER_9_TITLE,Письмо 9. Маяк,Letter 9. The beacon
+LETTER_9,"На самых сильных островах ставили звёздный маяк. Его свет будит небо, и остров снова может плыть — к облачному морю, к сиянию, к звёздам.","The strongest islands raised a star beacon. Its light wakes the sky, and the island can sail again — to the cloud sea, to the aurora, to the stars."
+LETTER_10_TITLE,Письмо 10. Последнее,Letter 10. The last one
+LETTER_10,"Я больше не пишу из прошлого. Я пишу тебе, потому что верю: ты разбудишь небо. Когда остров полетит — посмотри вверх. Может быть, я помашу тебе с соседнего облака. Твоя Ива.","I no longer write from the past. I write to you because I believe you will wake the sky. When your island flies — look up. Maybe I'll wave to you from a nearby cloud. Yours, Willow."
+SPIRIT_MEMORY_2,"Ой… я вспомнил! Здесь когда-то был луг, и по утрам на нём пела птица.","Oh… I remember! There used to be a meadow here, and a bird sang on it every morning."
+SPIRIT_MEMORY_3,Я помню хранительницу. Она гладила меня по листику и смеялась.,I remember the keeper. She patted my little leaf and laughed.
+SPIRIT_MEMORY_4,Раньше остров был выше. Отсюда было видно другие острова — как лодочки в облаках.,The island used to be higher. You could see other islands from here — like little boats in the clouds.
+SPIRIT_MEMORY_5,"Я вспомнил своё имя… почти. Оно звучало, как шелест травы.",I remember my name… almost. It sounded like rustling grass.
+SPIRIT_MEMORY_6,"Когда звери ушли, я уснул, чтобы не было грустно. Спасибо, что разбудил.","When the animals left, I fell asleep so as not to be sad. Thank you for waking me."
+SPIRIT_MEMORY_7,"Я слышу песню! Она тихая, но это песня нашего острова.","I can hear a song! It's quiet, but it's our island's song."
+SPIRIT_MEMORY_8,"Ночью я видел, как пролетел лунный олень. Значит, легенды возвращаются!",Last night I saw the moon deer fly past. The legends are coming back!
+SPIRIT_MEMORY_9,"Хранительница говорила: маяк зажигают, когда остров готов лететь. Мы почти готовы.",The keeper used to say: the beacon is lit when an island is ready to fly. We're nearly ready.
+SPIRIT_MEMORY_10,Я всё вспомнил. Меня зовут Шорох. Спасибо тебе — остров снова живой. Полетим?,I remember everything. My name is Rustle. Thank you — the island is alive again. Shall we fly?
+ACH_COMBO_1,Тайное место,Secret Spot
+ACH_COMBO_1_DESC,Найти секретное сочетание,Find a secret combo
+ACH_COMBO_10,Знаток острова,Island Sage
+ACH_COMBO_10_DESC,Найти все 10 секретных сочетаний,Find all 10 secret combos
+ACH_LETTERS_10,Письма Ивы,Willow's Letters
+ACH_LETTERS_10_DESC,Прочитать все 10 писем из бутылок,Read all 10 letters from bottles

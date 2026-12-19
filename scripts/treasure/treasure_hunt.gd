@@ -5,6 +5,8 @@ extends Node2D
 ## the X to dig up a chest (TreasureLoot). One bottle or one X at a time,
 ## so it is a small surprise, never a chore. Saved with the island.
 
+## A letter of the story was in the bottle (its number).
+signal letter_found(number: int)
 signal prompt_changed(text: String)
 signal message(text: String)
 signal treasure_found(rewards: Array[Dictionary])
@@ -125,6 +127,9 @@ func open_bottle() -> void:
 	set_spot(pool[rng.randi_range(0, pool.size() - 1)])
 	Audio.sfx(&"ui_open", 0.9)
 	message.emit(tr(&"TREASURE_MAP"))
+	var n := GameSession.next_letter()
+	if n > 0:
+		letter_found.emit(n)
 
 
 func dig_up() -> void:

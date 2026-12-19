@@ -23,6 +23,9 @@ var day_night: DayNightCycle
 ## Callable(cell: Vector2i) -> bool: free land a star may land on.
 var walkable: Callable
 var active := true
+## For sparkles over secret combinations (ProgressionDirector.combo_spots).
+var progress: ProgressionDirector
+var _sparkle_t := 0.0
 
 var stars: Array[Dictionary] = []       # {"pos", "life"} fallen stars to pick up
 var _streaks: Array[Dictionary] = []    # {"from", "to", "t"} falling animation
@@ -45,6 +48,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_smoke(delta)
 	_greet(delta)
+	_sparkle(delta)
 	_surprises(delta)
 	_animate(delta)
 	queue_redraw()
@@ -61,6 +65,16 @@ func _smoke(delta: float) -> void:
 			if def:
 				var at: Vector2 = ObjectsView.anchor_of(def, obj.cell, obj.rotation) + CHIMNEYS[obj.id]
 				WorldFx.burst(at, WorldFx.Kind.SMOKE, 1)
+
+
+func _sparkle(delta: float) -> void:
+	_sparkle_t += delta
+	if _sparkle_t < 1.2 or progress == null:
+		return
+	_sparkle_t = 0.0
+	for id: StringName in progress.combo_spots:
+		var at: Vector2 = progress.combo_spots[id]
+		WorldFx.burst(at + Vector2(rng.randf_range(-20, 20), rng.randf_range(-24, 8)), WorldFx.Kind.SPARKLE, 2)
 
 
 func _greet(delta: float) -> void:

@@ -221,9 +221,34 @@ func _hints(delta: float) -> void:
 	if _hint_left > 0.0:
 		return
 	_hint_left = HINT_EVERY
-	var line := hint_line(rng)
+	var line := combo_line(rng, objects) if rng.randf() < 0.5 else ""
+	if line.is_empty():
+		line = hint_line(rng)
 	if not line.is_empty():
 		bubble.say(line, "", "", HINT_LINGER)
+
+
+## A riddle about a secret combination not found yet; if one is a single
+## piece away, the spirit says so. Empty when all are found.
+static func combo_line(random: RandomNumberGenerator, layer: ObjectLayer) -> String:
+	var unfound: Array[Dictionary] = []
+	for c: Dictionary in Combos.LIST:
+		if not GameSession.combos_found.has(c.id):
+			unfound.append(c)
+	if unfound.is_empty():
+		return ""
+	if layer:
+		for c in unfound:
+			var lack := Combos.missing(c, layer, null if c.has("water") or c.has("sand") else null)
+			var n := 0
+			for k: Variant in lack:
+				n += int(lack[k])
+			if n == 1 and not c.has("water") and not c.has("sand"):
+				return TranslationServer.translate(&"SPIRIT_COMBO_CLOSE") % TranslationServer.translate(
+					&"COMBO_" + String(c.id).to_upper() + "_RIDDLE")
+	var pick: Dictionary = unfound[random.randi() % unfound.size()]
+	return TranslationServer.translate(&"SPIRIT_COMBO") % TranslationServer.translate(
+		&"COMBO_" + String(pick.id).to_upper() + "_RIDDLE")
 
 
 ## A hint about a random species the island hasn't seen (empty: met them all).

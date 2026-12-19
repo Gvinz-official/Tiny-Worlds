@@ -6,6 +6,10 @@ extends Node
 
 const TICK := 2.0
 
+## A secret combination was made for the first time (id, centre in px).
+signal combo_found(id: StringName, at: Vector2)
+## Combos standing now: id -> centre (px), for sparkles.
+var combo_spots: Dictionary = {}
 var objects: ObjectLayer
 var terrain: TerrainLayer
 var eco: EcologyMap
@@ -36,6 +40,12 @@ func refresh() -> Dictionary:
 		return {}
 	var parts := Harmony.compute(objects, terrain, eco, creatures.creatures(), creatures.land(), Database.placeable)
 	GameSession.apply_harmony(int(parts["total"]), parts)
+	var spots: Dictionary = parts.get("combo_spots", {})
+	combo_spots = spots
+	for id: StringName in spots:
+		if not GameSession.combos_found.has(id):
+			GameSession.find_combo(id)
+			combo_found.emit(id, spots[id])
 	_apply_limit()
 	return parts
 

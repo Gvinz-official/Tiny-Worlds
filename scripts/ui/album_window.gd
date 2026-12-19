@@ -34,6 +34,10 @@ var _tab := 0                       # 0 = animals, 1 = fish
 var _tab_buttons: Array[Button] = []
 var _creature_body: HBoxContainer
 var _fish_body: HBoxContainer
+var _combo_body: VBoxContainer
+var _combo_rows: Array[Label] = []
+var _letter_body: ScrollContainer
+var _letter_text: Label
 var _fish_cells: Array[Button] = []
 var _fish_pictures: Array[TextureRect] = []
 var _fish_name: Label
@@ -106,7 +110,7 @@ func _build() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	for t in 2:
+	for t in 4:
 		var tb := Button.new()
 		tb.toggle_mode = true
 		tb.focus_mode = Control.FOCUS_NONE
@@ -192,6 +196,8 @@ func _build() -> void:
 	_buy = _wide_button(_on_buy)
 	card.add_child(_buy)
 	_build_fish_page(rows)
+	_build_combo_page(rows)
+	_build_letter_page(rows)
 	_status = _label(&"")
 	rows.add_child(_status)
 
@@ -264,6 +270,61 @@ func _build_fish_page(rows: VBoxContainer) -> void:
 	card.add_child(_fish_count)
 
 
+func _build_combo_page(rows: VBoxContainer) -> void:
+	_combo_body = VBoxContainer.new()
+	_combo_body.add_theme_constant_override(&"separation", 3)
+	_combo_body.custom_minimum_size = Vector2(440, 0)
+	rows.add_child(_combo_body)
+	var intro := _label(&"ALBUM_COMBOS_INTRO")
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_combo_body.add_child(intro)
+	for id in Combos.ids():
+		var l := Label.new()
+		l.theme_type_variation = &"PanelLabel"
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(440, 0)
+		_combo_body.add_child(l)
+		_combo_rows.append(l)
+
+
+func _build_letter_page(rows: VBoxContainer) -> void:
+	_letter_body = ScrollContainer.new()
+	_letter_body.custom_minimum_size = Vector2(450, 230)
+	_letter_body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rows.add_child(_letter_body)
+	_letter_text = Label.new()
+	_letter_text.theme_type_variation = &"PanelLabel"
+	_letter_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_letter_text.custom_minimum_size = Vector2(436, 0)
+	_letter_body.add_child(_letter_text)
+
+
+func _refresh_letters() -> void:
+	var parts: PackedStringArray = []
+	for i in range(1, GameSession.LETTERS + 1):
+		if i <= GameSession.letters:
+			parts.append("%s\n%s" % [tr(&"LETTER_%d_TITLE" % i), tr(&"LETTER_%d" % i)])
+		else:
+			parts.append(tr(&"ALBUM_LETTER_UNKNOWN") % i)
+	_letter_text.text = "\n\n".join(parts)
+	_found_label.text = tr(&"ALBUM_FOUND") % [GameSession.letters, GameSession.LETTERS]
+
+
+func _refresh_combos() -> void:
+	var ids := Combos.ids()
+	var found := 0
+	for i in ids.size():
+		var key := String(ids[i]).to_upper()
+		if GameSession.combos_found.has(ids[i]):
+			found += 1
+			_combo_rows[i].text = "★ %s — %s" % [tr(&"COMBO_" + key), tr(&"COMBO_" + key + "_DESC")]
+			_combo_rows[i].modulate = Color.WHITE
+		else:
+			_combo_rows[i].text = "? ??? — %s" % tr(&"COMBO_" + key + "_RIDDLE")
+			_combo_rows[i].modulate = Color(1, 1, 1, 0.7)
+	_found_label.text = tr(&"ALBUM_FOUND") % [found, ids.size()]
+
+
 func _refresh_fish() -> void:
 	var all := Database.all_fish().filter(func(f: FishData) -> bool: return not f.junk)
 	var caught := 0
@@ -295,10 +356,18 @@ func _refresh() -> void:
 	if not is_node_ready():
 		return
 	for t in _tab_buttons.size():
-		_tab_buttons[t].text = tr([&"ALBUM_TAB_CREATURES", &"ALBUM_TAB_FISH"][t])
+		_tab_buttons[t].text = tr([&"ALBUM_TAB_CREATURES", &"ALBUM_TAB_FISH", &"ALBUM_TAB_COMBOS", &"ALBUM_TAB_LETTERS"][t])
 		_tab_buttons[t].button_pressed = t == _tab
 	_creature_body.visible = _tab == 0
 	_fish_body.visible = _tab == 1
+	_combo_body.visible = _tab == 2
+	_letter_body.visible = _tab == 3
+	if _tab == 3:
+		_refresh_letters()
+		return
+	if _tab == 2:
+		_refresh_combos()
+		return
 	if _tab == 1:
 		_refresh_fish()
 		return

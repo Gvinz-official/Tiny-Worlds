@@ -46,6 +46,11 @@ var island_level := 1
 ## Highest level any island of the archipelago has reached: what is open in
 ## the catalog, which tools and animals there are (shared by all islands).
 ## The real date (YYYY-MM-DD) the last holiday gift was given.
+## Secret combinations found so far (id -> true). Shared by all islands.
+var combos_found: Dictionary = {}
+## Letters of the sky-keeper's story found in bottles (0..LETTERS).
+const LETTERS := 10
+var letters := 0
 var holiday_gift_day := ""
 var best_level := 1
 ## Islands of the archipelago that reached the top level: +10% income each.
@@ -93,6 +98,8 @@ func _ready() -> void:
 ## Fresh wallet and bag for a new island.
 func new_game() -> void:
 	holiday_gift_day = ""
+	letters = 0
+	combos_found = {}
 	var w := Wallet.new()
 	w.add(&"leaves", START_LEAVES)
 	discovered = {}
@@ -128,6 +135,13 @@ func load_dict(data: Dictionary) -> void:
 	island_level = clampi(_int_of(data.get("level"), 1), 1, maxi(1, Database.max_level()))
 	best_level = clampi(_int_of(data.get("best_level"), island_level), island_level, maxi(1, Database.max_level()))
 	holiday_gift_day = str(data.get("holiday_gift", ""))
+	letters = clampi(_int_of(data.get("letters"), 0), 0, LETTERS)
+	combos_found = {}
+	var combo_list: Variant = data.get("combos", [])
+	if combo_list is Array:
+		for c: Variant in combo_list:
+			if Combos.ids().has(StringName(str(c))):
+				combos_found[StringName(str(c))] = true
 	plot_tokens = clampi(_int_of(data.get("plot_tokens"), 0), 0, 99)
 	plots_bought = clampi(_int_of(data.get("plots_bought"), 0), 0, 99)
 	harmony = 0
@@ -209,7 +223,7 @@ func to_dict() -> Dictionary:
 		bx[String(id)] = (boxed[id] as Array).duplicate()
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
 		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
-		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level, "holiday_gift": holiday_gift_day,
+		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level, "holiday_gift": holiday_gift_day, "combos": _sorted_ids(combos_found), "letters": letters,
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
 		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
@@ -384,6 +398,28 @@ func unlock_level() -> int:
 
 
 ## Passive income multiplier from archipelago stars.
+## Takes the next letter of the story out of a bottle: its number (1..),
+## or 0 when all have been read.
+func next_letter() -> int:
+	if letters >= LETTERS:
+		return 0
+	letters += 1
+	count(&"letters")
+	return letters
+
+
+## Records a newly made secret combination and pays its reward.
+func find_combo(id: StringName) -> void:
+	if combos_found.has(id):
+		return
+	combos_found[id] = true
+	count(&"combos")
+	var c := Combos.get_combo(id)
+	var rewards: Array = c.get("reward", [])
+	if not rewards.is_empty():
+		grant(rewards)
+
+
 func income_bonus() -> float:
 	return 1.0 + 0.1 * archipelago_stars
 
