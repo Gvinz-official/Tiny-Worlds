@@ -4,13 +4,6 @@ extends RefCounted
 ## which one does, and how hard it is to land. No nodes: tested directly.
 
 const MAX_POND := 64
-## The timing bar: zone width (fraction of the bar) and needle speed
-## (bar widths per second) for difficulty 0 and 1.
-const ZONE_EASY := 0.42
-const ZONE_HARD := 0.12
-const SPEED_EASY := 0.7
-const SPEED_HARD := 1.9
-
 
 ## Water tiles connected to [param cell] (4-way), up to MAX_POND.
 static func pond_size(is_water: Callable, cell: Vector2i) -> int:
@@ -54,22 +47,3 @@ static func roll(rng: RandomNumberGenerator, options: Array[FishData]) -> FishDa
 		if pick <= 0:
 			return f
 	return options.back()
-
-
-static func zone_width(difficulty: float) -> float:
-	return lerpf(ZONE_EASY, ZONE_HARD, clampf(difficulty, 0.0, 1.0))
-
-
-static func needle_speed(difficulty: float) -> float:
-	return lerpf(SPEED_EASY, SPEED_HARD, clampf(difficulty, 0.0, 1.0))
-
-
-## Needle position 0..1 after [param t] seconds (ping-pong).
-static func needle_at(t: float, speed: float) -> float:
-	var x := fmod(t * speed, 2.0)
-	return x if x <= 1.0 else 2.0 - x
-
-
-## True when the needle is inside the zone centred at [param centre].
-static func in_zone(needle: float, centre: float, width: float) -> bool:
-	return absf(needle - centre) <= width * 0.5

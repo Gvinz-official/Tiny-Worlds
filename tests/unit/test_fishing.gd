@@ -62,16 +62,6 @@ func test_roll_follows_weights() -> void:
 	assert_eq(FishPond.roll(rng, [] as Array[FishData]), null)
 
 
-func test_timing_bar_is_harder_for_rarer_fish() -> void:
-	assert_true(FishPond.zone_width(0.9) < FishPond.zone_width(0.1))
-	assert_true(FishPond.needle_speed(0.9) > FishPond.needle_speed(0.1))
-	assert_eq(FishPond.needle_at(0.0, 1.0), 0.0)
-	assert_eq(FishPond.needle_at(1.0, 1.0), 1.0)
-	assert_eq(FishPond.needle_at(1.5, 1.0), 0.5, "the needle swings back")
-	assert_true(FishPond.in_zone(0.5, 0.5, 0.2))
-	assert_false(FishPond.in_zone(0.7, 0.5, 0.2))
-
-
 func test_catches_fill_the_album_and_survive_saving() -> void:
 	assert_true(session.record_catch(&"fish_perch"), "first perch is new")
 	assert_false(session.record_catch(&"fish_perch"), "second is not")
@@ -82,3 +72,64 @@ func test_catches_fill_the_album_and_survive_saving() -> void:
 	session.new_game()
 	session.load_dict(data)
 	assert_eq(int(session.fish_caught.get(&"fish_perch", 0)), 2)
+
+
+func _reel(difficulty: float, seed_value: int) -> ReelGame:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return ReelGame.new(difficulty, rng)
+
+
+func test_reel_zone_rises_when_held_and_sinks_when_released() -> void:
+	var g := _reel(0.2, 1)
+	var start := g.zone
+	for i in 30:
+		g.step(1.0 / 60.0, true)
+	assert_true(g.zone > start, "holding pushes the zone right")
+	var high := g.zone
+	for i in 60:
+		g.step(1.0 / 60.0, false)
+	assert_true(g.zone < high, "letting go lets it sink back")
+	assert_true(g.zone >= g.width * 0.5 - 0.001, "it stays on the bar")
+
+
+## A player who holds while the zone (with its drift) is left of the fish.
+func _play(g: ReelGame, skill: float) -> ReelGame.Result:
+	for i in 60 * 60:
+		var hold := g.zone + g.zone_vel * 0.18 < g.fish if randf() < skill else randf() < 0.5
+		var r := g.step(1.0 / 60.0, hold)
+		if r != ReelGame.Result.GOING:
+			return r
+	return ReelGame.Result.GOING
+
+
+func test_a_careful_player_lands_easy_and_hard_fish() -> void:
+	seed(5)
+	for d: float in [0.15, 0.5, 0.9]:
+		var wins := 0
+		for s in 20:
+			if _play(_reel(d, s), 1.0) == ReelGame.Result.CAUGHT:
+				wins += 1
+		assert_true(wins >= 14, "difficulty %.2f caught %d / 20" % [d, wins])
+
+
+func test_random_mashing_mostly_loses_hard_fish() -> void:
+	seed(9)
+	var wins := 0
+	for s in 20:
+		if _play(_reel(0.9, s), 0.0) == ReelGame.Result.CAUGHT:
+			wins += 1
+	assert_true(wins <= 6, "hard fish need skill: %d / 20" % wins)
+
+
+func test_harder_fish_have_a_narrower_zone_and_move_faster() -> void:
+	assert_true(_reel(0.9, 1).width < _reel(0.1, 1).width)
+	assert_true(_reel(0.9, 1).fish_speed() > _reel(0.1, 1).fish_speed())
+
+
+func test_losing_ground_spoils_a_perfect_catch() -> void:
+	var g := _reel(0.5, 2)
+	g.fish = 0.95
+	g.zone = g.width * 0.5
+	g.step(0.1, false)
+	assert_false(g.perfect)

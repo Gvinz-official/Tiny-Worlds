@@ -2,10 +2,12 @@ class_name FishingController
 extends Node2D
 ## Walk-mode fishing. Face the water and press E: the float flies out and
 ## bobs; after a few seconds a fish bites (the float dips, "!" pops up) and
-## E must be pressed quickly. Then a timing bar appears over the player: a
-## needle swings, press E while it is in the green zone (the gold middle is
-## a perfect catch, one extra fish). Two tries, no penalties ever: a missed
-## fish just swims off. What bites depends on the pond (FishPond).
+## E must be pressed quickly. Then the reeling minigame (ReelGame) opens
+## over the player: hold E to keep the green zone on the darting fish until
+## the catch meter is full. Never losing ground is a perfect catch (one
+## extra fish); a sparkling chest sometimes drifts by for a bonus. No
+## penalties ever: an escaped fish just swims off. What bites depends on
+## the pond (FishPond).
 
 signal prompt_changed(text: String)
 ## A catch for the toast line: the item and whether it is new to the album.
@@ -19,9 +21,7 @@ const CAST_SECONDS := 0.35
 const WAIT_MIN := 2.5
 const WAIT_MAX := 7.0
 const BITE_WINDOW := 0.9
-const TRIES := 2
-const PERFECT_SHARE := 0.25     # the gold middle, as a share of the zone
-const BAR := Vector2(44, 6)
+const BAR := Vector2(72, 9)
 
 var terrain: TerrainLayer
 var eco: EcologyMap
@@ -39,12 +39,11 @@ var rng := RandomNumberGenerator.new()
 var state := State.IDLE
 var _spot := Vector2i.ZERO          # the water tile the float lands on
 var _timer := 0.0
-var _reel_time := 0.0
-var _tries := 0
-var _zone := 0.5
-var _width := 0.3
-var _speed := 1.0
+var reel: ReelGame
+var _bonus_paid := false
 var _fish: FishData
+var _fish_icon: Texture2D
+var _fish_known := false
 var _prompt := ""
 var _time := 0.0
 var _ripples: Array[Vector3] = []   # x, y, age
@@ -109,7 +108,7 @@ func _process(delta: float) -> void:
 				message.emit(tr(&"FISH_ESCAPED"))
 				cancel()
 		State.REEL:
-			_reel_time += delta
+			_reel_step(delta, Input.is_action_pressed(&"interact"))
 	queue_redraw()
 
 
@@ -127,7 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		State.BITE:
 			_hook()
 		State.REEL:
-			_strike()
+			pass                 # holding is read every frame in _process
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -172,27 +171,39 @@ func _bite() -> void:
 
 func _hook() -> void:
 	state = State.REEL
-	_tries = TRIES
-	_reel_time = rng.randf_range(0.0, 1.0)     # the needle starts anywhere
-	_width = FishPond.zone_width(_fish.difficulty)
-	_speed = FishPond.needle_speed(_fish.difficulty)
-	_zone = rng.randf_range(_width * 0.5, 1.0 - _width * 0.5)
+	reel = ReelGame.new(_fish.difficulty, rng)
+	_bonus_paid = false
+	var item := Database.item(_fish.item)
+	_fish_icon = item.icon if item else null
+	_fish_known = GameSession.fish_caught.has(_fish.item)
 	_set_prompt(tr(&"FISH_REEL") % _key())
 
 
-func _strike() -> void:
-	var needle := FishPond.needle_at(_reel_time, _speed)
-	if FishPond.in_zone(needle, _zone, _width):
-		var perfect := FishPond.in_zone(needle, _zone, _width * PERFECT_SHARE)
-		_land(perfect)
-		return
-	_tries -= 1
-	Audio.sfx(&"error")
-	if _tries <= 0:
+## One frame of the minigame. Public so tests can drive it.
+func _reel_step(delta: float, holding: bool) -> void:
+	var result := reel.step(delta, holding)
+	if reel.bonus_got and not _bonus_paid:
+		_bonus_paid = true
+		_pay_bonus()
+	if result == ReelGame.Result.CAUGHT:
+		_land(reel.perfect)
+	elif result == ReelGame.Result.ESCAPED:
+		Audio.sfx(&"error")
 		message.emit(tr(&"FISH_ESCAPED"))
 		cancel()
-	else:
-		message.emit(tr(&"FISH_TRIES") % _tries)
+
+
+func _pay_bonus() -> void:
+	var rewards: Array[Dictionary] = [{"reward": &"leaves", "amount": rng.randi_range(10, 25)}]
+	if rng.randf() < 0.35:
+		rewards.append({"reward": &"stardust", "amount": 2})
+	if rng.randf() < 0.15:
+		rewards.append({"reward": &"old_coin", "amount": 1})
+	var at := player.position + Vector2(0, -44)
+	Events.rewards_dropped.emit(rewards, at)
+	DropPopup.spawn(self, rewards, at)
+	Audio.sfx(&"coins", 1.3)
+	message.emit(tr(&"FISH_BONUS"))
 
 
 func _land(perfect: bool) -> void:
@@ -238,6 +249,9 @@ func _float_pos() -> Vector2:
 	var bob := sin(_time * 3.0) * 0.6
 	if state == State.BITE:
 		bob = 1.5 + sin(_time * 30.0) * 0.8     # pulled under, twitching
+	if state == State.REEL and reel:
+		# the float is dragged around by the fish below
+		return base + Vector2((reel.fish - 0.5) * 10.0, 1.0 + sin(_time * 18.0) * 0.5)
 	return base + Vector2(0, bob)
 
 
@@ -273,19 +287,44 @@ func _draw() -> void:
 
 
 func _draw_bar() -> void:
-	var top := (player.position + Vector2(-BAR.x * 0.5, -40)).round()
+	if reel == null:
+		return
+	var top := (player.position + Vector2(-BAR.x * 0.5, -46)).round()
 	var bar := Rect2(top, BAR)
-	draw_rect(bar.grow(1.0), Palette.UI_DARK)
-	draw_rect(bar, Palette.UI_SECONDARY)
-	var zone := Rect2(top + Vector2(roundf((_zone - _width * 0.5) * BAR.x), 0), Vector2(roundf(_width * BAR.x), BAR.y))
-	draw_rect(zone, Palette.LIGHT_GREEN)
-	var gold_w := maxf(2.0, roundf(_width * PERFECT_SHARE * BAR.x))
-	draw_rect(Rect2(Vector2(roundf(top.x + _zone * BAR.x - gold_w * 0.5), top.y), Vector2(gold_w, BAR.y)), Palette.GOLD)
-	var nx := roundf(top.x + FishPond.needle_at(_reel_time, _speed) * (BAR.x - 1))
-	draw_rect(Rect2(Vector2(nx, top.y - 2), Vector2(1, BAR.y + 4)), Palette.WHITE)
-	# tries left as little dots under the bar
-	for i in _tries:
-		draw_rect(Rect2(top + Vector2(BAR.x * 0.5 - 3 + i * 4, BAR.y + 2), Vector2(2, 2)), Palette.UI_LIGHT_CREAM)
+	# frame and water
+	draw_rect(bar.grow(2.0), Palette.UI_DARK)
+	draw_rect(bar.grow(1.0), Palette.DARK_WOOD)
+	draw_rect(bar, Palette.DEEP_WATER)
+	draw_rect(Rect2(top, Vector2(BAR.x, 2)), Color(Palette.LIGHT_WATER, 0.35))
+	# the catch zone
+	var zx := roundf(top.x + (reel.zone - reel.width * 0.5) * BAR.x)
+	var zw := roundf(reel.width * BAR.x)
+	var zone_color := Palette.LIGHT_GREEN if reel.in_zone(reel.fish) else Palette.GRASS
+	draw_rect(Rect2(Vector2(zx, top.y), Vector2(zw, BAR.y)), Color(zone_color, 0.55))
+	draw_rect(Rect2(Vector2(zx, top.y), Vector2(zw, BAR.y)), zone_color, false, 1.0)
+	# the bonus chest
+	if reel.bonus >= 0.0:
+		var bx := roundf(top.x + reel.bonus * BAR.x)
+		var glint := 1.0 if fmod(_time, 0.5) < 0.25 else 0.7
+		draw_rect(Rect2(Vector2(bx - 2, top.y + 3), Vector2(5, 4)), Color(Palette.GOLD, glint))
+		draw_rect(Rect2(Vector2(bx - 2, top.y + 3), Vector2(5, 1)), Palette.DARK_WOOD)
+		draw_rect(Rect2(Vector2(bx - 2, top.y + BAR.y + 1), Vector2(roundf(5 * reel.bonus_meter), 1)), Palette.FLOWER_YELLOW)
+	# the fish: its icon (a dark shape until it is in the album)
+	var fx := roundf(top.x + reel.fish * BAR.x)
+	var wiggle := roundf(sin(_time * 14.0) * 0.6)
+	var icon_rect := Rect2(Vector2(fx - 4, top.y + 0.5 + wiggle), Vector2(8, 8))
+	if _fish_icon:
+		var tint := Color.WHITE if _fish_known else Color(Palette.UI_DARK, 1.0)
+		draw_texture_rect(_fish_icon, icon_rect, false, tint)
+	else:
+		draw_rect(Rect2(Vector2(fx - 2, top.y + 3), Vector2(4, 3)), Palette.UI_DARK)
+	# the catch meter underneath
+	var meter := Rect2(top + Vector2(0, BAR.y + 4), Vector2(BAR.x, 2))
+	draw_rect(meter.grow(1.0), Palette.UI_DARK)
+	draw_rect(meter, Palette.UI_SECONDARY)
+	var fill := meter
+	fill.size.x = roundf(BAR.x * reel.meter)
+	draw_rect(fill, Palette.GOLD if reel.perfect else Palette.LIGHT_GREEN)
 
 
 func _ripple(p: Vector2) -> void:

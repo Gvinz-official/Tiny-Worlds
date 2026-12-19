@@ -713,7 +713,7 @@ FISH_HINT_FISH_GOLDEN,Большой пруд, а в нём — кувшинки
 FISH_PROMPT,[%s] Рыбачить,[%s] Fish
 FISH_WAIT,Ждём поклёвку… [%s] — смотать,Waiting for a bite… [%s] reel in
 FISH_BITE,Клюёт! Жми [%s]!,A bite! Press [%s]!
-FISH_REEL,Подсекай в зелёной зоне: [%s],Hook it in the green zone: [%s]
+FISH_REEL,"[%s] Держите, чтобы рамка шла за рыбкой","[%s] Hold to keep the frame on the fish"
 FISH_ESCAPED,Сорвалась… Ничего, ещё клюнет!,It got away… It'll bite again!
 FISH_TOO_EARLY,Рано! Поплавок даже не дрогнул.,Too early! The float didn't even twitch.
 FISH_CAUGHT,Поймана: %s!,Caught: %s!
@@ -742,3 +742,4 @@ ACH_TREASURE_1,Пиратская удача,Pirate Luck
 ACH_TREASURE_1_DESC,Выкопать первый клад,Dig up your first treasure
 ACH_TREASURE_10,Охотник за кладами,Treasure Hunter
 ACH_TREASURE_10_DESC,Выкопать 10 кладов,Dig up 10 treasures
+FISH_BONUS,Сундучок со дна!,A little chest from the bottom!
