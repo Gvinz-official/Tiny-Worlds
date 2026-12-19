@@ -102,6 +102,7 @@ func _on_added(obj: PlacedObject) -> void:
 		return
 	var sprite := Sprite2D.new()
 	configure(sprite, def, obj.cell, obj.rotation, obj.variant, _mask_of(def, obj.cell))
+	sprite.material = SeasonTint.material()
 	_parent.add_child(sprite)
 	_sprites[obj.uid] = sprite
 	if def.visible_height() >= SHADOW_MIN_HEIGHT:

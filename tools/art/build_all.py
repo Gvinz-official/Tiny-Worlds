@@ -5,6 +5,7 @@ import gen_clouds_hd
 import gen_creatures
 import gen_creatures2
 import gen_emblem
+import gen_seasonal
 import gen_homes
 import gen_icons
 import gen_items
@@ -21,7 +22,7 @@ import gen_ui
 import normals
 import window_glow
 
-GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_clouds_hd, gen_character, gen_objects, gen_objects2, gen_homes, gen_obstacles, gen_object_icons, gen_icons, gen_items, gen_creatures, gen_creatures2, gen_traders, gen_treasure, gen_spirit, gen_ui]
+GENERATORS = [gen_palette_gd, gen_emblem, gen_sky, gen_clouds_hd, gen_character, gen_objects, gen_objects2, gen_homes, gen_seasonal, gen_obstacles, gen_object_icons, gen_icons, gen_items, gen_creatures, gen_creatures2, gen_traders, gen_treasure, gen_spirit, gen_ui]
 
 
 def main() -> None:

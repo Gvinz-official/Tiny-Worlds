@@ -8,6 +8,7 @@ extends CanvasLayer
 
 const TOGGLE_KEY := KEY_F12
 
+var _season_btn: Button
 var world: Node
 var _panel: PanelContainer
 var _speed: Button
@@ -47,6 +48,10 @@ func _ready() -> void:
 	_button(row, ">", func() -> void: _pick_species(1))
 	_button(box, "Призвать существо", summon)
 	_button(box, "Позвать торговца", call_trader)
+	_button(box, "Следующая погода", next_weather)
+	_season_btn = _button(box, "", next_season)
+	_button(box, "Небесный сюрприз", func() -> void: world._life.shooting_star() if world._day_night.is_night() else world._life.bird_flock())
+	_refresh_season()
 	_pick_species(0)
 	_refresh_speed()
 
@@ -89,6 +94,22 @@ func cycle_speed() -> void:
 
 
 ## Jumps to the start of the next night, or of the next morning.
+func next_weather() -> void:
+	var w: Weather = world.weather
+	w.set_kind(((int(w.kind) + 1) % 5) as Weather.Kind)
+
+
+func next_season() -> void:
+	Season.forced = (int(Season.current()) + 1) % 4
+	SeasonTint.refresh()
+	_refresh_season()
+
+
+func _refresh_season() -> void:
+	if _season_btn:
+		_season_btn.text = "Сезон: " + tr(Season.NAME_KEYS[Season.current()])
+
+
 func toggle_night() -> void:
 	var cycle: DayNightCycle = world._day_night
 	var was_night := cycle.is_night()

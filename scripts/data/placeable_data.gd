@@ -45,6 +45,22 @@ const SURFACES: Array[StringName] = [&"ground", &"water"]
 @export_range(1, 10) var unlock_level := 1
 ## ItemData.Rarity. Epic and above ask before being removed.
 @export_range(0, 5) var rarity := 0
+## Only buildable in a season or holiday: &"spring", &"summer", &"autumn",
+## &"winter", &"new_year", &"halloween", &"spring_fest" (empty = always).
+## Once placed it stays all year.
+@export var season_only: StringName = &""
+
+
+const SEASON_IDS := [&"spring", &"summer", &"autumn", &"winter"]
+
+
+func in_season() -> bool:
+	if season_only == &"":
+		return true
+	var i := SEASON_IDS.find(season_only)
+	if i >= 0:
+		return Season.current() == i
+	return Season.holiday() == season_only
 
 var _visible_height := -1
 

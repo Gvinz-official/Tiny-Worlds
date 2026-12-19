@@ -810,3 +810,19 @@ ACH_STORM_3,Гроза нипочём,Storm Chaser
 ACH_STORM_3_DESC,Пережить 3 грозы,Weather 3 storms
 ACH_SNOW_1,Первый снег,First Snow
 ACH_SNOW_1_DESC,Встретить снег на острове,See snow on your island
+OBJ_SNOWMAN,Снеговик,Snowman
+OBJ_FESTIVE_TREE,Новогодняя ёлка,Festive Tree
+OBJ_PUMPKIN_LANTERN,Тыква-фонарь,Pumpkin Lantern
+OBJ_FLOWER_ARCH,Цветочная арка,Flower Arch
+SEASON_ONLY_SHORT,Сезон,Season
+SEASON_ONLY_WINTER,Строится только зимой (декабрь–февраль). Поставленный остаётся навсегда.,Can only be built in winter (December–February). Once placed it stays forever.
+SEASON_ONLY_SPRING,Строится только весной (март–май). Поставленный остаётся навсегда.,Can only be built in spring (March–May). Once placed it stays forever.
+SEASON_ONLY_SUMMER,Строится только летом. Поставленный остаётся навсегда.,Can only be built in summer. Once placed it stays forever.
+SEASON_ONLY_AUTUMN,Строится только осенью. Поставленный остаётся навсегда.,Can only be built in autumn. Once placed it stays forever.
+SEASON_ONLY_NEW_YEAR,Строится только на Новый год (20 декабря – 10 января). Поставленный остаётся навсегда.,Can only be built over New Year (Dec 20 – Jan 10). Once placed it stays forever.
+SEASON_ONLY_HALLOWEEN,Строится только на Хэллоуин (24 октября – 2 ноября). Поставленный остаётся навсегда.,Can only be built at Halloween (Oct 24 – Nov 2). Once placed it stays forever.
+HOLIDAY_GIFT_NEW_YEAR,С Новым годом! Остров дарит подарок: +150 листочков и +20 звёздной пыли. А в стройке ждёт новогодняя ёлка.,Happy New Year! The island gives you a present: +150 leaves and +20 stardust. A festive tree is waiting in the build menu.
+HOLIDAY_GIFT_HALLOWEEN,Счастливого Хэллоуина! Подарок острова: +113 листочков и +13 звёздной пыли. В стройке появилась тыква-фонарь.,Happy Halloween! The island's gift: +113 leaves and +13 stardust. A pumpkin lantern is in the build menu.
+HOLIDAY_GIFT_SPRING_FEST,Праздник весны! Подарок острова: +100 листочков и +15 звёздной пыли.,Spring festival! The island's gift: +100 leaves and +15 stardust.
+ACH_HOLIDAY_1,Праздник на острове,Island Holiday
+ACH_HOLIDAY_1_DESC,Получить праздничный подарок,Receive a holiday present

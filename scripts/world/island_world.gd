@@ -117,6 +117,7 @@ func _ready() -> void:
 	set_mode(Mode.WALK)
 	if is_new and SaveManager.current_slot != 0:
 		SaveManager.save_now()
+	_check_holiday()
 	if SaveManager.restored_backup:
 		SaveManager.restored_backup = false
 		_toast.show_message(tr(&"SAVE_RESTORED"))
@@ -605,6 +606,7 @@ func rebuild() -> void:
 	var result := _renderer.render(state)
 	_island_sprite.texture = ImageTexture.create_from_image(result.image)
 	_island_sprite.scale = ArtScale.SPRITE_SCALE
+	_island_sprite.material = SeasonTint.material()
 	_island_sprite.position = Vector2(result.origin)
 	# Let the camera reach a bit past the coast, and down to the underside.
 	var bounds := _land_pixel_rect().grow(CAMERA_MARGIN)
@@ -801,6 +803,29 @@ func _on_weather_changed(kind: Weather.Kind) -> void:
 	var stat := [&"", &"rains", &"storms", &"snows", &"fogs"][kind] as StringName
 	if stat != &"":
 		GameSession.count(stat)
+
+
+const HOLIDAY_GIFTS := {
+	&"new_year": [{"reward": &"leaves", "amount": 150}, {"reward": &"stardust", "amount": 20}],
+	&"halloween": [{"reward": &"leaves", "amount": 113}, {"reward": &"stardust", "amount": 13}],
+	&"spring_fest": [{"reward": &"leaves", "amount": 100}, {"reward": &"stardust", "amount": 15}],
+}
+
+
+## Once per real day of a holiday the island gives a present.
+func _check_holiday() -> void:
+	var h := Season.holiday()
+	if h == &"" or not HOLIDAY_GIFTS.has(h):
+		return
+	var today := Time.get_date_string_from_system()
+	if GameSession.holiday_gift_day == today:
+		return
+	GameSession.holiday_gift_day = today
+	GameSession.count(&"holiday_gifts")
+	var rewards: Array = HOLIDAY_GIFTS[h]
+	Events.rewards_dropped.emit(rewards, _player.position)
+	_toast.show_message(tr(&"HOLIDAY_GIFT_" + String(h).to_upper()))
+	WorldFx.burst(_player.position + Vector2(0, -12), WorldFx.Kind.STAR, 14)
 
 
 func _on_rainbow() -> void:

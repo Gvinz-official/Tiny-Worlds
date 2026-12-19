@@ -105,8 +105,13 @@ func _add_item(def: Resource, _icon: Texture2D, title: String, cost_text: String
 	if not GameSession.is_unlocked(def):
 		var need := int(def.get(&"unlock_level"))
 		b.disabled = true
-		b.lock_level = need
-		b.tooltip_text = "%s\n%s" % [title, tr(&"BUILD_LOCKED") % need]
+		var season: Variant = def.get(&"season_only")
+		if def.has_method(&"in_season") and not def.call(&"in_season"):
+			b.lock_text = tr(&"SEASON_ONLY_SHORT")
+			b.tooltip_text = "%s\n%s" % [title, tr(&"SEASON_ONLY_" + String(season).to_upper())]
+		else:
+			b.lock_level = need
+			b.tooltip_text = "%s\n%s" % [title, tr(&"BUILD_LOCKED") % need]
 	else:
 		_cards.append(b)
 		if _cards.size() <= HOTKEYS.size():

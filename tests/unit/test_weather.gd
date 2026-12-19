@@ -80,3 +80,32 @@ func test_rainbow_triples_rare_chance() -> void:
 		bow += 1 if d.roll_rare(s, false) else 0
 	assert_true(bow > plain * 2, "rainbow: %d vs %d" % [bow, plain])
 	d.free()
+
+
+func test_seasonal_decor_is_only_buildable_in_its_season() -> void:
+	var session: Node = Engine.get_main_loop().root.get_node("GameSession")
+	session.new_game()
+	var snowman := Database.placeable(&"snowman")
+	var arch := Database.placeable(&"flower_arch")
+	Season.forced = Season.Kind.WINTER
+	assert_true(session.is_unlocked(snowman), "snowman in winter")
+	assert_false(session.is_unlocked(arch), "no arch in winter")
+	Season.forced = Season.Kind.SPRING
+	assert_false(session.is_unlocked(snowman), "no snowman in spring")
+	assert_true(session.is_unlocked(arch), "arch in spring")
+	Season.forced_holiday = &"halloween"
+	assert_true(session.is_unlocked(Database.placeable(&"pumpkin_lantern")))
+	Season.forced_holiday = &""
+	assert_false(session.is_unlocked(Database.placeable(&"pumpkin_lantern")))
+	assert_true(session.is_unlocked(Database.placeable(&"oak")), "ordinary items unaffected")
+
+
+func test_holiday_gift_day_is_saved() -> void:
+	var session: Node = Engine.get_main_loop().root.get_node("GameSession")
+	session.new_game()
+	session.holiday_gift_day = "2026-12-31"
+	var d: Dictionary = session.to_dict()
+	session.new_game()
+	assert_eq(session.holiday_gift_day, "")
+	session.load_dict(d)
+	assert_eq(session.holiday_gift_day, "2026-12-31")

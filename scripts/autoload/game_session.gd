@@ -45,6 +45,8 @@ var boxed: Dictionary = {}
 var island_level := 1
 ## Highest level any island of the archipelago has reached: what is open in
 ## the catalog, which tools and animals there are (shared by all islands).
+## The real date (YYYY-MM-DD) the last holiday gift was given.
+var holiday_gift_day := ""
 var best_level := 1
 ## Islands of the archipelago that reached the top level: +10% income each.
 var archipelago_stars := 0
@@ -90,6 +92,7 @@ func _ready() -> void:
 
 ## Fresh wallet and bag for a new island.
 func new_game() -> void:
+	holiday_gift_day = ""
 	var w := Wallet.new()
 	w.add(&"leaves", START_LEAVES)
 	discovered = {}
@@ -124,6 +127,7 @@ func load_dict(data: Dictionary) -> void:
 	friendship = {}
 	island_level = clampi(_int_of(data.get("level"), 1), 1, maxi(1, Database.max_level()))
 	best_level = clampi(_int_of(data.get("best_level"), island_level), island_level, maxi(1, Database.max_level()))
+	holiday_gift_day = str(data.get("holiday_gift", ""))
 	plot_tokens = clampi(_int_of(data.get("plot_tokens"), 0), 0, 99)
 	plots_bought = clampi(_int_of(data.get("plots_bought"), 0), 0, 99)
 	harmony = 0
@@ -205,7 +209,7 @@ func to_dict() -> Dictionary:
 		bx[String(id)] = (boxed[id] as Array).duplicate()
 	return {"wallet": wallet.to_dict(), "inventory": inventory.to_dict(),
 		"discovered": disc, "friendship": fr, "rare_found": _sorted_ids(rare_found),
-		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level,
+		"revealed": _sorted_ids(revealed), "boxed": bx, "level": island_level, "best_level": best_level, "holiday_gift": holiday_gift_day,
 		"plot_tokens": plot_tokens, "plots_bought": plots_bought,
 		"stats": _stats_out(), "achievements": achievements.to_array(),
 		"quests": quests.to_dict(), "seen": now(), "traders_met": _sorted_ids(traders_met),
@@ -405,6 +409,8 @@ func apply_island_meta(meta: Dictionary) -> void:
 ## Whether a catalog object or brush (anything with unlock_level) is open.
 func is_unlocked(def: Resource) -> bool:
 	var need: Variant = def.get(&"unlock_level")
+	if def.has_method(&"in_season") and not def.call(&"in_season"):
+		return false
 	return need == null or int(need) <= unlock_level()
 
 

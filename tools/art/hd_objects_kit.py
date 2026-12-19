@@ -66,6 +66,7 @@ RAMPS: dict[str, list[str]] = {
     "petal_white": ["#FFF9EC", "#FBF0DA", "#EEE1C6", "#D9C9AA", "#B6A487", "#857660"],
     "glow_cyan": ["#F0FBF6", "#C8F2F2", "#A4E2E9", "#7CC7DA", "#58A6C6", "#3B7A9B"],
     "glow_violet": ["#F2E9FA", "#DCCBF0", "#C2A8E4", "#A88BC9", "#8569AA", "#5C4A7E"],
+    "pumpkin": ["#FFD08A", "#F7A85A", "#E8873F", "#C96A33", "#9A4C2C", "#683226"],
 }
 
 TONES = 6

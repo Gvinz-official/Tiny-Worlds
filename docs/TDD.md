@@ -358,6 +358,7 @@ IslandLevelData           harmony_required, unlocks, object_limit, new_plots
 - `Weather` (scripts/weather/weather.gd) — чистое состояние: вид, остаток периода, радуга, `bias` (множители весов для небесных регионов), `to_dict`/`load_dict` (ключ сохранения `weather`, входит в `Archipelago.ISLAND_KEYS`).
 - `WeatherView` — капли и снежинки в пределах камеры, туман мягкими пятнами, тонировка и вспышка на CanvasLayer 6, радуга дугами.
 - Эффекты: урожай идёт по `IslandWorld.grow_clock()` (быстрее в дождь), `CreatureDirector.active_now()` (туман), `RAIN_LOVERS`, множитель редкости под радугой, укороченное ожидание поклёвки.
+- Сезонная окраска — `assets/shaders/season.gdshader` через общий материал `SeasonTint` на спрайте острова и всех объектах; зелёные тексели находятся по цвету. `PlaceableData.season_only` + `in_season()`; `GameSession.is_unlocked` их учитывает. Праздничный подарок — `GameSession.holiday_gift_day` (дата, в сохранении сессии).
 
 ## 9. Локализация
 Встроенный `TranslationServer` с CSV-таблицей (`ru`, `en`). Весь текст хранится
