@@ -40,6 +40,8 @@ var _secret: LineEdit
 
 
 func _ready() -> void:
+	# The L key hint means nothing on a touch screen (language is in Settings).
+	$LanguageHint.visible = not Touch.enabled
 	Audio.play_music(&"day")
 	Audio.play_ambience(&"")
 	Events.locale_changed.connect(_on_locale_changed)

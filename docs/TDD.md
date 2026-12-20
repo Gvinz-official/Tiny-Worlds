@@ -612,3 +612,11 @@ Tiny-Worlds/
 - Шрифт: `fusion-pixel-12.ttf` (латиница и кириллица) + запасные `fusion-pixel-12-zh.ttf` и `-ja.ttf`, обрезанные до используемых символов скриптом `tools/fonts/subset_cjk.py` (перезапускать после правки китайских/японских строк). `Settings.apply_font_fallbacks()` ставит шрифт текущего языка первым.
 - `Gamepad` (autoload): добавляет кнопки и оси геймпада в InputMap (переназначение клавиш трогает только клавиши), правый стик → `Viewport.warp_mouse` + `InputEventMouseMotion`, курки → `InputEventMouseButton`.
 - Тесты: `test_gamepad.gd`, `test_settings.gd`.
+
+## Телефоны и планшеты (Android)
+
+- `Touch` (autoload): `enabled` — экранное управление (всегда на `mobile`, на компьютере с аргументом `-- --touch`), `mobile` — сборка для телефона. Сам переводит касания в мышь (`Input.emulate_mouse_from_touch = false`): палец на экранной кнопке не двигает указатель, поэтому выделенный объект остаётся выделенным, пока кнопка с ним работает. Второй палец — жест (щипок, сдвиг). Кнопка «Назад» = `ui_cancel`. `key_label(action)` — название кнопки в подсказках, `strip_key_tag()` убирает `[E]` из подсказок (вместо этого светится кнопка действия).
+- `TouchControls` (CanvasLayer 12, создаётся миром): плавающий джойстик (`move_*`, бег при полном наклоне), кнопки действия, сумки, стройки, альбома, заказов, меню; в стройке — выход, поворот, удаление удержанием, отмена, undo/redo. Один палец по пустой земле или два пальца двигают камеру (`CameraRig.pan_by`), щипок — `zoom_step`. Кнопки шлют `InputEventAction` через `Touch.press`, остальной код их не отличает от клавиш. Прячется, когда открыто окно (`ui_window`) или пауза.
+- `PlacementController`: `_refresh_pointer()` вызывается и при нажатии (палец «прыгает»), плюс `focus_uid()`, `can_rotate()`, `remove_progress()`, `can_pan_from()`; подсказки `*_TOUCH`.
+- На `mobile`: в настройках только ограничение FPS и нет вкладки клавиш, нет «Выхода» в меню и паузе, сохранение при `NOTIFICATION_APPLICATION_PAUSED`.
+- Экспорт: пресет «Android» (arm64-v8a + armeabi-v7a, `com.gvinz.tinyworlds`, ландшафт, без разрешений), иконки `assets/android/` из `tools/android/make_icons.py`, подпись `tools/android/export_apk.sh`. Тесты: `test_touch.gd`.

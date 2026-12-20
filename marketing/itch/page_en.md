@@ -30,13 +30,15 @@ Clear the wild ground, plant flowers, dig a pond, raise a cottage — and watch 
 - Single player, offline, no ads, no microtransactions.
 - Mouse & keyboard or gamepad (Steam Deck friendly).
 - 7 languages: English, Russian, German, Spanish, Portuguese (Brazil), Chinese (Simplified), Japanese.
-- Windows and Linux.
+- Windows, Linux and Android (touch controls).
 
 ---
 
 ## Install instructions (itch.io "Installation instructions" field)
 
 **Windows:** unzip and run `TinyWorlds.exe`. The file isn't code-signed, so Windows SmartScreen may warn you: click *More info → Run anyway*.
+
+**Android:** download `TinyWorlds.apk` on your phone and open it (allow installing from this source when asked).
 
 **Linux:** unzip, then run `./TinyWorlds.x86_64` (if needed: `chmod +x TinyWorlds.x86_64`).
 

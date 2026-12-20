@@ -40,6 +40,8 @@ gdscript/warnings/unsafe_call_argument=1
 
 [display]
 
+window/handheld/orientation=4
+
 window/size/viewport_width=640
 window/size/viewport_height=360
 window/size/window_width_override=1280
@@ -199,6 +201,8 @@ locale/translations=PackedStringArray("res://localization/translations.en.transl
 common/physics_ticks_per_second=60
 
 [rendering]
+
+textures/vram_compression/import_etc2_astc=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

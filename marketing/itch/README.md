@@ -26,7 +26,7 @@
 4. **Classification:** *Games*. **Kind of project:** *Downloadable*.
 5. **Release status:** *In development* (пока версия rc) или *Released*.
 6. **Pricing:** на ваш выбор — *No payments*, *Donate* (бесплатно с кнопкой доната) или *Paid* (можно с галочкой «Allow people to pay more»).
-7. **Uploads:** загрузите оба zip и отметьте платформу у каждого: Linux-архиву — значок **Linux**, Windows-архиву — **Windows**.
+7. **Uploads:** загрузите оба zip и отметьте платформу у каждого: Linux-архиву — значок **Linux**, Windows-архиву — **Windows**. APK для телефонов (`TinyWorlds.apk`) — значок **Android**.
 8. **Description:** вставьте раздел «Description» из `page_en.md` (можно добавить русский текст ниже, через разделитель). Между абзацами удобно вставить гифки.
 9. **Genre:** *Simulation*.
 10. **Tags** (до 10): `cozy`, `pixel-art`, `sandbox`, `relaxing`, `building`, `cute`, `animals`, `idle`, `singleplayer`, `godot`.
@@ -44,6 +44,7 @@ butler — консольная утилита itch.io: заливает тол�
 butler login
 butler push TinyWorlds-1.3.0-rc1-linux.zip <ваш-ник>/tiny-worlds:linux --userversion 1.3.0-rc1
 butler push TinyWorlds-1.3.0-rc1-windows.zip <ваш-ник>/tiny-worlds:windows --userversion 1.3.0-rc1
+butler push TinyWorlds.apk <ваш-ник>/tiny-worlds:android --userversion 1.3.0-rc1
 ```
 
 ## Пересобрать арт
