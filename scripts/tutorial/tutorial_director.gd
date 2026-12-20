@@ -157,13 +157,18 @@ func _refresh_text(retype: bool) -> void:
 
 
 func _goal_text(id: StringName) -> String:
-	var goal := tr(StringName("TUT_%s_GOAL" % String(id).to_upper()))
+	var goal_key := StringName("TUT_%s_GOAL" % String(id).to_upper())
+	if Touch.enabled and tr(StringName(String(goal_key) + "_TOUCH")) != String(goal_key) + "_TOUCH":
+		goal_key = StringName(String(goal_key) + "_TOUCH")
+	var goal := tr(goal_key)
 	var keys: Array = STEP_KEYS.get(id, [])
 	if keys.is_empty():
 		return "→ " + goal
 	var names: Array = []
 	for action: StringName in keys:
-		names.append(OS.get_keycode_string(Settings.key_for(action)))
+		names.append(Touch.key_label(action))
+	if id == &"walk" and Touch.enabled:
+		return "→ " + goal % names[0]
 	if id == &"walk":
 		return "→ " + goal % "".join(names)
 	return "→ " + goal % names

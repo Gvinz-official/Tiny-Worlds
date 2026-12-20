@@ -104,6 +104,18 @@ func center_on(world_pos: Vector2) -> void:
 	position = _target
 
 
+## Moves the free camera by a drag of [param ui_delta] UI pixels (touch pan).
+func pan_by(ui_delta: Vector2) -> void:
+	if follow_target:
+		return
+	_target = _clamp(_target - ui_delta / zoom.x)
+
+
+## One zoom step in or out (pinch), keeping the point under the fingers still.
+func zoom_step(step: int) -> void:
+	_zoom_toward_mouse(step)
+
+
 func _zoom_toward_mouse(step: int) -> void:
 	var new_index := clampi(_zoom_index + step, 0, ZOOM_LEVELS.size() - 1)
 	if new_index == _zoom_index:

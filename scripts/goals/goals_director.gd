@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 		GameSession.quests.update(GameSession.now())
 		var ready := GameSession.quests.any_ready()
 		if ready and not _was_ready:
-			message.emit(tr(&"QUEST_READY_HINT"))
+			message.emit(Touch.strip_key_tag(tr(&"QUEST_READY_HINT")))
 		_was_ready = ready
 	_passive(delta)
 	if walking and player and objects:

@@ -560,6 +560,13 @@ func _setup_building() -> void:
 	_harvest.prompt_changed.connect(_on_prompt_changed.bind(&"harvest"))
 	_placement.message.connect(_toast.show_message)
 	_placement.hint_changed.connect(_on_hint_changed)
+	if Touch.enabled:
+		var touch := TouchControls.new()
+		touch.name = &"TouchControls"
+		touch.world = self
+		touch.camera = _camera
+		touch.placement = _placement
+		add_child(touch)
 	_placement.selection_changed.connect(_catalog.set_selected)
 	_catalog.item_chosen.connect(_placement.select)
 	_catalog.layer = objects
@@ -709,7 +716,7 @@ static func _hints_on() -> bool:
 
 
 func _on_prompt_changed(text: String, source: StringName) -> void:
-	_prompts[source] = text
+	_prompts[source] = Touch.strip_key_tag(text)
 	text = ""
 	for key: StringName in [&"clear", &"harvest", &"trader", &"board", &"treasure", &"gift", &"fish"]:   # first one wins
 		if not String(_prompts[key]).is_empty():
@@ -741,7 +748,7 @@ func _on_locale_changed(_locale: String) -> void:
 
 func _update_mode_label() -> void:
 	var name_key := &"HUD_MODE_WALK" if mode == Mode.WALK else &"HUD_MODE_BUILD"
-	_mode_label.text = tr(&"HUD_MODE_FORMAT") % tr(name_key)
+	_mode_label.text = tr(name_key) if Touch.enabled else tr(&"HUD_MODE_FORMAT") % tr(name_key)
 
 
 ## Arriving from the menu: lift the dark curtain the menu left down.

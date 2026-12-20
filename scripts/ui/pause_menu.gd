@@ -26,6 +26,7 @@ func _ready() -> void:
 	_save.pressed.connect(_on_save)
 	_to_title.pressed.connect(func() -> void: SaveManager.leave_to_title(TITLE_SCENE))
 	_quit.pressed.connect(SaveManager.quit_game)
+	_quit.visible = not Touch.mobile
 	# Wardrobe and settings sit after "Save".
 	var rows := _save.get_parent()
 	var wardrobe := Button.new()

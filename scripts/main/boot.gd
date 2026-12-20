@@ -113,6 +113,8 @@ func _build_menu() -> void:
 	var entries: Array = [[&"MENU_PLAY", _on_play, "pointer"], [&"MENU_SETTINGS", _on_settings, "gear"],
 			[&"MENU_CREDITS", _on_credits, "scroll"], [&"MENU_SUPPORT", _on_support, "heart"],
 			[&"MENU_QUIT", _on_quit, "door"]]
+	if Touch.mobile:
+		entries.pop_back()          # phone apps are not quit from a menu
 	if _continue_slot > 0:
 		entries.push_front([&"MENU_CONTINUE", _on_continue, "play"])
 	for entry: Array in entries:

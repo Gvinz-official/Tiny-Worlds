@@ -50,6 +50,9 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit_game()
+	elif what == NOTIFICATION_APPLICATION_PAUSED and current_slot != 0:
+		# A phone may close a backgrounded app without warning: save now.
+		save_now()
 
 
 func slot_dir(slot: int) -> String:

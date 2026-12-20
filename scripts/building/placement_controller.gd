@@ -124,6 +124,39 @@ func selected() -> Resource:
 	return _brush if _brush else _selected
 
 
+## True while an object is being moved.
+func is_dragging() -> bool:
+	return _drag != null
+
+
+## The placed object the pointer rests on (touch: the last one tapped), or 0.
+func focus_uid() -> int:
+	return _hover_uid if _selected == null and _brush == null and _drag == null else 0
+
+
+## Whether R would do something now (turn what is in hand, dragged or tapped).
+func can_rotate() -> bool:
+	if _selected:
+		return _selected.look_count() > 1
+	if _drag:
+		return _def(_drag.id).look_count() > 1
+	var def := _hover_def() if focus_uid() != 0 else null
+	return def != null and def.look_count() > 1
+
+
+## 0..1 while removing by holding, else 0.
+func remove_progress() -> float:
+	if _delete_uid == 0:
+		return 0.0
+	return clampf(_delete_time / HOLD_DELETE_SECONDS, 0.0, 1.0)
+
+
+## Whether a finger pressing at [param world_pos] may pan the camera:
+## nothing in hand and no object there.
+func can_pan_from(world_pos: Vector2) -> bool:
+	return _selected == null and _brush == null and _drag == null and _pick(world_pos) == 0
+
+
 ## Nothing in hand, nothing dragged, no object under the mouse.
 func is_idle() -> bool:
 	return _selected == null and _brush == null and _drag == null and _hover_uid == 0
@@ -149,6 +182,21 @@ func _process(delta: float) -> void:
 				_request_remove(_delete_uid)
 				_delete_uid = 0
 
+	_refresh_pointer(mouse, over_ui)
+	if _painting and not over_ui:
+		if _brush:
+			var cell := _cell_of(mouse)
+			if cell != _last_paint_cell:
+				_paint_brush(cell, false)
+		elif _selected and _ghost_cell != _last_paint_cell:
+			_place_at_ghost(false)
+	_refresh_hint()
+	queue_redraw()
+
+
+## Ghost, brush cells and hover for the pointer at [param mouse]. Also run
+## on a press: a finger jumps, so the ghost must be where the tap is.
+func _refresh_pointer(mouse: Vector2, over_ui: bool) -> void:
 	_ghost_shown = false
 	_brush_cells.clear()
 	_hover_obstacle = false
@@ -160,13 +208,9 @@ func _process(delta: float) -> void:
 			_brush_result = TerrainStroke.check(layer.terrain, _brush, _brush_cells)
 			if _brush_result == ObjectLayer.Result.OK and not _can_pay(_brush.cost * _brush_cells.size()):
 				_brush_result = ObjectLayer.Result.NO_MONEY
-			if _painting and cell != _last_paint_cell:
-				_paint_brush(cell, false)
 	elif _selected:
 		_update_ghost(_selected, _cell_under(mouse, _selected, _rotation_of(_selected, _look)),
 			_look, 0, not over_ui)
-		if _painting and _ghost_cell != _last_paint_cell and not over_ui:
-			_place_at_ghost(false)
 	elif _drag:
 		var def := _def(_drag.id)
 		_update_ghost(def, _cell_of(mouse) - _drag_offset, _drag_look, _drag.uid, true)
@@ -174,14 +218,13 @@ func _process(delta: float) -> void:
 		_ghost.visible = false
 		_hover_uid = 0 if over_ui else _pick(mouse)
 		_hover_obstacle = not over_ui and layer.obstacle_at(_cell_of(mouse)) != 0
-	_refresh_hint()
-	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
 	if event.is_action_pressed(&"build_primary"):
+		_refresh_pointer(get_global_mouse_position(), false)
 		if _brush:
 			_painting = true
 			_paint_brush(_cell_of(get_global_mouse_position()), true)
@@ -529,6 +572,10 @@ func _refresh_hint() -> void:
 			key = _with_r(&"BUILD_HINT_OBJECT", _hover_def())
 		else:
 			key = &"BUILD_HINT_EMPTY"
+	if key != &"" and Touch.enabled:
+		var touch_key := StringName(String(key) + "_TOUCH")
+		if tr(touch_key) != String(touch_key):
+			key = touch_key
 	var text := tr(key) if key != &"" else ""
 	if text != _hint:
 		_hint = text

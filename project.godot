@@ -28,6 +28,7 @@ GameSession="*res://scripts/autoload/game_session.gd"
 Audio="*res://scripts/autoload/audio.gd"
 UiFx="*res://scripts/autoload/ui_fx.gd"
 Gamepad="*res://scripts/autoload/gamepad.gd"
+Touch="*res://scripts/autoload/touch.gd"
 
 [debug]
 

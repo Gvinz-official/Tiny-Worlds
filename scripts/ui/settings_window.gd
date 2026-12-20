@@ -10,6 +10,14 @@ signal closed()
 const WIDTH := 420.0
 const TABS: Array[StringName] = [&"screen", &"sound", &"game", &"controls"]
 
+
+## The tabs shown: phones have no keys to rebind.
+static func tabs() -> Array[StringName]:
+	var list := TABS.duplicate()
+	if Touch.mobile:
+		list.erase(&"controls")
+	return list
+
 var _pages: Dictionary = {}     # tab -> Control
 var _tab_buttons: Dictionary = {}
 var _status: Label
@@ -54,7 +62,7 @@ func is_open() -> bool:
 
 
 func show_tab(tab: StringName) -> void:
-	for t in TABS:
+	for t in tabs():
 		(_pages[t] as Control).visible = t == tab
 		(_tab_buttons[t] as Button).button_pressed = t == tab
 
@@ -112,7 +120,7 @@ func _rebuild() -> void:
 	if rows == null:
 		return
 	var shown: StringName = &"screen"
-	for t in TABS:
+	for t in tabs():
 		if _pages.has(t) and (_pages[t] as Control).visible:
 			shown = t
 	for child in rows.get_children():
@@ -128,7 +136,7 @@ func _rebuild() -> void:
 	title.theme_type_variation = &"TitleLabel"
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	header.add_child(title)
-	for t in TABS:
+	for t in tabs():
 		var b := Button.new()
 		b.text = tr(StringName("SET_TAB_" + String(t).to_upper()))
 		b.toggle_mode = true
@@ -149,7 +157,7 @@ func _rebuild() -> void:
 	_pages[&"sound"] = _sound_page()
 	_pages[&"game"] = _game_page()
 	_pages[&"controls"] = _controls_page()
-	for t in TABS:
+	for t in tabs():
 		rows.add_child(_pages[t])
 	_status = _label("")
 	rows.add_child(_status)
@@ -210,6 +218,10 @@ func _slider(key: StringName, low: float, high: float, step: float) -> HSlider:
 
 func _screen_page() -> Control:
 	var g := _grid()
+	if Touch.mobile:
+		# A phone has one window: only the frame-rate cap (battery) applies.
+		_fps_row(g)
+		return g
 	var modes := [tr(&"SET_WINDOWED"), tr(&"SET_FULLSCREEN"), tr(&"SET_BORDERLESS")]
 	_row(g, &"SET_WINDOW_MODE", _options(modes, int(Settings.get_value(&"window_mode")),
 		func(i: int) -> void: Settings.set_value(&"window_mode", i)))
@@ -219,12 +231,16 @@ func _screen_page() -> Control:
 	_row(g, &"SET_SCALE", _options(scales, int(Settings.get_value(&"window_scale")) - Settings.MIN_SCALE,
 		func(i: int) -> void: Settings.set_value(&"window_scale", i + Settings.MIN_SCALE)))
 	_row(g, &"SET_VSYNC", _check(&"vsync"))
+	_fps_row(g)
+	return g
+
+
+func _fps_row(g: GridContainer) -> void:
 	var fps: Array = []
 	for f in Settings.FPS_LIMITS:
 		fps.append(tr(&"SET_FPS_NONE") if f == 0 else str(f))
 	_row(g, &"SET_FPS", _options(fps, Settings.FPS_LIMITS.find(int(Settings.get_value(&"fps_limit"))),
 		func(i: int) -> void: Settings.set_value(&"fps_limit", Settings.FPS_LIMITS[i])))
-	return g
 
 
 func _sound_page() -> Control:
