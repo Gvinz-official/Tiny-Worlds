@@ -51,9 +51,18 @@ var _time := 0.0
 var _ripples: Array[Vector3] = []   # x, y, age
 
 
+## Rod, line and float. Facing away from the camera the rod is held in
+## front of the body, so they are drawn under the character (only the rod
+## tip shows above the head); otherwise over it.
+var _gear := Node2D.new()
+
+
 func _ready() -> void:
 	z_index = 92
 	rng.randomize()
+	_gear.z_as_relative = false
+	_gear.draw.connect(_draw_gear)
+	add_child(_gear)
 
 
 func setup(terrain_layer: TerrainLayer, eco_map: EcologyMap, the_player: Player) -> void:
@@ -247,9 +256,9 @@ func _set_prompt(text: String) -> void:
 func _float_pos() -> Vector2:
 	var base := _tile_centre(_spot)
 	if state == State.CAST:
-		# flying out in a little arc from the hands
+		# flying out in a little arc from the rod tip
 		var t := 1.0 - clampf(_timer / CAST_SECONDS, 0.0, 1.0)
-		var from := _hand()
+		var from := _rod_tip()
 		return from.lerp(base, t) + Vector2(0, -sin(t * PI) * 10.0)
 	var bob := sin(_time * 3.0) * 0.6
 	if state == State.BITE:
@@ -260,8 +269,30 @@ func _float_pos() -> Vector2:
 	return base + Vector2(0, bob)
 
 
+## Where the hands hold the rod (world units from the feet; the character
+## is about 41 units tall).
 func _hand() -> Vector2:
-	return player.position + CharacterVisual.facing_vector(player.facing) * 5.0 + Vector2(0, -12)
+	match player.facing:
+		CharacterVisual.Facing.UP:
+			return player.position + Vector2(4, -15)
+		CharacterVisual.Facing.LEFT:
+			return player.position + Vector2(-4, -14)
+		CharacterVisual.Facing.RIGHT:
+			return player.position + Vector2(4, -14)
+	return player.position + Vector2(5, -13)
+
+
+## The rod's tip: angled out past the body toward the water. Facing up it
+## rises beside the head, so the line hangs from above the character.
+func _rod_tip() -> Vector2:
+	match player.facing:
+		CharacterVisual.Facing.UP:
+			return player.position + Vector2(13, -48)
+		CharacterVisual.Facing.LEFT:
+			return player.position + Vector2(-17, -27)
+		CharacterVisual.Facing.RIGHT:
+			return player.position + Vector2(17, -27)
+	return player.position + Vector2(10, -2)
 
 
 func _draw() -> void:
@@ -269,17 +300,11 @@ func _draw() -> void:
 		var a := 1.0 - r.z / 0.9
 		var w := 2.0 + r.z * 8.0
 		draw_rect(Rect2(Vector2(r.x - w, r.y), Vector2(w * 2.0, 1)), Color(Palette.LIGHT_WATER, a * 0.8))
+	_gear.z_index = -1 if player and player.facing == CharacterVisual.Facing.UP else 92
+	_gear.queue_redraw()
 	if state == State.IDLE or player == null:
 		return
-	var tip := _hand()
 	var fp := _float_pos().round()
-	# rod and line
-	var rod_end := tip + CharacterVisual.facing_vector(player.facing) * 6.0 + Vector2(0, -6)
-	draw_line(tip, rod_end, Palette.DARK_WOOD, 1.0)
-	draw_line(rod_end, fp, Color(Palette.UI_LIGHT_CREAM, 0.8), 1.0)
-	# the float: red top, white bottom
-	draw_rect(Rect2(fp + Vector2(-1, -2), Vector2(2, 2)), Palette.FLOWER_RED)
-	draw_rect(Rect2(fp + Vector2(-1, 0), Vector2(2, 1)), Palette.WHITE)
 	if state == State.BITE:
 		# a pixel "!" hopping over the float
 		var hop := roundf(absf(sin(_time * 12.0)) * 2.0)
@@ -289,6 +314,25 @@ func _draw() -> void:
 		draw_rect(Rect2(top + Vector2(0, 5), Vector2(2, 1)), Palette.FLOWER_YELLOW)
 	if state == State.REEL:
 		_draw_bar()
+
+
+func _draw_gear() -> void:
+	if state == State.IDLE or player == null:
+		return
+	var hand := _hand()
+	var tip := _rod_tip()
+	var fp := _float_pos().round()
+	# rod: dark wood, a lighter top half, a little reel at the grip
+	_gear.draw_line(hand, tip, Palette.DARK_WOOD, 1.0)
+	_gear.draw_line(hand.lerp(tip, 0.55), tip, Palette.WOOD, 1.0)
+	_gear.draw_rect(Rect2(hand.round() + Vector2(-1, -1), Vector2(2, 2)), Palette.UI_DARK)
+	# line: sags a little between the tip and the float
+	var mid := tip.lerp(fp, 0.5) + Vector2(0, 2)
+	var line := Color(Palette.UI_LIGHT_CREAM, 0.85)
+	_gear.draw_polyline(PackedVector2Array([tip, mid, fp]), line, 0.5)
+	# the float: red top, white bottom
+	_gear.draw_rect(Rect2(fp + Vector2(-1, -2), Vector2(2, 2)), Palette.FLOWER_RED)
+	_gear.draw_rect(Rect2(fp + Vector2(-1, 0), Vector2(2, 1)), Palette.WHITE)
 
 
 func _draw_bar() -> void:
