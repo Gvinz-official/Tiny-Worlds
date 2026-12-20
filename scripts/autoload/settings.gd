@@ -303,6 +303,14 @@ static func apply_font_fallbacks(loc: String) -> void:
 func _apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	if OS.has_feature("mobile"):
+		# A phone has one screen: always full (immersive: no status or
+		# navigation bars), and the picture scales to fill it. Whole-number
+		# scaling would drop to x1 whenever a bar or a notch takes a few
+		# pixels of height, leaving a small box in the middle.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		get_tree().root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		return
 	match _values[&"window_mode"]:
 		WindowMode.FULLSCREEN:
 			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
